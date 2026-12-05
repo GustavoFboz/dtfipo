@@ -159,8 +159,8 @@ export type CaseRow = {
   case_type: CaseType | null;
   tooth_color: ToothColor | null;
   current_stage: Stage | null;
-  case_stages: CaseStageRow[];
-  case_components: CaseComponentRow[];
+  case_stages?: CaseStageRow[];
+  case_components?: CaseComponentRow[];
   case_types_link?: { case_type_id: string; case_type: CaseType | null }[];
   zirconia_stock_item_id?: string | null;
   dissilicato_stock_item_id?: string | null;

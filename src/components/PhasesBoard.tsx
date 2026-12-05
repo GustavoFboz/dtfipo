@@ -1,6 +1,7 @@
+import { caseListQuery } from "@/lib/case-queries";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchCases, fetchPhases, fetchStages, setCurrentStage, setCurrentPhase, finishCase, deleteCase } from "@/lib/api";
+import { fetchPhases, fetchStages, setCurrentStage, setCurrentPhase, finishCase, deleteCase } from "@/lib/api";
 import { CaseDetailDialog } from "./CaseDetailDialog";
 import { EditCaseDialog } from "./EditCaseDialog";
 import {
@@ -37,7 +38,7 @@ export function PhasesBoard() {
   const [deleting, setDeleting] = useState<CaseRow | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
 
-  const cases = useQuery({ queryKey: ["cases", "active"], queryFn: () => fetchCases("active") });
+  const cases = useQuery(caseListQuery("active"));
   const phases = useQuery({ queryKey: ["phases"], queryFn: fetchPhases });
   const stages = useQuery({ queryKey: ["stages"], queryFn: fetchStages });
 

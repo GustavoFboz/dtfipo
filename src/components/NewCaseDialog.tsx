@@ -1,3 +1,4 @@
+import { caseMatchesList } from "@/lib/case-queries";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -752,7 +753,7 @@ export function NewCaseDialog({
         // Optimistic: reflete no cache local e propaga para peers ANTES do round-trip.
         const optimisticRow = { ...editCase, ...(patch as unknown as CaseRow), id: editCase.id } as CaseRow;
         applyCasePatchToCache(qc, optimisticRow as any);
-        qc.setQueryData<CaseRow | null>(["case", editCase.id], (old) => (old ? { ...old, ...optimisticRow } : optimisticRow));
+        qc.setQueriesData<CaseRow | null>({ queryKey: ["case", editCase.id] }, (old) => (old ? { ...old, ...optimisticRow } : old));
         broadcastEntity("cases", "update", optimisticRow);
         await updateCase(editCase.id, patchForUpdate);
         await syncCaseTypes(editCase.id, caseTypeIds);
@@ -870,8 +871,10 @@ export function NewCaseDialog({
         const row = createdCase;
         qc.getQueriesData<CaseRow[]>({ queryKey: ["cases"] }).forEach(([key, old]) => {
           if (!Array.isArray(old)) return;
-          const statusFilter = Array.isArray(key) ? key[1] : undefined;
-          if ((statusFilter === "active" || statusFilter === "finished") && row.status !== statusFilter) return;
+          if (!caseMatchesList(key, row)) {
+            if (old.some((item) => item.id === row.id)) qc.setQueryData(key, old.filter((item) => item.id !== row.id));
+            return;
+          }
           const next = old.some((item) => item.id === row.id)
             ? old.map((item) => item.id === row.id ? { ...item, ...row } : item)
             : [row, ...old];
@@ -884,7 +887,6 @@ export function NewCaseDialog({
         (queued > 0 ? ` · ${queued} arquivo(s) enviando em segundo plano` : "")
       );
       await qc.invalidateQueries();
-      await qc.refetchQueries({ queryKey: ["cases"], type: "active" });
       if (!isEdit) reset();
       discardAndClose();
 

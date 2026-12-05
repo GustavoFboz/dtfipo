@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchCaseById } from "@/lib/api";
+import { caseDetailQuery } from "@/lib/case-queries";
 import { CaseDetailDialog } from "./CaseDetailDialog";
 
 const OPEN_CASE_KEY = "case_dialog:open";
@@ -66,13 +66,7 @@ export function CaseDeepLink() {
     };
   }, []);
 
-  const { data: caseRow } = useQuery({
-    queryKey: ["case_by_id", state.caseId],
-    queryFn: () => fetchCaseById(state.caseId!),
-    enabled: !!state.caseId,
-    staleTime: 5 * 60_000,
-    placeholderData: (previous) => previous,
-  });
+  const { data: caseRow } = useQuery(caseDetailQuery(state.caseId));
 
   // Highlight the requested section after the dialog opens. Message deep-links
   // are handled by CaseDetailDialog itself through focusActivityId.
@@ -110,10 +104,11 @@ export function CaseDeepLink() {
     }
   }
 
-  if (!state.caseId || !caseRow) return null;
+  if (!state.caseId) return null;
   return (
     <CaseDetailDialog
-      caseRow={caseRow}
+      caseRow={caseRow ?? null}
+      requestedId={state.caseId}
       open
       onOpenChange={close}
       syncUrlHash={state.source === "hash"}

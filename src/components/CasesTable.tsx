@@ -1,10 +1,11 @@
+import { caseListQuery } from "@/lib/case-queries";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SkeletonBlock, SkeletonCircle, SkeletonSwap, useListReveal } from "@/components/ui/skeleton-blocks";
 
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  fetchCases, fetchStages, finishCase, updateCase, setCurrentStage, deleteCase, fetchProfile, reopenCase,
+  fetchStages, finishCase, updateCase, setCurrentStage, deleteCase, fetchProfile, reopenCase,
   acceptCaseRequest,
   rejectCaseRequest,
   fetchNotifications
@@ -199,19 +200,13 @@ export function CasesTable({
     return counts;
   }, [notificationsQ.data]);
 
+  const scope = activeFilter === "finalizados" ? "finished"
+    : activeFilter === "arquivados" ? "archived"
+    : activeFilter === "solicitacoes" ? "solicitacoes"
+    : activeFilter === "deleted" || activeFilter === "cancelado" ? "deleted"
+    : "all";
   const cases = useQuery({
-    queryKey: ["cases", activeFilter, dateRange?.start, dateRange?.end],
-    queryFn: async () => {
-      // Fetch 'solicitacoes' scope to ensure we have pending counts, 
-      // or 'all' to have everything for global counting
-      // For now, let's fetch everything if not in a specific scope to ensure badges work
-      const scope = activeFilter === "finalizados" ? "finished" : 
-                    activeFilter === "arquivados" ? "archived" :
-                    activeFilter === "solicitacoes" ? "solicitacoes" :
-                    (activeFilter === "deleted" || activeFilter === "cancelado" ? "deleted" : "all");
-      
-      return fetchCases(scope, { startDate: dateRange?.start, endDate: dateRange?.end });
-    },
+    ...caseListQuery(scope, dateRange?.start, dateRange?.end),
     staleTime: 30_000, 
     refetchOnWindowFocus: true,
     refetchInterval: 60_000,
