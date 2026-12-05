@@ -174,7 +174,7 @@ export function CaseWorkflowBar({ caseRow }: { caseRow: CaseRow }) {
           : c,
       );
     });
-    qc.setQueryData(["case", caseRow.id], (old: any) =>
+    qc.setQueriesData({ queryKey: ["case", caseRow.id] }, (old: any) =>
       old ? { ...old, current_stage_id: nextStageId, current_phase_id: nextPhaseId ?? old.current_phase_id, current_stage: currentStagePatch } : old,
     );
   }
