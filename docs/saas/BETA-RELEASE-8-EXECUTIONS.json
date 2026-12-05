@@ -323,8 +323,13 @@
           "independent_workflow": "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806355",
           "no_production_changes": true
         },
+        "verified_substeps": [
+          {
+            "id": "provider-1",
+            "evidence": ["https://github.com/GustavoFboz/dtfipo/pull/299"]
+          }
+        ],
         "remaining_live_sandbox_checks": [
-          "Real Asaas second-cycle invoice on same subscription and payment settlement from provider",
           "Webhook delivery, worker processing, one ledger row and monthly entitlement progression",
           "Real Sandbox overdue/grace/suspension/recovery and cancellation, no duplicate subscription",
           "Client payment method and period/price parity in actual QA deployment",
