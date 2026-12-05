@@ -1,4 +1,5 @@
 import { PrivateImage } from "@/components/PrivateImage";
+import { caseListQuery } from "@/lib/case-queries";
 import { Link, Outlet, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { PageTransition } from "@/components/PageTransition";
 import {
@@ -33,7 +34,7 @@ import { GlobalSearch } from "./GlobalSearch";
 import { ProfilePopover } from "./ProfilePopover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { BackupButton } from "./BackupButton";
-import { fetchCases, fetchPatients, fetchPendingJoinRequests, fetchProfile, fetchStages } from "@/lib/api";
+import { fetchPatients, fetchPendingJoinRequests, fetchProfile, fetchStages } from "@/lib/api";
 import { fetchWorkflowSettings, fetchMyTasks, fetchWorkflowStages, fetchAllStageAssignments } from "@/lib/workflow";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -296,7 +297,7 @@ export function AppShell() {
   useEffect(() => {
     if (!shellEffectiveRole) return;
     // Pré-aquece o cache das rotas principais sem forçar refetch se já houver dados frescos.
-    queryClient.prefetchQuery({ queryKey: ["cases", "active"], queryFn: () => fetchCases("active") });
+    queryClient.prefetchQuery(caseListQuery("active"));
     queryClient.prefetchQuery({ queryKey: ["stages"], queryFn: fetchStages });
     if (["CEO", "DR", "ATENDIMENTO"].includes(shellEffectiveRole)) {
       queryClient.prefetchQuery({ queryKey: ["patients"], queryFn: fetchPatients });

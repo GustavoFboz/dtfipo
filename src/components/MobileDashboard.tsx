@@ -1,8 +1,9 @@
 import { PrivateImage } from "@/components/PrivateImage";
+import { caseListQuery } from "@/lib/case-queries";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Plus, SlidersHorizontal, MoreHorizontal } from "lucide-react";
-import { fetchCases, fetchProfile } from "@/lib/api";
+import { fetchProfile } from "@/lib/api";
 import { NewCaseDialog } from "./NewCaseDialog";
 import { CaseDetailDialog } from "./CaseDetailDialog";
 import { useListReveal } from "@/components/ui/skeleton-blocks";
@@ -36,16 +37,14 @@ export function MobileDashboard() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: fetchProfile });
-  const active = useQuery({ queryKey: ["cases", "active"], queryFn: () => fetchCases("active") });
+  const active = useQuery(caseListQuery("active"));
   const finished = useQuery({
-    queryKey: ["cases", "finished"],
-    queryFn: () => fetchCases("finished"),
+    ...caseListQuery("finished"),
     enabled: filter === "finished",
   });
 
   const { data: allCases } = useQuery({
-    queryKey: ["cases", "all"],
-    queryFn: () => fetchCases("all"),
+    ...caseListQuery("all"),
     enabled: filter === "solicitacao",
   });
 

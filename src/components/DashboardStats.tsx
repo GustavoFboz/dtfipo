@@ -1,5 +1,5 @@
+import { caseListQuery } from "@/lib/case-queries";
 import { useQuery } from "@tanstack/react-query";
-import { fetchCases } from "@/lib/api";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
@@ -7,18 +7,15 @@ import { CountUp } from "@/components/CountUp";
 
 export function DashboardStats({ onOpenDentes }: { onOpenDentes?: () => void }) {
   const { data: active } = useQuery({
-    queryKey: ["cases", "active"],
-    queryFn: () => fetchCases("active"),
+    ...caseListQuery("active"),
     staleTime: 60_000,
   });
   const { data: finished } = useQuery({
-    queryKey: ["cases", "finished"],
-    queryFn: () => fetchCases("finished"),
+    ...caseListQuery("finished"),
     staleTime: 60_000,
   });
   const { data: solicitacoesList } = useQuery({
-    queryKey: ["cases", "solicitacoes"],
-    queryFn: () => fetchCases("solicitacoes"),
+    ...caseListQuery("solicitacoes"),
     staleTime: 60_000,
   });
 
