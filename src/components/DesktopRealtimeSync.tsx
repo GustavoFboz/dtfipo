@@ -353,7 +353,7 @@ export function DesktopRealtimeSync() {
           ? old.map((item) => item?.id === row.id ? { ...item, ...row } : item)
           : old,
       );
-      queryClient.setQueryData<any>(["case", row.id], (old: any) => old ? { ...old, ...row } : old);
+      queryClient.setQueriesData<any>({ queryKey: ["case", row.id] }, (old: any) => old ? { ...old, ...row } : old);
       scheduleInvalidation("cases", String(row.id));
     };
 

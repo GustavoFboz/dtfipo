@@ -139,7 +139,7 @@ async function hydrateVisibleCaseFallback(rows: CaseRow[]): Promise<CaseRow[]> {
   });
 }
 
-const CASE_SELECT = `
+const CASE_LIST_SELECT = `
   *,
   patient:patients(*),
   doctor:doctors(*),
@@ -147,9 +147,13 @@ const CASE_SELECT = `
   case_type:case_types!cases_case_type_id_fkey(*),
   tooth_color:tooth_colors(*),
   current_stage:stages!cases_current_stage_id_fkey(*),
+  case_types_link(case_type_id, case_type:case_types!case_types_link_case_type_id_fkey(*))
+`;
+
+const CASE_SELECT = `
+  ${CASE_LIST_SELECT},
   case_stages(id, pending_count, started_at, completed_at, stage:stages(*)),
   case_components(id, qty, notes, component:components(*)),
-  case_types_link(case_type_id, case_type:case_types!case_types_link_case_type_id_fkey(*)),
   implant_system:implant_systems(*),
   scan_jig:scan_jigs(*)
 `;
@@ -293,7 +297,7 @@ export async function sendInternalNotification(
 
 
 
-export async function fetchCases(scope: "active" | "finished" | "deleted" | "all" | "archived" | "solicitacoes" = "active", filters?: { startDate?: string; endDate?: string }): Promise<CaseRow[]> {
+export async function fetchCases(scope: "active" | "finished" | "deleted" | "all" | "archived" | "solicitacoes" = "active", filters?: { startDate?: string; endDate?: string }, projection: "full" | "list" = "full"): Promise<CaseRow[]> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
 
@@ -313,7 +317,7 @@ export async function fetchCases(scope: "active" | "finished" | "deleted" | "all
 
   let query = supabase
     .from("cases")
-    .select(CASE_SELECT);
+    .select(projection === "list" ? CASE_LIST_SELECT : CASE_SELECT);
 
   // Defense in depth. RLS is authoritative, but the client also narrows the
   // query so users never request rows outside their legitimate case scope.
