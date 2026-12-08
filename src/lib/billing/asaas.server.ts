@@ -11,7 +11,7 @@ const ASAAS_BASE_URL: Record<AsaasProviderEnvironment, string> = {
 
 const CUSTOMER_ID_PATTERN = /^cus_[A-Za-z0-9]+$/;
 const SUBSCRIPTION_ID_PATTERN = /^sub_[A-Za-z0-9]+$/;
-const PAYMENT_ID_PATTERN = /^pay_[A-Za-z0-9]+$/;
+const PAYMENT_ID_PATTERN = /^pay_[A-Za-z0-9_]+$/;
 
 export type AsaasBillingType = "UNDEFINED" | "BOLETO" | "CREDIT_CARD" | "PIX";
 

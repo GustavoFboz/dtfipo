@@ -4,7 +4,7 @@ import type { AsaasProviderEnvironment } from "./asaas-contract";
 import { isAsaasWorkerAuthorized } from "./asaas-worker-health.server";
 
 export const INBOX_REVIEW_CONTRACT = "dentalflow-inbox-review-v1";
-const paymentId = /^pay_[A-Za-z0-9]{1,90}$/;
+const paymentId = /^pay_[A-Za-z0-9_]{1,90}$/;
 const subscriptionId = /^sub_[A-Za-z0-9]{1,90}$/;
 const customerId = /^cus_[A-Za-z0-9]{1,90}$/;
 const rowSchema = z.object({ id: z.string().uuid(), event_type: z.string().regex(/^[A-Z_]{5,80}$/),

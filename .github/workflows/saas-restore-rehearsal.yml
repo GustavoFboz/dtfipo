@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - "saas/**"
+      - "qa/asaas-payment-id-compat-20261208"
     paths:
       - "public/restore.sql"
       - "public/restore/**"

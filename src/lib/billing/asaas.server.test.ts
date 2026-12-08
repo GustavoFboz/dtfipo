@@ -297,6 +297,21 @@ describe("AsaasClient", () => {
     ]);
   });
 
+  it("aceita identificadores de pagamento antigos e novos, sem aceitar caminhos", async () => {
+    const legacy = "pay_a1B2c3D4e5F6g7H8";
+    const modern = "pay_1_a1B2c3D4e5F6g7";
+    const mock = vi.fn(async () => Response.json({data:[legacy,modern].map(id=>({id,customer:"cus_SAFE123",subscription:"sub_SAFE123"}))}));
+    const client = new AsaasClient(config(), {fetch:mock as typeof fetch});
+    await expect(client.listSubscriptionPayments("sub_SAFE123")).resolves.toEqual([
+      expect.objectContaining({id:legacy}),expect.objectContaining({id:modern}),
+    ]);
+    const getMock=vi.fn(async()=>Response.json({id:modern,customer:"cus_SAFE123",subscription:"sub_SAFE123"}));
+    const getClient=new AsaasClient(config(),{fetch:getMock as typeof fetch});
+    await expect(getClient.getPayment(modern)).resolves.toMatchObject({id:modern});
+    await expect(getClient.getPayment("pay_1_/../evil")).rejects.toThrow();
+    expect(getMock).toHaveBeenCalledTimes(1);
+  });
+
   it("limita a conciliação a uma página recente da assinatura correta", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));

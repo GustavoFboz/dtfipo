@@ -2,7 +2,7 @@ import { AsaasClient, loadAsaasConfig, type AsaasPayment } from "./asaas.server"
 import { loadAuthenticatedUserId, readCheckoutBody, requestOriginAllowed } from "./asaas-checkout.server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const PAYMENT = /^pay_[A-Za-z0-9]+$/;
+const PAYMENT = /^pay_[A-Za-z0-9_]+$/;
 type DocumentContext = {
   payment_id: string; customer_id: string; subscription_id: string;
   amount_cents: number; environment: "sandbox" | "production";

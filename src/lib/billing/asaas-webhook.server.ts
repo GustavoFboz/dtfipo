@@ -13,7 +13,7 @@ import { classifyAsaasPaymentEvent, type AsaasProviderEnvironment } from "./asaa
 const MAX_BODY_BYTES = 32_768;
 const EVENT_ID = /^evt_[A-Za-z0-9&_-]{1,150}$/;
 const EVENT_TYPE = /^[A-Z_]{3,100}$/;
-const PAYMENT_ID = /^pay_[A-Za-z0-9]+$/;
+const PAYMENT_ID = /^pay_[A-Za-z0-9_]+$/;
 const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CONFIRMATION_EVENTS = new Set(["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"]);
@@ -404,6 +404,12 @@ async function processEvent(
       await deps.finish(event, "failed", billingFailureCode(error));
       return "failed";
     }
+  }
+  // A creation notice is not proof of payment. Acknowledge it without granting
+  // access or changing the ledger; later confirmation is verified independently.
+  if (event.event_type === "PAYMENT_CREATED") {
+    await deps.finish(event, "ignored", "INFORMATIONAL_EVENT");
+    return "ignored";
   }
   if (!LIFECYCLE_PAYMENT_EVENTS.has(event.event_type)) {
     const informational = classifyAsaasPaymentEvent(event.event_type) === "informational";

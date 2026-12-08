@@ -26,7 +26,7 @@ const digest=(value:unknown)=>createHash('sha256').update(JSON.stringify(value))
  * in the receipt. The fixed fixtures were created after 2000-01-01. */
 export function cancellationInvoiceDigest(payments:AsaasPayment[],contract:Contract):string {
  if(payments.length<2||new Set(payments.map(p=>p.id)).size!==payments.length
-  ||payments.some(p=>!/^pay_[A-Za-z0-9]+$/.test(p.id)||p.customer!==contract.external_customer_id
+  ||payments.some(p=>!/^pay_[A-Za-z0-9_]+$/.test(p.id)||p.customer!==contract.external_customer_id
    ||p.subscription!==contract.external_subscription_id||p.deleted!==false||p.value!==449
    ||!/^\d{4}-\d{2}-\d{2}$/.test(p.dueDate??'')||!p.status))
   throw new FixtureFailure('FIXTURE_CANCEL_INVOICES_MISMATCH');

@@ -343,7 +343,7 @@ function parseAsaasCheckout(value: unknown): AsaasCheckout {
       result.checkoutIntentId ?? "",
     ) ||
     !/^sub_[A-Za-z0-9]+$/.test(result.subscriptionId ?? "") ||
-    !/^pay_[A-Za-z0-9]+$/.test(result.paymentId ?? "") ||
+    !/^pay_[A-Za-z0-9_]+$/.test(result.paymentId ?? "") ||
     !Number.isSafeInteger(result.amountCents) ||
     Number(result.amountCents) <= 0 ||
     result.currency !== "BRL" ||
@@ -450,7 +450,7 @@ export async function fetchAsaasRenewal(subscriptionId: string): Promise<Extract
   if (!result.ok) throw new BillingCheckoutClientError(result.error, result.code, result.status);
   if (result.invoice) {
     const invoice = result.invoice;
-    if (!/^pay_[A-Za-z0-9]+$/.test(invoice.paymentId) ||
+    if (!/^pay_[A-Za-z0-9_]+$/.test(invoice.paymentId) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(invoice.dueDate) ||
       !Number.isSafeInteger(invoice.amountCents) || invoice.amountCents <= 0 ||
       !["sandbox", "production"].includes(invoice.environment)) {
