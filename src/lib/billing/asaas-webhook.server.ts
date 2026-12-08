@@ -405,6 +405,12 @@ async function processEvent(
       return "failed";
     }
   }
+  // A creation notice is not proof of payment. Acknowledge it without granting
+  // access or changing the ledger; later confirmation is verified independently.
+  if (event.event_type === "PAYMENT_CREATED") {
+    await deps.finish(event, "ignored", "INFORMATIONAL_EVENT");
+    return "ignored";
+  }
   if (!LIFECYCLE_PAYMENT_EVENTS.has(event.event_type)) {
     const informational = classifyAsaasPaymentEvent(event.event_type) === "informational";
     await deps.finish(
