@@ -384,7 +384,8 @@
         "https://github.com/GustavoFboz/dental-preview-playground/pull/1",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48047627388",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554",
-        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381"
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034"
       ],
       "checkpoint": {
         "legal_lgpd_internal_drafts": {
@@ -527,9 +528,11 @@
             "candidate_commit": "2ed15e61d085cf376d8fd0ceec8280f579c95e95",
             "sql_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034",
             "real_auth_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
-            "status": "pending",
+            "status": "sql_rehearsal_passed_real_auth_pending",
             "hosted_modified": false,
-            "production_modified": false
+            "production_modified": false,
+            "sql_conclusion": "success",
+            "sql_evidence": "BETA6_SQL_ONBOARDING_SUCCESS"
           }
         }
       }
