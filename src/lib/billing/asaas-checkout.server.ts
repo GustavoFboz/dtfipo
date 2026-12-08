@@ -8,7 +8,7 @@ import { AsaasApiError, AsaasClient, loadAsaasConfig, type AsaasPayment } from "
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const CUSTOMER_ID_PATTERN = /^cus_[A-Za-z0-9]+$/;
 const SUBSCRIPTION_ID_PATTERN = /^sub_[A-Za-z0-9]+$/;
-const PAYMENT_ID_PATTERN = /^pay_[A-Za-z0-9]+$/;
+const PAYMENT_ID_PATTERN = /^pay_[A-Za-z0-9_]+$/;
 const MAX_REQUEST_BYTES = 2_048;
 
 type CheckoutContext = {

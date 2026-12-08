@@ -13,7 +13,7 @@ import { classifyAsaasPaymentEvent, type AsaasProviderEnvironment } from "./asaa
 const MAX_BODY_BYTES = 32_768;
 const EVENT_ID = /^evt_[A-Za-z0-9&_-]{1,150}$/;
 const EVENT_TYPE = /^[A-Z_]{3,100}$/;
-const PAYMENT_ID = /^pay_[A-Za-z0-9]+$/;
+const PAYMENT_ID = /^pay_[A-Za-z0-9_]+$/;
 const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CONFIRMATION_EVENTS = new Set(["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"]);

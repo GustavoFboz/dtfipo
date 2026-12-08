@@ -64,7 +64,7 @@ export async function runFixturePlanChange(job:Job,injected?:Dependencies):Promi
   record('provider_calendar_read',/^\d{4}-\d{2}-\d{2}$/.test(subscription.nextDueDate??''),{state:subscription.nextDueDate});
   const invoices=await deps.provider.listPaymentsForReconciliation(c.external_subscription_id,'2000-01-01');
   record('complete_provider_invoice_snapshot',invoices.length>=2&&new Set(invoices.map(p=>p.id)).size===invoices.length
-   &&invoices.every(p=>/^pay_[A-Za-z0-9]+$/.test(p.id)&&p.customer===c.external_customer_id&&p.subscription===c.external_subscription_id
+   &&invoices.every(p=>/^pay_[A-Za-z0-9_]+$/.test(p.id)&&p.customer===c.external_customer_id&&p.subscription===c.external_subscription_id
     &&p.deleted===false&&p.value===449&&/^\d{4}-\d{2}-\d{2}$/.test(p.dueDate??'')&&!!p.status),
    {count:invoices.length,digest:digest(invoices.map(p=>({id:p.id,value:p.value,dueDate:p.dueDate,status:p.status,deleted:p.deleted})).sort((a,b)=>a.id.localeCompare(b.id)))});
   await deps.sessions(async sessions=>{

@@ -31,7 +31,7 @@ function verifiedSubscription(value:AsaasSubscription,c:Claim){
 function invoiceState(payments:AsaasPayment[],c:Claim,allowNewPeriod=false){
  const seen=new Set<string>(),futureDates=new Set<string>();
  const values=payments.map(p=>{
-  if(!/^pay_[A-Za-z0-9]+$/.test(p.id)||seen.has(p.id)||p.customer!==c.external_customer_id
+  if(!/^pay_[A-Za-z0-9_]+$/.test(p.id)||seen.has(p.id)||p.customer!==c.external_customer_id
    ||p.subscription!==c.external_subscription_id||p.deleted!==false||!date.safeParse(p.dueDate).success
    ||!Number.isFinite(p.value)||Math.abs(p.value!*100-Math.round(p.value!*100))>0.000001)
    throw new Error('BILLING_PLAN_PROVIDER_MISMATCH');

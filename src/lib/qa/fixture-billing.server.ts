@@ -13,7 +13,7 @@ type Contract = { id: string; clinic_id: string; provider_environment: string; e
 
 const checkoutResponse = z.object({
   checkoutIntentId: z.string().uuid(), subscriptionId: z.string().regex(/^sub_[A-Za-z0-9]+$/),
-  paymentId: z.string().regex(/^pay_[A-Za-z0-9]+$/), paymentUrl: z.string().url(),
+  paymentId: z.string().regex(/^pay_[A-Za-z0-9_]+$/), paymentUrl: z.string().url(),
   amountCents: z.literal(44900), currency: z.literal('BRL'),
   environment: z.literal('sandbox'), paymentConfirmed: z.literal(false),
 });
@@ -59,7 +59,7 @@ export function fixtureAccessMatches(value: unknown, contract: Pick<Contract, 'i
 
 export function assertFixturePayment(payment: AsaasPayment, contract: Contract): void {
   if (contract.provider_environment !== 'sandbox' || !fixtureCompanies.includes(contract.clinic_id)
-    || !/^pay_[A-Za-z0-9]+$/.test(payment.id) || payment.customer !== contract.external_customer_id
+    || !/^pay_[A-Za-z0-9_]+$/.test(payment.id) || payment.customer !== contract.external_customer_id
     || payment.subscription !== contract.external_subscription_id || payment.deleted
     || Math.round(Number(payment.value) * 100) !== 44900)
     throw new FixtureFailure('FIXTURE_PROVIDER_PAYMENT_MISMATCH');
@@ -67,7 +67,7 @@ export function assertFixturePayment(payment: AsaasPayment, contract: Contract):
 /** The simulator is Sandbox-only even if the ordinary app later uses Production. */
 export async function simulateFixturePayment(config: AsaasConfig, paymentId: string, action: 'overdue' | 'confirm', transport: typeof fetch = fetch): Promise<void> {
   if (config.environment !== 'sandbox' || config.baseUrl !== 'https://api-sandbox.asaas.com/v3'
-    || !/^pay_[A-Za-z0-9]+$/.test(paymentId) || !['overdue','confirm'].includes(action))
+    || !/^pay_[A-Za-z0-9_]+$/.test(paymentId) || !['overdue','confirm'].includes(action))
     throw new FixtureFailure('FIXTURE_SANDBOX_REQUIRED');
   const response = await transport(`${config.baseUrl}/sandbox/payment/${paymentId}/${action}`, {
     method: 'POST', headers: { 'Content-Type':'application/json', 'User-Agent':config.userAgent, access_token:config.apiKey },
