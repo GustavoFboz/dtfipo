@@ -236,6 +236,30 @@ describe("Asaas inbox worker", () => {
     expect(dependencies.claim).not.toHaveBeenCalled();
   });
 
+  it("acknowledges PAYMENT_CREATED without granting access or writing a payment", async () => {
+    const dependencies = deps();
+    const created = { ...received, event_type: "PAYMENT_CREATED" };
+    dependencies.claim.mockResolvedValue([created]);
+    const result = await processAsaasInbox(worker(), dependencies);
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ processed: 0, ignored: 1, failed: 0 });
+    expect(dependencies.finish).toHaveBeenCalledWith(created, "ignored", "INFORMATIONAL_EVENT");
+    expect(dependencies.getPayment).not.toHaveBeenCalled();
+    expect(dependencies.applyPayment).not.toHaveBeenCalled();
+    expect(dependencies.applySubscription).not.toHaveBeenCalled();
+  });
+
+  it("retains unrecognized events for review instead of silently ignoring them", async () => {
+    const dependencies = deps();
+    const unknown = { ...received, event_type: "PAYMENT_UNKNOWN_TEST" };
+    dependencies.claim.mockResolvedValue([unknown]);
+    const result = await processAsaasInbox(worker(), dependencies);
+    expect(await result.json()).toMatchObject({ processed: 0, ignored: 0, failed: 1 });
+    expect(dependencies.finish).toHaveBeenCalledWith(unknown, "failed", "LIFECYCLE_REVIEW_REQUIRED");
+    expect(dependencies.applyPayment).not.toHaveBeenCalled();
+    expect(dependencies.applySubscription).not.toHaveBeenCalled();
+  });
+
   it("fetches the authoritative payment before applying the first checkout", async () => {
     const dependencies = deps();
     const result = await processAsaasInbox(worker(), dependencies);
