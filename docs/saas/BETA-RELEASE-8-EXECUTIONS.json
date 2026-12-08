@@ -9,7 +9,7 @@
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "4/8. Etapa 6: minutas legais LGPD + termos/DPA, direitos, retenção, fornecedores, RIPD e beta ops integradas com CI; não há aprovação profissional, documentos publicados, aceite real ou autorização de venda.",
+  "note": "5/8 (62,5%) marco provisório etapa 5. Etapa 6: implementação e testes locais integrados aprovados, revisão jurídica profissional delegada pelo proprietário para depois, sem aprovação comercial presumida. Implantação QA bloqueada por falta de créditos Lovable, nenhuma migração parcial, código hospedado preservado. Não publicar guards antes das tabelas. Etapa 6 permanece pendente do gate hospedado.",
   "steps": [
     {
       "id": 1,
@@ -329,7 +329,44 @@
           "Real Sandbox overdue/grace/suspension/recovery and cancellation, no duplicate subscription",
           "Client payment method and period/price parity in actual QA deployment",
           "Provider real cancellation/readback and emergency-stop verification"
-        ]
+        ],
+        "owner_conditional_planning_acceptance": {
+          "date": "2026-12-08",
+          "owner_requested_advance_as_if_successful": true,
+          "planning_completed_steps": 5,
+          "planning_percent": 62.5,
+          "formal_completed_steps": 4,
+          "formal_status": "pending",
+          "assumption_not_evidence": true,
+          "production_release_authorized": false,
+          "rollback_planning_if_discrepancy": true,
+          "verified_sandbox": [
+            "checkout",
+            "initial payment",
+            "webhook",
+            "activation",
+            "laboratory access",
+            "idempotency"
+          ],
+          "verified_disposable": [
+            "31/32 day boundary",
+            "overdue and grace",
+            "suspension",
+            "reactivation",
+            "cancellation"
+          ],
+          "outstanding": [
+            "second payment end-to-end processing",
+            "integrated overdue/suspension/reactivation/cancellation",
+            "automatic scheduler",
+            "QA regression baseline and migration history"
+          ],
+          "evidence": [
+            "https://github.com/GustavoFboz/dtfipo/pull/302",
+            "https://github.com/GustavoFboz/dtfipo/actions/runs/48045026898",
+            "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48038819098"
+          ]
+        }
       }
     },
     {
@@ -343,7 +380,14 @@
         "https://github.com/GustavoFboz/dtfipo/pull/286",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444111",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444050",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444071"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444071",
+        "https://github.com/GustavoFboz/dental-preview-playground/pull/1",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48047627388",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941204"
       ],
       "checkpoint": {
         "legal_lgpd_internal_drafts": {
@@ -396,6 +440,144 @@
           "identity_checked": false,
           "contact_checked": false,
           "public_release_of_identity_authorized": false
+        },
+        "technical_preparation_review_20261208": {
+          "server_guard_pr": "https://github.com/GustavoFboz/dtfipo/pull/290",
+          "synthetic_guard_ci": "https://github.com/GustavoFboz/dtfipo/actions/runs/43040673188",
+          "general_ci": "https://github.com/GustavoFboz/dtfipo/actions/runs/43040673334",
+          "restore_ci": "https://github.com/GustavoFboz/dtfipo/actions/runs/43040674051",
+          "qa_legal_tables_found_in_readonly_inventory": [],
+          "deployment_verified": false,
+          "legal_approval": false,
+          "priority": "review actual QA schema and integrate guards in isolated staging only after migration compatibility review; do not enable flags without approved documents"
+        },
+        "qa_candidate_20261208": {
+          "pull_request": "https://github.com/GustavoFboz/dental-preview-playground/pull/1",
+          "branch": "qa/beta6-legal-controls-20261208",
+          "head_sha": "85fdcf46d83f28b7d03b9274c882e48ec55490f9",
+          "previous_passed_ci": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48047627388",
+          "master_ui_build_and_full_restore": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554",
+          "latest_ci": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381",
+          "latest_results": [
+            {
+              "job": "synthetic",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "job": "restored-schema",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ],
+          "vitest_passed": 31,
+          "restore_migrations_verified": 187,
+          "versioned_acceptance_candidate": true,
+          "public_effective_document_projection": true,
+          "server_invite_gate_disposable_verified": true,
+          "server_checkout_pause_disposable_verified": true,
+          "master_mfa_audit_disposable_verified": true,
+          "master_ui_built": true,
+          "hosted_qa_deployed": false,
+          "legal_approval": false,
+          "actual_support_verified": false,
+          "production_touched": false,
+          "remaining": "Native hosted QA schema migration and real Auth/browser smoke; approve and publish real documents, verify support and remaining privacy/commercial decisions. Synthetic PG startup race fixed in latest workflow; final result recorded as observed."
+        },
+        "hosted_qa_deployment_preflight_20261208": {
+          "read_only": true,
+          "preflight_passed": true,
+          "production_subscription_event_operation_counts": [
+            0,
+            0,
+            0
+          ],
+          "sandbox_subscriptions": 1,
+          "sandbox_paid_rows": 1,
+          "sandbox_paid_cents": 500,
+          "sandbox_events": 7,
+          "drizzle_recorded_entries": 0,
+          "hosted_migration_applied": false,
+          "runbook": "https://github.com/GustavoFboz/dental-preview-playground/blob/4666d75157c6d46b5445c6c2959c5f2511953e20/docs/saas/QA-BETA6-NATIVE-DEPLOYMENT.md"
+        },
+        "real_local_auth_integration": {
+          "initial_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48054974833",
+          "initial_conclusion": "failure",
+          "failure_code": "INVITED_ONBOARDING_REJECTED",
+          "scope": "Local restored schema, real Auth/PostgREST and planned browser smoke. Public document read reached; invited onboarding did not pass. No hosted writes.",
+          "diagnostic_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48055542136",
+          "diagnostic_conclusion": "failure",
+          "hosted_qa_approval": false,
+          "diagnostic_error_category": "SCHEMA_clinics",
+          "uninvited_rejection_verified": true,
+          "schema_parity": {
+            "hosted_qa_readonly_observation": "clinics has no clinics_company_type_check or clinics_kind_check; restored historical bundle defines both; create_company_account inserts company_type COMPANY, excluded by legacy check",
+            "candidate_fix_scope": "disposable test fixture only; exact legacy constraint checks before removal; invite enforcement unchanged",
+            "production_schema_verified": false,
+            "hosted_qa_modified": false,
+            "commit": "2aa99d2dfb9c78725c16bfba712c5865abb7e495",
+            "run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48064056403",
+            "status": "failed",
+            "failure": "INVITED_ONBOARDING_REJECTED / OTHER"
+          },
+          "onboarding_root_cause": {
+            "diagnostic_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090501081",
+            "sqlstate": "P0001",
+            "message": "Apenas administradores podem alterar o consultório vinculado.",
+            "function": "prevent_profile_privilege_escalation",
+            "context": "create_company_account updates profile before inserting CEO membership; historical restore retains guard not present in hosted QA; hosted current guard independently verified by read-only query",
+            "candidate": "Reorder existing membership and profile statements only in disposable restore; retain legacy/current guards; negative direct profile escalation test added",
+            "candidate_commit": "2ed15e61d085cf376d8fd0ceec8280f579c95e95",
+            "sql_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034",
+            "real_auth_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
+            "status": "real_local_auth_browser_passed",
+            "hosted_modified": false,
+            "production_modified": false,
+            "sql_conclusion": "success",
+            "sql_evidence": "BETA6_SQL_ONBOARDING_SUCCESS",
+            "real_auth_conclusion": "success",
+            "real_auth_evidence": {
+              "real_local_auth_users": 2,
+              "public_current_documents": 3,
+              "uninvited_creation_denied": true,
+              "invited_company_created": true,
+              "foreign_acceptance_denied": true,
+              "missing_receipts_checkout_denied": true,
+              "partial_receipts_checkout_denied": true,
+              "current_receipts_checkout_allowed": true,
+              "repeat_receipt_idempotent": true,
+              "new_version_requires_reacceptance": true,
+              "pre_signup_browser_documents_visible": true,
+              "draft_hidden": true,
+              "no_provider_payments": true
+            }
+          }
+        },
+        "owner_legal_review_deferral": {
+          "date": "2026-12-08",
+          "external_professional_review_deferred_by_owner": true,
+          "development_gate_only": true,
+          "actual_legal_approval": false,
+          "commercial_release_authorized": false,
+          "publication_of_unapproved_documents_authorized": false
+        },
+        "hosted_qa_native_deployment_attempt": {
+          "date": "2026-12-08",
+          "project": "5a22f322-be46-40c0-a818-51719663572e",
+          "preflight_passed": true,
+          "attempted_native_agent_migration": true,
+          "error": "workspace out of credits",
+          "schema_applied": false,
+          "hosted_publication_performed": false,
+          "post_attempt_readonly_verified": {
+            "migration_count": 0,
+            "new_tables_present": 0,
+            "sandbox_paid_rows": 1,
+            "sandbox_paid_cents": 500,
+            "sandbox_events": 7
+          },
+          "hosted_code_sha": "8dec4d0707c9203c5e5975b8657bf56e0c3dc349",
+          "decision": "Do not publish server guards before schema; no untracked DDL or fabricated migration history. Owner deferred professional legal review only, not hosted deployment verification."
         }
       }
     },
