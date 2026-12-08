@@ -111,6 +111,19 @@ describe("Asaas webhook inbox", () => {
     });
   });
 
+  it("preserves the new payment ID in an authenticated webhook", async () => {
+    const receive=vi.fn().mockResolvedValue(undefined);
+    const modern="pay_1_a1B2c3D4e5F6g7";
+    const result=await receiveAsaasWebhook(webhook({
+      id:eventId,event:"PAYMENT_CONFIRMED",
+      payment:{id:modern,customer:"cus_ABC123",subscription:"sub_ABC123"},
+    }),{environment:"sandbox",webhookToken,receive});
+    expect(result.status).toBe(200);
+    expect(receive).toHaveBeenCalledWith(expect.objectContaining({
+      payload:expect.objectContaining({paymentId:modern,subscriptionId:"sub_ABC123"}),
+    }));
+  });
+
   it("persists only the subscription ID for an authenticated lifecycle event", async () => {
     const receive = vi.fn().mockResolvedValue(undefined);
     const result = await receiveAsaasWebhook(

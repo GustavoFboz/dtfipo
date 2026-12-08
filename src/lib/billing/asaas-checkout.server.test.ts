@@ -60,6 +60,14 @@ describe("Asaas checkout payment selection", () => {
     });
   });
 
+  it("recupera a cobrança no novo formato sem dispensar a validação do vínculo", () => {
+    const id="pay_1_a1B2c3D4e5F6g7";
+    expect(selectInitialSubscriptionPayment({
+      payments:[{id,customer:"cus_EXPECTED",subscription:"sub_EXPECTED",value:5,dueDate:"2026-12-08",invoiceUrl:"https://sandbox.asaas.com/i/expected"}],
+      client,subscriptionId:"sub_EXPECTED",customerId:"cus_EXPECTED",amountCents:500,
+    })).toEqual({paymentId:id,paymentUrl:"https://sandbox.asaas.com/i/expected",dueDate:"2026-12-08"});
+  });
+
   it("não entrega uma URL que falhe na validação do ambiente", () => {
     expect(() =>
       selectInitialSubscriptionPayment({
