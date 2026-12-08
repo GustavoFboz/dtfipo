@@ -9,7 +9,7 @@
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "5/8 (62,5%) por avanço provisório da etapa 5. Etapa 6: CI isolada aprovada, pré-check QA somente leitura aprovado; ensaio real Auth/PostgREST detectou recusa de cadastro convidado em restore. Diagnóstico adicional em execução; etapa 6, implantação e revisão legal pendentes. Sem autorização comercial.",
+  "note": "5/8 (62,5%) por avanço provisório da etapa 5. Etapa 6: CI e pré-check QA aprovados; Auth/PostgREST real confirmou recusa de não convidado, mas cadastro convidado falhou por divergência de esquema clinics em restore. Candidata de paridade exclusivamente descartável em execução, sem alterações hospedadas. Implantação e revisão jurídica pendentes.",
   "steps": [
     {
       "id": 1,
@@ -503,8 +503,19 @@
           "failure_code": "INVITED_ONBOARDING_REJECTED",
           "scope": "Local restored schema, real Auth/PostgREST and planned browser smoke. Public document read reached; invited onboarding did not pass. No hosted writes.",
           "diagnostic_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48055542136",
-          "diagnostic_conclusion": "pending",
-          "hosted_qa_approval": false
+          "diagnostic_conclusion": "failure",
+          "hosted_qa_approval": false,
+          "diagnostic_error_category": "SCHEMA_clinics",
+          "uninvited_rejection_verified": true,
+          "schema_parity": {
+            "hosted_qa_readonly_observation": "clinics has no clinics_company_type_check or clinics_kind_check; restored historical bundle defines both; create_company_account inserts company_type COMPANY, excluded by legacy check",
+            "candidate_fix_scope": "disposable test fixture only; exact legacy constraint checks before removal; invite enforcement unchanged",
+            "production_schema_verified": false,
+            "hosted_qa_modified": false,
+            "commit": "2aa99d2dfb9c78725c16bfba712c5865abb7e495",
+            "run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48064056403",
+            "status": "pending"
+          }
         }
       }
     },
