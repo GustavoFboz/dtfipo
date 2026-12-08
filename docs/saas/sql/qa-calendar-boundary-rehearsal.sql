@@ -13,8 +13,8 @@ DECLARE
   paid_start timestamptz;
   first_id text;
   next_id text;
-  customer_id text;
-  subscription_id text;
+  v_customer text;
+  v_provider_sub text;
   event_ref text;
   receipt jsonb;
 BEGIN
@@ -24,13 +24,13 @@ BEGIN
     paid_start := (due_date - interval '1 month')::timestamptz;
     first_id := 'pay_1_QACalendarFirst' || n;
     next_id := 'pay_1_QACalendarNext' || n;
-    customer_id := 'cus_QACalendar' || n;
-    subscription_id := 'sub_QACalendar' || n;
+    v_customer := 'cus_QACalendar' || n;
+    v_provider_sub := 'sub_QACalendar' || n;
     INSERT INTO public.clinics(name,slug)
     VALUES ('QA calendar disposable '||n,'qa-calendar-disposable-'||n) RETURNING id INTO cid;
     INSERT INTO public.account_subscriptions(scope_type,clinic_id,plan_code,status,billing_day,
       current_period_start,current_period_end,billing_provider,provider_environment,external_customer_id,external_subscription_id)
-    VALUES ('company',cid,'company_initial','active',26,paid_start,paid_end,'asaas','sandbox',customer_id,subscription_id)
+    VALUES ('company',cid,'company_initial','active',26,paid_start,paid_end,'asaas','sandbox',v_customer,v_provider_sub)
     RETURNING id INTO sid;
     INSERT INTO public.billing_payments(subscription_id,clinic_id,amount_cents,currency,status,provider,provider_environment,provider_payment_id,paid_at,period_start,period_end)
     VALUES (sid,cid,24900,'BRL','paid','asaas','sandbox',first_id,now(),paid_start,paid_end);
@@ -39,7 +39,7 @@ BEGIN
     PERFORM * FROM public.billing_claim_asaas_events('sandbox',10);
     SELECT * INTO STRICT ev FROM public.billing_events WHERE provider_event_id=event_ref;
     BEGIN
-      PERFORM public.billing_apply_asaas_payment_lifecycle(ev.id,ev.lease_token,next_id,customer_id,subscription_id,24900,due_date,'OVERDUE');
+      PERFORM public.billing_apply_asaas_payment_lifecycle(ev.id,ev.lease_token,next_id,v_customer,v_provider_sub,24900,due_date,'OVERDUE');
       RAISE EXCEPTION 'QA_FUTURE_OVERDUE_UNEXPECTEDLY_ACCEPTED';
     EXCEPTION WHEN SQLSTATE 'P0001' THEN
       IF SQLERRM <> 'BILLING_LIFECYCLE_OVERDUE_REVIEW_REQUIRED' THEN RAISE; END IF;
@@ -54,7 +54,7 @@ BEGIN
     SELECT * INTO STRICT ev FROM public.billing_events WHERE provider_event_id=event_ref;
     IF n=32 THEN
       BEGIN
-        PERFORM public.billing_apply_asaas_payment_lifecycle(ev.id,ev.lease_token,next_id,customer_id,subscription_id,24900,due_date,'RECEIVED');
+        PERFORM public.billing_apply_asaas_payment_lifecycle(ev.id,ev.lease_token,next_id,v_customer,v_provider_sub,24900,due_date,'RECEIVED');
         RAISE EXCEPTION 'QA_32_DAY_GUARD_UNEXPECTEDLY_ACCEPTED';
       EXCEPTION WHEN SQLSTATE 'P0001' THEN
         IF SQLERRM <> 'BILLING_LIFECYCLE_PERIOD_REVIEW_REQUIRED' THEN RAISE; END IF;
@@ -64,7 +64,7 @@ BEGIN
         RAISE EXCEPTION 'QA_32_DAY_GUARD_MUTATED_LEDGER';
       END IF;
     ELSE
-      receipt := public.billing_apply_asaas_payment_lifecycle(ev.id,ev.lease_token,next_id,customer_id,subscription_id,24900,due_date,'RECEIVED');
+      receipt := public.billing_apply_asaas_payment_lifecycle(ev.id,ev.lease_token,next_id,v_customer,v_provider_sub,24900,due_date,'RECEIVED');
       IF receipt->>'effect' <> 'paid'
          OR (SELECT current_period_end FROM public.account_subscriptions WHERE id=sid) IS DISTINCT FROM (due_date+interval '1 month')::timestamptz
          OR (SELECT count(*) FROM public.billing_payments WHERE subscription_id=sid AND status='paid') <> 2 THEN
