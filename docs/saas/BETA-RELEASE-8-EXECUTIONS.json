@@ -9,7 +9,7 @@
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "5/8 (62,5%) por avanço provisório da etapa 5. Etapa 6: diagnóstico SQL confirmou incompatibilidade histórica da ordem de criação de membro/perfil. Correção candidata exclusivamente em restore descartável, com controles de privilégios preservados. Homologação integrada, implantação hospedada e revisão jurídica ainda pendentes.",
+  "note": "5/8 (62,5%) marco provisório etapa 5. Etapa 6: implementação e testes locais integrados aprovados, revisão jurídica profissional delegada pelo proprietário para depois, sem aprovação comercial presumida. Implantação QA bloqueada por falta de créditos Lovable, nenhuma migração parcial, código hospedado preservado. Não publicar guards antes das tabelas. Etapa 6 permanece pendente do gate hospedado.",
   "steps": [
     {
       "id": 1,
@@ -385,7 +385,9 @@
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48047627388",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381",
-        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034"
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941204"
       ],
       "checkpoint": {
         "legal_lgpd_internal_drafts": {
@@ -528,12 +530,54 @@
             "candidate_commit": "2ed15e61d085cf376d8fd0ceec8280f579c95e95",
             "sql_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034",
             "real_auth_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
-            "status": "sql_rehearsal_passed_real_auth_pending",
+            "status": "real_local_auth_browser_passed",
             "hosted_modified": false,
             "production_modified": false,
             "sql_conclusion": "success",
-            "sql_evidence": "BETA6_SQL_ONBOARDING_SUCCESS"
+            "sql_evidence": "BETA6_SQL_ONBOARDING_SUCCESS",
+            "real_auth_conclusion": "success",
+            "real_auth_evidence": {
+              "real_local_auth_users": 2,
+              "public_current_documents": 3,
+              "uninvited_creation_denied": true,
+              "invited_company_created": true,
+              "foreign_acceptance_denied": true,
+              "missing_receipts_checkout_denied": true,
+              "partial_receipts_checkout_denied": true,
+              "current_receipts_checkout_allowed": true,
+              "repeat_receipt_idempotent": true,
+              "new_version_requires_reacceptance": true,
+              "pre_signup_browser_documents_visible": true,
+              "draft_hidden": true,
+              "no_provider_payments": true
+            }
           }
+        },
+        "owner_legal_review_deferral": {
+          "date": "2026-12-08",
+          "external_professional_review_deferred_by_owner": true,
+          "development_gate_only": true,
+          "actual_legal_approval": false,
+          "commercial_release_authorized": false,
+          "publication_of_unapproved_documents_authorized": false
+        },
+        "hosted_qa_native_deployment_attempt": {
+          "date": "2026-12-08",
+          "project": "5a22f322-be46-40c0-a818-51719663572e",
+          "preflight_passed": true,
+          "attempted_native_agent_migration": true,
+          "error": "workspace out of credits",
+          "schema_applied": false,
+          "hosted_publication_performed": false,
+          "post_attempt_readonly_verified": {
+            "migration_count": 0,
+            "new_tables_present": 0,
+            "sandbox_paid_rows": 1,
+            "sandbox_paid_cents": 500,
+            "sandbox_events": 7
+          },
+          "hosted_code_sha": "8dec4d0707c9203c5e5975b8657bf56e0c3dc349",
+          "decision": "Do not publish server guards before schema; no untracked DDL or fabricated migration history. Owner deferred professional legal review only, not hosted deployment verification."
         }
       }
     },
