@@ -9,7 +9,7 @@
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "5/8 (62,5%) por avanço provisório da etapa 5. Etapa 6: CI e pré-check QA aprovados; Auth/PostgREST real confirmou recusa de não convidado, mas cadastro convidado falhou por divergência de esquema clinics em restore. Candidata de paridade exclusivamente descartável em execução, sem alterações hospedadas. Implantação e revisão jurídica pendentes.",
+  "note": "5/8 (62,5%) por avanço provisório da etapa 5. Etapa 6: diagnóstico SQL confirmou incompatibilidade histórica da ordem de criação de membro/perfil. Correção candidata exclusivamente em restore descartável, com controles de privilégios preservados. Homologação integrada, implantação hospedada e revisão jurídica ainda pendentes.",
   "steps": [
     {
       "id": 1,
@@ -514,7 +514,22 @@
             "hosted_qa_modified": false,
             "commit": "2aa99d2dfb9c78725c16bfba712c5865abb7e495",
             "run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48064056403",
-            "status": "pending"
+            "status": "failed",
+            "failure": "INVITED_ONBOARDING_REJECTED / OTHER"
+          },
+          "onboarding_root_cause": {
+            "diagnostic_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090501081",
+            "sqlstate": "P0001",
+            "message": "Apenas administradores podem alterar o consultório vinculado.",
+            "function": "prevent_profile_privilege_escalation",
+            "context": "create_company_account updates profile before inserting CEO membership; historical restore retains guard not present in hosted QA; hosted current guard independently verified by read-only query",
+            "candidate": "Reorder existing membership and profile statements only in disposable restore; retain legacy/current guards; negative direct profile escalation test added",
+            "candidate_commit": "2ed15e61d085cf376d8fd0ceec8280f579c95e95",
+            "sql_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034",
+            "real_auth_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
+            "status": "pending",
+            "hosted_modified": false,
+            "production_modified": false
           }
         }
       }
