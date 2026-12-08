@@ -9,7 +9,7 @@
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "Marco de planejamento: 5/8 (62,5%) por aceite provisório da etapa 5. Etapa 6: candidata técnica com convites, pausa, documentos e aceites versionados, auditoria MFA e painel Master; CI e restore descartável evidenciados. Pendente integração hospedada, validação de identidade/contatos, revisão legal e suporte. Não autoriza vendas/publicação. Quatro etapas formalmente aceitas.",
+  "note": "5/8 (62,5%) por avanço provisório da etapa 5. Etapa 6: CI isolada aprovada, pré-check QA somente leitura aprovado; ensaio real Auth/PostgREST detectou recusa de cadastro convidado em restore. Diagnóstico adicional em execução; etapa 6, implantação e revisão legal pendentes. Sem autorização comercial.",
   "steps": [
     {
       "id": 1,
@@ -383,7 +383,8 @@
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444071",
         "https://github.com/GustavoFboz/dental-preview-playground/pull/1",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48047627388",
-        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554"
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381"
       ],
       "checkpoint": {
         "legal_lgpd_internal_drafts": {
@@ -457,13 +458,13 @@
           "latest_results": [
             {
               "job": "synthetic",
-              "status": "in_progress",
-              "conclusion": null
+              "status": "completed",
+              "conclusion": "success"
             },
             {
               "job": "restored-schema",
-              "status": "in_progress",
-              "conclusion": null
+              "status": "completed",
+              "conclusion": "success"
             }
           ],
           "vitest_passed": 31,
@@ -479,6 +480,31 @@
           "actual_support_verified": false,
           "production_touched": false,
           "remaining": "Native hosted QA schema migration and real Auth/browser smoke; approve and publish real documents, verify support and remaining privacy/commercial decisions. Synthetic PG startup race fixed in latest workflow; final result recorded as observed."
+        },
+        "hosted_qa_deployment_preflight_20261208": {
+          "read_only": true,
+          "preflight_passed": true,
+          "production_subscription_event_operation_counts": [
+            0,
+            0,
+            0
+          ],
+          "sandbox_subscriptions": 1,
+          "sandbox_paid_rows": 1,
+          "sandbox_paid_cents": 500,
+          "sandbox_events": 7,
+          "drizzle_recorded_entries": 0,
+          "hosted_migration_applied": false,
+          "runbook": "https://github.com/GustavoFboz/dental-preview-playground/blob/4666d75157c6d46b5445c6c2959c5f2511953e20/docs/saas/QA-BETA6-NATIVE-DEPLOYMENT.md"
+        },
+        "real_local_auth_integration": {
+          "initial_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48054974833",
+          "initial_conclusion": "failure",
+          "failure_code": "INVITED_ONBOARDING_REJECTED",
+          "scope": "Local restored schema, real Auth/PostgREST and planned browser smoke. Public document read reached; invited onboarding did not pass. No hosted writes.",
+          "diagnostic_run": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48055542136",
+          "diagnostic_conclusion": "pending",
+          "hosted_qa_approval": false
         }
       }
     },
