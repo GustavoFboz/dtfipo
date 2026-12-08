@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { MasterBetaAdmission } from "@/components/master/MasterBetaAdmission";
 import { MasterMfaChallenge } from "@/components/master/MasterMfaChallenge";
 import { MasterBillingRequests } from "@/components/master/MasterBillingRequests";
 import { MasterOperationalHealth } from "@/components/master/MasterOperationalHealth";
@@ -94,6 +95,7 @@ function MasterDashboard({ scope, isCurrent }: { scope: MasterSessionScope; isCu
             </tr>)}</tbody>
           </table></div>
         </section>
+        <MasterBetaAdmission scope={scope} isCurrent={isCurrent} />
         <MasterOperationalHealth scope={scope} isCurrent={isCurrent} />
         <MasterBillingRequests scope={scope} isCurrent={isCurrent} search={search} onCompleted={() => {
           if (isCurrent(scope)) void queryClient.invalidateQueries({ queryKey: masterDashboardKey(scope) });

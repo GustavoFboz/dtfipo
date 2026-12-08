@@ -58,3 +58,38 @@ export async function acceptPublishedLegalDocument(
     throw new Error("SAAS_LEGAL_RECEIPT_INVALID");
   return r;
 }
+
+/** Public, sanitized projection; does not expose approver identities or drafts. */
+export async function listEffectiveLegalDocuments(enabled=legalAcceptanceEnabled()):Promise<ApprovedLegalDocument[]> {
+  if(!enabled)return [];
+  const {data,error}=await supabase.rpc("list_effective_saas_legal_documents" as never,{} as never);
+  if(error || !Array.isArray(data))throw new Error("SAAS_LEGAL_DOCUMENTS_UNAVAILABLE");
+  const docs=data as unknown as ApprovedLegalDocument[];
+  const kinds=new Set<string>();
+  for(const doc of docs){
+    requireApprovedDocument(doc);
+    if(Date.parse(doc.published_at)>Date.now() || kinds.has(doc.document_kind))
+      throw new Error("SAAS_LEGAL_DOCUMENT_INVALID");
+    kinds.add(doc.document_kind);
+  }
+  return docs;
+}
+export function requiredCheckoutDocuments(docs:ApprovedLegalDocument[]):ApprovedLegalDocument[]{
+  const required=["saas_terms","dpa"] as const;
+  return required.map(kind=>{
+    const matches=docs.filter(d=>d.document_kind===kind);
+    if(matches.length!==1)throw new Error("SAAS_LEGAL_DOCUMENTS_UNAVAILABLE");
+    requireApprovedDocument(matches[0]);return matches[0];
+  });
+}
+export function legalDocumentSelectionKey(doc:ApprovedLegalDocument){return doc.id+":"+doc.body_sha256;}
+/** Re-read current versions before any acceptance; no silent acceptance or stale version. */
+export async function recordReviewedCheckoutDocuments(clinicId:string,reviewed:readonly string[],enabled=legalAcceptanceEnabled()){
+  if(!enabled)return [];
+  const docs=requiredCheckoutDocuments(await listEffectiveLegalDocuments(true));
+  if(docs.some(d=>!reviewed.includes(legalDocumentSelectionKey(d))))
+    throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
+  const receipts:LegalAcceptanceReceipt[]=[];
+  for(const doc of docs)receipts.push(await acceptPublishedLegalDocument(doc,clinicId,true));
+  return receipts;
+}

@@ -28,6 +28,9 @@ import {
   type CompanySessionType,
 } from "@/lib/subscriptions";
 
+import {LegalDocumentReview} from "@/components/billing/LegalDocumentReview";
+import {legalAcceptanceEnabled,listEffectiveLegalDocuments,legalDocumentSelectionKey,recordReviewedCheckoutDocuments,requiredCheckoutDocuments} from "@/lib/saas-legal-acceptance";
+
 const EMPTY_PROFILE: CompanyBillingProfileInput = {
   legalName: "",
   taxId: "",
@@ -94,6 +97,15 @@ export function BillingCheckoutPanel({
   const [editingProfile, setEditingProfile] = useState(false);
   const [checkout, setCheckout] = useState<AsaasCheckout | null>(null);
   const [openingPayment, setOpeningPayment] = useState(false);
+  const legalEnabled=legalAcceptanceEnabled();
+  const legal=useQuery({queryKey:["checkout-effective-legal-documents",clinicId],queryFn:()=>listEffectiveLegalDocuments(true),enabled:legalEnabled,staleTime:0,retry:false});
+  const [review,setReview]=useState<{clinicId:string;keys:string[]}>({clinicId,keys:[]});
+  const reviewed=review.clinicId===clinicId?review.keys:[];
+  let legalReady=!legalEnabled;
+  if(legalEnabled&&legal.isSuccess){
+    try{legalReady=requiredCheckoutDocuments(legal.data).every(d=>reviewed.includes(legalDocumentSelectionKey(d)));}catch{legalReady=false;}
+  }
+
   const selectionKey = useMemo(
     () => `${plan.code}:${[...sessions].sort().join(",")}`,
     [plan.code, sessions],
@@ -148,6 +160,7 @@ export function BillingCheckoutPanel({
       if (!profile.data?.configured) {
         throw new Error("Salve os dados de cobrança antes de continuar.");
       }
+      if(legalEnabled) await recordReviewedCheckoutDocuments(clinicId,reviewed,true);
       const intent = await createCheckoutIntent(plan.code, clinicId, sessions);
       return createAsaasCheckout(intent.checkout_intent_id);
     },
@@ -428,6 +441,14 @@ export function BillingCheckoutPanel({
         </div>
       </div>
 
+      {legalEnabled && !checkout ? (
+        legal.isPending ? <p className="mt-4 text-xs">Consultando documentos vigentes…</p> :
+        legal.isError ? <p role="alert" className="mt-4 text-xs">Documentos indisponíveis. Tente novamente antes de contratar.</p> :
+        <div className="mt-5"><LegalDocumentReview documents={legal.data??[]} selected={reviewed} onSelect={(key,checked)=>setReview(previous=>{
+          const keys=previous.clinicId===clinicId?previous.keys:[];
+          return {clinicId,keys:checked?[...new Set([...keys,key])]:keys.filter(x=>x!==key)};
+        })}/></div>
+      ) : null}
       {checkout ? (
         <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-400/15 dark:bg-emerald-400/[0.06]">
           <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-300">
@@ -463,6 +484,7 @@ export function BillingCheckoutPanel({
             !profile.data?.configured ||
             editingProfile ||
             prepareCheckout.isPending ||
+            !legalReady ||
             sessions.length === 0
           }
           onClick={() => prepareCheckout.mutate()}

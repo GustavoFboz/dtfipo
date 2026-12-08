@@ -1,3 +1,4 @@
+import {PublicLegalDocuments} from "@/components/billing/LegalDocumentReview";
 // @ts-nocheck
 import { createFileRoute, Link, redirect, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -275,6 +276,7 @@ function AuthPage() {
               <Field label="E-mail"><Input type="email" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} autoComplete="email" required /></Field>
               <PasswordField label="Senha" value={signupPassword} onChange={setSignupPassword} visible={showSignupPassword} onToggle={() => setShowSignupPassword((v) => !v)} autoComplete="new-password" />
 
+              <PublicLegalDocuments/>
               <Button disabled={loadingSignup} className="h-13 w-full rounded-2xl bg-[#2D7FF9] text-white shadow-[0_14px_28px_-14px_rgba(45,127,249,.62)] hover:bg-[#226fe1]">{loadingSignup ? "Criando…" : signupMode === "professional" ? "Criar conta na empresa" : "Criar empresa e continuar"}<ArrowRight className="ml-2 h-4 w-4" /></Button>
               <p className="text-center text-[10px] font-light leading-5 text-slate-400">Somente contas de empresa possuem assinatura. O pagamento nunca é confirmado pelo navegador; a ativação depende do backend.</p>
             </form>
