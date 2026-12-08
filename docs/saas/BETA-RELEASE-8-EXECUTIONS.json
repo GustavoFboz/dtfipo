@@ -9,7 +9,7 @@
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "Marco de planejamento em 08/12/2026: 5/8 (62,5%) por aceite provisório do proprietário para avançar à etapa 6. Quatro etapas têm aceite formal; a etapa 5 permanece pendente de homologação integrada residual. Não autoriza vendas, publicação ou mudança de regras comerciais. Minutas e controles da etapa 6 preparados, sem aprovação jurídica ou aceite publicado.",
+  "note": "Marco de planejamento: 5/8 (62,5%) por aceite provisório da etapa 5. Etapa 6: candidata técnica com convites, pausa, documentos e aceites versionados, auditoria MFA e painel Master; CI e restore descartável evidenciados. Pendente integração hospedada, validação de identidade/contatos, revisão legal e suporte. Não autoriza vendas/publicação. Quatro etapas formalmente aceitas.",
   "steps": [
     {
       "id": 1,
@@ -380,7 +380,10 @@
         "https://github.com/GustavoFboz/dtfipo/pull/286",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444111",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444050",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444071"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/42842444071",
+        "https://github.com/GustavoFboz/dental-preview-playground/pull/1",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48047627388",
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554"
       ],
       "checkpoint": {
         "legal_lgpd_internal_drafts": {
@@ -443,6 +446,39 @@
           "deployment_verified": false,
           "legal_approval": false,
           "priority": "review actual QA schema and integrate guards in isolated staging only after migration compatibility review; do not enable flags without approved documents"
+        },
+        "qa_candidate_20261208": {
+          "pull_request": "https://github.com/GustavoFboz/dental-preview-playground/pull/1",
+          "branch": "qa/beta6-legal-controls-20261208",
+          "head_sha": "85fdcf46d83f28b7d03b9274c882e48ec55490f9",
+          "previous_passed_ci": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48047627388",
+          "master_ui_build_and_full_restore": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048257554",
+          "latest_ci": "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381",
+          "latest_results": [
+            {
+              "job": "synthetic",
+              "status": "in_progress",
+              "conclusion": null
+            },
+            {
+              "job": "restored-schema",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ],
+          "vitest_passed": 31,
+          "restore_migrations_verified": 187,
+          "versioned_acceptance_candidate": true,
+          "public_effective_document_projection": true,
+          "server_invite_gate_disposable_verified": true,
+          "server_checkout_pause_disposable_verified": true,
+          "master_mfa_audit_disposable_verified": true,
+          "master_ui_built": true,
+          "hosted_qa_deployed": false,
+          "legal_approval": false,
+          "actual_support_verified": false,
+          "production_touched": false,
+          "remaining": "Native hosted QA schema migration and real Auth/browser smoke; approve and publish real documents, verify support and remaining privacy/commercial decisions. Synthetic PG startup race fixed in latest workflow; final result recorded as observed."
         }
       }
     },
