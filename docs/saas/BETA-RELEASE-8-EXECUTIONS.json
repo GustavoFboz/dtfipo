@@ -9,7 +9,7 @@
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "4/8. Etapa 6: minutas legais LGPD + termos/DPA, direitos, retenção, fornecedores, RIPD e beta ops integradas com CI; não há aprovação profissional, documentos publicados, aceite real ou autorização de venda.",
+  "note": "Marco de planejamento em 08/12/2026: 5/8 (62,5%) por aceite provisório do proprietário para avançar à etapa 6. Quatro etapas têm aceite formal; a etapa 5 permanece pendente de homologação integrada residual. Não autoriza vendas, publicação ou mudança de regras comerciais. Minutas e controles da etapa 6 preparados, sem aprovação jurídica ou aceite publicado.",
   "steps": [
     {
       "id": 1,
@@ -329,7 +329,44 @@
           "Real Sandbox overdue/grace/suspension/recovery and cancellation, no duplicate subscription",
           "Client payment method and period/price parity in actual QA deployment",
           "Provider real cancellation/readback and emergency-stop verification"
-        ]
+        ],
+        "owner_conditional_planning_acceptance": {
+          "date": "2026-12-08",
+          "owner_requested_advance_as_if_successful": true,
+          "planning_completed_steps": 5,
+          "planning_percent": 62.5,
+          "formal_completed_steps": 4,
+          "formal_status": "pending",
+          "assumption_not_evidence": true,
+          "production_release_authorized": false,
+          "rollback_planning_if_discrepancy": true,
+          "verified_sandbox": [
+            "checkout",
+            "initial payment",
+            "webhook",
+            "activation",
+            "laboratory access",
+            "idempotency"
+          ],
+          "verified_disposable": [
+            "31/32 day boundary",
+            "overdue and grace",
+            "suspension",
+            "reactivation",
+            "cancellation"
+          ],
+          "outstanding": [
+            "second payment end-to-end processing",
+            "integrated overdue/suspension/reactivation/cancellation",
+            "automatic scheduler",
+            "QA regression baseline and migration history"
+          ],
+          "evidence": [
+            "https://github.com/GustavoFboz/dtfipo/pull/302",
+            "https://github.com/GustavoFboz/dtfipo/actions/runs/48045026898",
+            "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48038819098"
+          ]
+        }
       }
     },
     {
@@ -396,6 +433,16 @@
           "identity_checked": false,
           "contact_checked": false,
           "public_release_of_identity_authorized": false
+        },
+        "technical_preparation_review_20261208": {
+          "server_guard_pr": "https://github.com/GustavoFboz/dtfipo/pull/290",
+          "synthetic_guard_ci": "https://github.com/GustavoFboz/dtfipo/actions/runs/43040673188",
+          "general_ci": "https://github.com/GustavoFboz/dtfipo/actions/runs/43040673334",
+          "restore_ci": "https://github.com/GustavoFboz/dtfipo/actions/runs/43040674051",
+          "qa_legal_tables_found_in_readonly_inventory": [],
+          "deployment_verified": false,
+          "legal_approval": false,
+          "priority": "review actual QA schema and integrate guards in isolated staging only after migration compatibility review; do not enable flags without approved documents"
         }
       }
     },
