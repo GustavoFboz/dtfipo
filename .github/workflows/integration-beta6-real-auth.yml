@@ -1,0 +1,55 @@
+name: Release integration real local Auth and signup browser
+on:
+  push:
+    branches: [integration/dentalflow-release-20261208]
+    paths:
+      - 'scripts/qa-beta6-real-local-auth.mjs'
+      - '.github/workflows/qa-beta6-real-local-auth.yml'
+permissions:
+  contents: read
+jobs:
+  local-only:
+    if: github.repository == 'GustavoFboz/dtfipo' && github.ref == 'refs/heads/integration/dentalflow-release-20261208'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SUPABASE_USE_SLIM_IMAGES: "true"
+      BETA6_LOCAL_ONLY: "true"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: bun install --frozen-lockfile
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "2.119.0"
+      - name: Start independent local Auth and REST
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/dentalflow-beta6-local"
+          echo "BETA6_LOCAL_DIR=$dir" >> "$GITHUB_ENV"
+          mkdir -p "$dir/supabase"
+          printf 'project_id = "dtfipo_beta6_local"\n' > "$dir/supabase/config.toml"
+          cd "$dir"
+          supabase start > "$RUNNER_TEMP/beta6-start.log" 2>&1
+          docker inspect supabase_db_dtfipo_beta6_local >/dev/null
+      - name: Restore and prepare candidate schema only locally
+        run: |
+          set -euo pipefail
+          docker exec -i supabase_db_dtfipo_beta6_local psql -U postgres -d postgres -v ON_ERROR_STOP=1 < public/restore.sql > "$RUNNER_TEMP/beta6-restore.log" 2>&1 || { tail -n 60 "$RUNNER_TEMP/beta6-restore.log"; exit 1; }
+          docker exec -i supabase_db_dtfipo_beta6_local psql -U postgres -d postgres -v ON_ERROR_STOP=1 < docs/saas/sql/qa-beta6-legal-controls-candidate.sql
+          docker exec -i supabase_db_dtfipo_beta6_local psql -U postgres -d postgres -v ON_ERROR_STOP=1 < docs/saas/sql/qa-beta6-admission-audit-candidate.sql
+          docker exec supabase_db_dtfipo_beta6_local psql -U postgres -d postgres -c "NOTIFY pgrst, 'reload schema';"
+      - name: Exercise real Auth, REST and actual signup route
+        run: node scripts/qa-beta6-real-local-auth.mjs
+      - name: Dispose local service
+        if: always()
+        run: |
+          if [[ -d "${BETA6_LOCAL_DIR:-}/supabase" ]]; then cd "$BETA6_LOCAL_DIR"; supabase stop --no-backup >/dev/null 2>&1 || true; fi
+          if docker inspect supabase_db_dtfipo_beta6_local >/dev/null 2>&1; then exit 1; fi
