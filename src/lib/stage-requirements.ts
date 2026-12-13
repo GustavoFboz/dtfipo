@@ -243,7 +243,7 @@ export function useStageRequirements(caseRow: CaseRow | null | undefined) {
 
 
   // Abas liberadas quando exigências pendentes existem
-  const tabBlocking = blockingPending.filter(r => r.type !== "implant_components" ? isStageOwner : canEditImplant);
+  const tabBlocking = pending.filter(r => r.type !== "implant_components" ? isStageOwner : r.blocks_advance && canEditImplant);
   const pendingTargetTabs = tabBlocking.map((r) => REQUIREMENT_CATALOG[r.type].targetTab);
   const allowedTabs: TabKey[] = applies && tabBlocking.length > 0
     ? Array.from(new Set([...ALWAYS_OPEN_TABS, ...pendingTargetTabs]))
@@ -258,7 +258,7 @@ export function useStageRequirements(caseRow: CaseRow | null | undefined) {
   }
 
   function advanceBlockedMessage(): string | null {
-    const applicableBlocks = blockingPending.filter(r => r.type === "implant_components" || applies);
+    const applicableBlocks = blockingPending.filter(r => r.type === "implant_components" || isStageOwner);
     if (applicableBlocks.length === 0) return null;
     const list = applicableBlocks
       .map((r) => `• ${REQUIREMENT_CATALOG[r.type].label}`)
@@ -277,7 +277,7 @@ export function useStageRequirements(caseRow: CaseRow | null | undefined) {
     isAdmin,
     isResponsible,
     hasAssignees,
-    canAdvance: !blockingPending.some(r => r.type === "implant_components" || applies),
+    canAdvance: !blockingPending.some(r => r.type === "implant_components" || isStageOwner),
     isLoading:
       stagesQ.isLoading ||
       profileQ.isLoading ||
