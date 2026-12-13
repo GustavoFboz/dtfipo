@@ -8,6 +8,13 @@
       "when": 1788966303755,
       "tag": "0000_enterprise_hub_subscriptions_032",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797148460293,
+      "tag": "0001_harden_selected_security_findings",
+      "breakpoints": true
     }
   ]
 }
