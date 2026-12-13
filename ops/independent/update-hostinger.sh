@@ -61,16 +61,24 @@ chown -R nobody:nogroup "$work"
 chmod 700 "$work"
 echo 'Etapa 1/3: baixando e compilando revisao exclusiva, sem interromper o servico.'
 runuser -u nobody -- env -i PATH="$PATH" HOME="$work/home" CI=true VITE_SUPABASE_PUBLISHABLE_KEY="$key" NODE_OPTIONS=--max-old-space-size=3072 nice -n 10 bash -c '
-  set -euo pipefail
+  set -eEuo pipefail
+  trap "echo FALHA_PREPARACAO_LINHA:\$LINENO >&2" ERR
   cd "$1"
   git clone --depth 1 --filter=blob:none --no-checkout --single-branch --branch hostinger/independent https://github.com/GustavoFboz/dtfipo.git .
   [[ "$(git rev-parse HEAD)" == "$2" ]] || { echo "A branch mudou; interrompido antes da compilacao."; exit 2; }
   git sparse-checkout set --no-cone "/src/" "/scripts/" "/mobile/" "/public/favicon.ico" "/public/icon-512.png" "/public/manifest.webmanifest" "/ops/independent/" "/vite*.ts" "/package.json" "/bun.lock" "/tsconfig.json"
   git checkout --detach "$2"
-  if command -v bun >/dev/null; then bun install --frozen-lockfile; else command -v npm >/dev/null; npm exec --yes --package=bun@1.3.14 -- bun install --frozen-lockfile; fi
-  bash ops/independent/build.sh web
-  grep -Rqs "case_implant_edit_allowed" .df-artifacts/web/public
-  grep -Rqs "responsible_ids" .df-artifacts/web/public
+  echo "Preparando Bun 1.3.14 no ambiente temporario de compilacao."
+  mkdir -p "$HOME/bin"
+  node ops/independent/bootstrap-bun.mjs "$HOME/bin"
+  export PATH="$HOME/bin:$PATH"
+  bun --version
+  echo "Instalando dependencias do lockfile..."
+  bun install --frozen-lockfile || { echo "FALHA_DEPENDENCIAS"; exit 11; }
+  echo "Compilando aplicacao web..."
+  bash ops/independent/build.sh web || { echo "FALHA_COMPILACAO"; exit 12; }
+  grep -Rqs "case_implant_edit_allowed" .df-artifacts/web/public || { echo "FALHA_VALIDACAO_PERMISSOES"; exit 13; }
+  grep -Rqs "responsible_ids" .df-artifacts/web/public || { echo "FALHA_VALIDACAO_FLUXO"; exit 14; }
 ' _ "$work/src" "$sha" 9>&-
 unset key
 echo 'Etapa 2/3: validando pacote e preservando a versao atual.'
