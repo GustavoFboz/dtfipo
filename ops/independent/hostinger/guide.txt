@@ -1,0 +1,56 @@
+DENTALFLOW  |  HOSTINGER  |  PRÉVIA PRIVADA 01
+13 de dezembro de 2026  •  Aplicação f932c654
+
+O que este pacote faz
+
+Instala a web de homologação em uma VPS nova, pré-configurada para o Supabase independente. A porta do DentalFlow escuta somente no próprio servidor. O Windows acessa a página por um túnel SSH. Nenhum DNS é alterado e nenhuma senha fica no pacote. O endereço só funciona enquanto o túnel estiver conectado. É possível avaliar as telas antes do domínio.
+
+Antes de começar
+
+• Use exclusivamente a VPS nova. Escolha Ubuntu 24.04 LTS x86-64 puro, sem painel ou aplicativos e com o acesso padrão da Hostinger por SSH na porta 22. Não reinstale o sistema de uma VPS em uso.
+• Use Windows 10 ou 11 de 64 bits com Cliente OpenSSH e Windows PowerShell. Não é preciso instalar o Node no computador.
+• A VPS precisa de saída HTTPS para nodejs.org. O pacote usa curl, tar, xz, sha256sum, ss, flock e systemd. Não abra as portas 3080 e 13080 no firewall.
+• Não envie senhas ou chaves no chat. O assistente utiliza o OpenSSH instalado no Windows. A autenticação é feita diretamente com a VPS.
+
+Primeiro acesso
+
+1. Extraia o ZIP inteiro no computador. Mantenha os arquivos juntos, incluindo dentalflow.tgz. Não extraia o arquivo interno.
+2. No hPanel, abra VPS, selecione o servidor novo e copie o endereço IPv4. Para confirmar a identidade da máquina na primeira conexão, abra o Terminal do navegador pelo hPanel. Consulte a impressão digital da chave pública com o comando abaixo.
+
+   ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+
+3. Abra INICIAR.cmd no Windows. Cole o IPv4 sem espaços e escolha 1. Compare o valor SHA256 exibido pelo OpenSSH com o do terminal do hPanel. Confirme apenas se forem idênticos. Não prossiga diante de alerta de troca de chave. Se usar senha, o OpenSSH poderá solicitá-la duas vezes, uma para envio e outra para conexão. Ao digitar a senha, ela não aparece.
+4. Aguarde a confirmação DENTALFLOW_QA_OK e a mensagem para abrir o navegador. Mantenha a janela aberta. Clique duas vezes em Abrir-DentalFlow.url ou digite no navegador do mesmo computador o endereço abaixo.
+
+   http://127.0.0.1:13080/auth
+
+5. Para ver a apresentação, abra http://127.0.0.1:13080/lp. O endereço local é a entrada do túnel criptografado. O código da aplicação está rodando na VPS. O navegador também faz consultas ao Supabase independente.
+6. Para desconectar, volte à janela de comando e pressione Enter. Ao retornar, abra INICIAR.cmd e escolha 2. O site fica restrito ao servidor mesmo com o túnel fechado.
+
+Limites do primeiro acesso
+
+• Use somente dados fictícios. O cadastro pode enviar um e-mail verdadeiro. Não use pacientes, contratos antigos ou cartões. A primeira verificação é de navegação nas telas.
+• Não há segredos financeiros, chave administrativa do banco, processamento agendado ou cobrança real neste pacote. O Asaas continua desativado até a configuração do Sandbox. O preço inicial de R$ 5,00 ainda é de teste.
+• O próximo passo é configurar o subdomínio de testes, certificado HTTPS e URLs de autenticação. Depois vêm login por e-mail, duas empresas fictícias, arquivos privados, Realtime, cobrança simulada com o provedor e aplicativos em dispositivos. O domínio público e o Lovable continuam como estão.
+
+Se a verificação falhar
+
+Se a VPS já contiver outra instalação ou a porta estiver ocupada, o programa interrompe a operação. Não apague nada. Para obter ajuda, informe somente a mensagem de erro sem senha, token, dados pessoais ou endereço do servidor. Se cair a conexão, tente a opção 2. A opção 1 reconhece uma instalação ativa da mesma versão e não substitui outro serviço.
+
+Informações do operador
+
+O instalador verifica o pacote no Windows e na VPS, valida os 510 arquivos da aplicação e fixa o SHA-256 da versão oficial do Node 24.24.0 para Linux x64. O Node é instalado exclusivamente em /srv/dentalflow/node-24.24.0. A aplicação é executada com usuário dinâmico pelo serviço dentalflow-qa.service. A instalação fica em /srv/dentalflow/releases/qa-f932c654. O programa bloqueia o envio de segredos e backups pela seleção prévia do pacote. Não coloque arquivos adicionais em public.
+
+O serviço permanece habilitado após reinício da VPS. Para interromper a prévia sem apagar arquivos nem modificar o banco, use no terminal da VPS apenas se for necessário.
+
+   systemctl disable --now dentalflow-qa.service
+
+Para reativar a mesma versão após conferir a configuração, use o comando seguinte e em seguida a opção 2.
+
+   systemctl enable --now dentalflow-qa.service
+
+A instalação inicial tem reversão automática em caso de reprovação dos testes locais. Uma queda de energia ou desconexão no meio da instalação pode exigir inspeção manual. Não substitua esta unidade por uma de produção sem revisão e cópia de recuperação.
+
+Validação de laboratório
+
+Transferência por SCP, integridade, HTTP por túnel SSH, encerramento, reconexão, detecção de pacote adulterado, reconhecimento da versão e reversão por falha de inicialização foram ensaiados em Linux isolado. Foi usado o binário oficial verificado do Node. O gerenciador de serviços, as verificações específicas de Ubuntu, as permissões administrativas e os locais de instalação foram simulados. A validação da unidade usou systemd-analyze e a do endereço de escuta usou a tabela de conexões do Linux. O Windows real e a VPS Hostinger permanecem pendentes.
