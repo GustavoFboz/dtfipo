@@ -130,7 +130,7 @@ export function CaseImplantTeethPanel({ caseRow }: { caseRow: CaseRow }) {
   const pending = sortedTeeth.filter(
     (t) => !(usages.data ?? []).some((u) => u.tooth_fdi === t),
   );
-  const blocked = requires && pending.length > 0;
+  const blocked = stageReqs.hasBlockingImplantRequirement && pending.length > 0;
 
   return (
     <div className={`rounded-xl border p-4 space-y-3 ${blocked ? "border-amber-400 bg-amber-50 dark:bg-amber-950/20" : "border-border/70 bg-card"}`}>
@@ -171,6 +171,7 @@ export function CaseImplantTeethPanel({ caseRow }: { caseRow: CaseRow }) {
                   </span>
                   {canEdit ? (
                     <Button type="button" size="sm" variant="ghost"
+                      disabled={register.isPending || remove.isPending}
                       onClick={() => remove.mutate(usage)}
                       title="Remover para escolher outro componente"
                       className="h-7 px-2 text-red-500">
@@ -181,7 +182,7 @@ export function CaseImplantTeethPanel({ caseRow }: { caseRow: CaseRow }) {
                   )}
                 </>
               ) : canEdit ? (
-                <Select onValueChange={(v) => register.mutate({ tooth, stockItemId: v })}>
+                <Select disabled={register.isPending || remove.isPending} onValueChange={(v) => register.mutate({ tooth, stockItemId: v })}>
                   <SelectTrigger className="h-8 rounded-lg flex-1">
                     <SelectValue placeholder="Selecionar sistema/componente…" />
                   </SelectTrigger>
@@ -222,7 +223,7 @@ export function CaseImplantTeethPanel({ caseRow }: { caseRow: CaseRow }) {
                 </Select>
               ) : (
                 <span className="flex-1 text-xs text-muted-foreground italic">
-                  Aguardando seleção do responsável pela etapa
+                  {requires ? "Somente profissionais autorizados podem indicar componentes" : "Indicação disponível na etapa configurada"}
                 </span>
               )}
             </div>

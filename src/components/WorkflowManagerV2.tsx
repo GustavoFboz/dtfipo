@@ -4,10 +4,12 @@ import { ArrowDown, ArrowUp, GitBranch, Plus, RotateCcw, Save, Sparkles, Trash2 
 import { toast } from "sonner";
 import { confirm } from "@/lib/confirm";
 import { fetchProfile } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 import {
   createReturnReason,
   deleteReturnReason,
   fetchReturnReasons,
+  fetchAllStageAssignments,
 } from "@/lib/workflow";
 import {
   FLOW_KEYS,
@@ -22,12 +24,23 @@ import {
 } from "@/lib/workflow-v2";
 import {
   REQUIREMENT_CATALOG,
-  parseRequirements,
+  implantRequirements,
   type StageRequirement,
   type StageRequirementType,
 } from "@/lib/stage-requirements";
 
-type DraftStage = WorkflowStageV2 & { localId: string };
+type DraftStage = WorkflowStageV2 & { localId: string; responsible_ids: string[] };
+type TeamPerson = { id: string; full_name: string | null; role: string | null };
+
+async function fetchWorkflowTeam(clinicId: string): Promise<TeamPerson[]> {
+  const { data: members, error: me } = await supabase.from("clinic_members" as any).select("user_id").eq("clinic_id", clinicId).in("status", ["active", "accepted"]);
+  if (me) throw me;
+  const ids = [...new Set((members ?? []).map((m: any) => String(m.user_id)))];
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from("profiles" as any).select("id,full_name,role").eq("clinic_id", clinicId).in("id", ids).order("full_name");
+  if (error) throw error;
+  return (data ?? []) as unknown as TeamPerson[];
+}
 
 function makeLocalId() {
   return typeof crypto !== "undefined" && crypto.randomUUID
@@ -35,8 +48,8 @@ function makeLocalId() {
     : `${Date.now()}-${Math.random()}`;
 }
 
-function normalizeDraft(stages: WorkflowStageV2[]): DraftStage[] {
-  return stages.map((stage) => ({ ...stage, localId: stage.id || makeLocalId() }));
+function normalizeDraft(stages: WorkflowStageV2[], assignments: {stage_id:string;user_id:string}[]): DraftStage[] {
+  return stages.map((stage) => ({ ...stage, requirements: implantRequirements(stage), localId: stage.id || makeLocalId(), responsible_ids: assignments.filter(a => a.stage_id === stage.id).map(a => a.user_id) }));
 }
 
 function canManage(profile: any) {
@@ -62,8 +75,11 @@ export function WorkflowManagerV2() {
   const [newReason, setNewReason] = useState("");
 
   const manageable = canManage(profile.data);
-  const loading = templates.isLoading || stages.isLoading;
-  const loadError = templates.error || stages.error;
+  const clinicId = (profile.data as any)?.clinic_id as string | undefined;
+  const team = useQuery({ queryKey: ["workflow_team", clinicId], queryFn: () => fetchWorkflowTeam(clinicId!), enabled: manageable && !!clinicId });
+  const assignments = useQuery({ queryKey: ["workflow_stage_assignments", clinicId], queryFn: fetchAllStageAssignments, enabled: manageable && !!clinicId });
+  const loading = templates.isLoading || stages.isLoading || team.isLoading || assignments.isLoading;
+  const loadError = templates.error || stages.error || team.error || assignments.error;
 
   const activeFromServer = useMemo(() => {
     const result = {} as Record<WorkflowKey, WorkflowStageV2[]>;
@@ -78,17 +94,20 @@ export function WorkflowManagerV2() {
     setDrafts((current) => {
       const next = { ...current };
       for (const key of FLOW_KEYS) {
-        if (!dirty[key]) next[key] = normalizeDraft(activeFromServer[key]);
+        if (!dirty[key]) next[key] = normalizeDraft(activeFromServer[key], assignments.data ?? []);
       }
       return next;
     });
-  }, [activeFromServer, loading, loadError]);
+  }, [activeFromServer, loading, loadError, assignments.data]);
 
   const invalidate = async () => {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ["workflow_templates"] }),
       qc.invalidateQueries({ queryKey: ["workflow_stages_v2"] }),
       qc.invalidateQueries({ queryKey: ["workflow_stages"] }),
+      qc.invalidateQueries({ queryKey: ["workflow_stage_assignments"] }),
+      qc.invalidateQueries({ queryKey: ["stage_assignees"] }),
+      qc.invalidateQueries({ queryKey: ["implant_edit_allowed"] }),
       qc.invalidateQueries({ queryKey: ["return_reasons"] }),
       qc.invalidateQueries({ queryKey: ["cases"] }),
     ]);
@@ -114,6 +133,7 @@ export function WorkflowManagerV2() {
         stage_key: `custom_${Date.now()}`,
         condition_key: null,
         requirements: [],
+        responsible_ids: [],
       },
     ]);
   }
@@ -129,6 +149,17 @@ export function WorkflowManagerV2() {
       toast.error("Todas as etapas precisam ter um nome.");
       return;
     }
+    if (!clinicId || !team.isSuccess || !assignments.isSuccess) { toast.error("Não foi possível validar a equipe. Atualize a página."); return; }
+    const eligible = new Set((team.data ?? []).map(p => p.id));
+    for (const stage of draft) {
+      const req = implantRequirements(stage).find(r => r.type === "implant_components");
+      if (req && req.responsible_only !== false && !stage.responsible_ids.some(id => eligible.has(id))) {
+        toast.error(`Selecione pelo menos um responsável ativo em ${stage.name}.`); return;
+      }
+      if (req && stage.responsible_ids.some(id => !eligible.has(id))) {
+        toast.error(`Revise os responsáveis inativos em ${stage.name}.`); return;
+      }
+    }
     const applyOpen = await confirm({
       title: "Aplicar aos casos em aberto?",
       description: "O fluxo salvo será usado imediatamente por novos casos. Você também pode migrar os casos em aberto que já usam este tipo de fluxo, preservando a etapa equivalente sempre que possível.",
@@ -137,7 +168,7 @@ export function WorkflowManagerV2() {
     });
     try {
       setSaving(true);
-      await saveWorkflowTemplate(activeFlow, draft, applyOpen);
+      await saveWorkflowTemplate(activeFlow, draft.map(stage => ({ ...stage, responsible_ids: implantRequirements(stage).some(r => r.type === "implant_components") ? stage.responsible_ids : undefined })), applyOpen);
       setDirty((current) => ({ ...current, [activeFlow]: false }));
       await invalidate();
       toast.success(applyOpen ? "Fluxo salvo e aplicado aos casos em aberto." : "Fluxo salvo para novos casos.");
@@ -281,7 +312,7 @@ export function WorkflowManagerV2() {
             {dirty[activeFlow] && (
               <button
                 onClick={() => {
-                  setDrafts((current) => ({ ...current, [activeFlow]: normalizeDraft(activeFromServer[activeFlow]) }));
+                  setDrafts((current) => ({ ...current, [activeFlow]: normalizeDraft(activeFromServer[activeFlow], assignments.data ?? []) }));
                   setDirty((current) => ({ ...current, [activeFlow]: false }));
                 }}
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-xs hover:bg-accent"
@@ -308,6 +339,7 @@ export function WorkflowManagerV2() {
             <StageDraftRow
               key={stage.localId}
               stage={stage}
+              team={team.data ?? []}
               index={index}
               total={draft.length}
               onPatch={(patch) => updateDraft(activeFlow, (list) => list.map((item) => item.localId === stage.localId ? { ...item, ...patch } : item))}
@@ -363,21 +395,26 @@ export function WorkflowManagerV2() {
   );
 }
 
-function StageDraftRow({ stage, index, total, onPatch, onMove, onRemove }: {
+function StageDraftRow({ stage, index, total, team, onPatch, onMove, onRemove }: {
   stage: DraftStage;
+  team: TeamPerson[];
   index: number;
   total: number;
   onPatch: (patch: Partial<DraftStage>) => void;
   onMove: (direction: -1 | 1) => void;
   onRemove: () => void;
 }) {
-  const requirements = parseRequirements(stage.requirements);
+  const requirements = implantRequirements(stage);
+  const implant = requirements.find(r => r.type === "implant_components");
+  function patchImplant(patch: Partial<StageRequirement>) {
+    setRequirements(requirements.map(r => r.type === "implant_components" ? { ...r, ...patch } : r));
+  }
   const available = (Object.keys(REQUIREMENT_CATALOG) as StageRequirementType[]).filter(
     (type) => !requirements.some((item) => item.type === type),
   );
 
   function setRequirements(next: StageRequirement[]) {
-    onPatch({ requirements: next as unknown });
+    onPatch({ requirements: next as unknown, requires_implant_components: false });
   }
 
   return (
@@ -417,7 +454,7 @@ function StageDraftRow({ stage, index, total, onPatch, onMove, onRemove }: {
             value=""
             onChange={(event) => {
               const type = event.target.value as StageRequirementType;
-              if (type) setRequirements([...requirements, { type, blocks_advance: true }]);
+              if (type) setRequirements([...requirements, { type, blocks_advance: true, ...(type === "implant_components" ? { responsible_only: true } : {}) }]);
             }}
             className="h-7 rounded-lg border border-border bg-background px-2 text-[10px] text-muted-foreground"
           >
@@ -426,6 +463,23 @@ function StageDraftRow({ stage, index, total, onPatch, onMove, onRemove }: {
           </select>
         )}
       </div>
+      {implant && (
+        <div className="ml-8 rounded-xl border border-border bg-muted/20 p-3 space-y-2 text-xs">
+          <label className="flex items-center gap-2"><input type="checkbox" checked={implant.blocks_advance} onChange={e => patchImplant({ blocks_advance: e.target.checked })} /> Obrigatório antes de avançar</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={implant.responsible_only !== false} onChange={e => patchImplant({ responsible_only: e.target.checked })} /> Restringir a indicação aos responsáveis da etapa</label>
+          <div className="text-muted-foreground">Responsáveis da etapa (também se aplica à regra de avanço existente).</div>
+          {team.length === 0 && <p className="text-muted-foreground">Nenhum membro ativo encontrado.</p>}
+          <div className="flex flex-wrap gap-2">
+            {[...team, ...stage.responsible_ids.filter(id => !team.some(p => p.id === id)).map(id => ({ id, full_name: "Membro indisponível", role: null }))].map(p => (
+              <label key={p.id} className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-2 py-1.5">
+                <input type="checkbox" checked={stage.responsible_ids.includes(p.id)} onChange={e => onPatch({ responsible_ids: e.target.checked ? [...stage.responsible_ids, p.id] : stage.responsible_ids.filter(id => id !== p.id) })} />
+                {p.full_name || "Profissional"}{p.role ? ` · ${p.role}` : ""}
+              </label>
+            ))}
+          </div>
+          {implant.responsible_only !== false && stage.responsible_ids.length === 0 && <p className="text-amber-700">Selecione pelo menos um responsável para salvar.</p>}
+        </div>
+      )}
     </div>
   );
 }

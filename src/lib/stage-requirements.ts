@@ -16,6 +16,7 @@ export type StageRequirementType =
 export type StageRequirement = {
   type: StageRequirementType;
   blocks_advance: boolean;
+  responsible_only?: boolean;
 };
 
 export type TabKey =
@@ -73,9 +74,31 @@ export function parseRequirements(raw: unknown): StageRequirement[] {
       if (!item || typeof item !== "object") return null;
       const type = (item as any).type as StageRequirementType | undefined;
       if (!type || !(type in REQUIREMENT_CATALOG)) return null;
-      return { type, blocks_advance: !!(item as any).blocks_advance };
+      return { type, blocks_advance: !!(item as any).blocks_advance, ...(type === "implant_components" ? { responsible_only: (item as any).responsible_only !== false } : {}) };
     })
     .filter(Boolean) as StageRequirement[];
+}
+
+export function implantRequirements(stage: { requirements?: unknown; requires_implant_components?: boolean | null } | null | undefined): StageRequirement[] {
+  const items = parseRequirements(stage?.requirements);
+  return stage?.requires_implant_components && !items.some(r => r.type === "implant_components")
+    ? [...items, { type: "implant_components", blocks_advance: true, responsible_only: true }]
+    : items;
+}
+
+export function useImplantEditAllowed(caseId: string | undefined, stageId: string | null, userId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["implant_edit_allowed", userId, caseId, stageId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("case_implant_edit_allowed" as any, { _case_id: caseId });
+      if (error) throw error;
+      return data === true;
+    },
+    enabled: enabled && !!caseId && !!stageId && !!userId,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+  });
 }
 
 async function countAttachments(caseId: string, kind: string): Promise<number> {
@@ -124,7 +147,7 @@ export function useStageRequirements(caseRow: CaseRow | null | undefined) {
   });
 
   const stage = (stagesQ.data ?? []).find((s) => s.id === stageId) ?? null;
-  const requirements = parseRequirements((stage as any)?.requirements);
+  const requirements = implantRequirements(stage as any);
 
   const role = profileQ.data?.role;
   const isAdmin = role === "CEO" || role === "DR";
@@ -135,6 +158,8 @@ export function useStageRequirements(caseRow: CaseRow | null | undefined) {
 
   // Necessário buscar dados para checar cumprimento
   const needsImplant = requirements.some((r) => r.type === "implant_components");
+  const editPermission = useImplantEditAllowed(caseRow?.id, stageId, uid, needsImplant);
+  const canEditImplant = needsImplant && editPermission.isSuccess && editPermission.data === true;
   const implantTeethQ = useQuery({
     queryKey: ["case_implant_teeth", caseRow?.id ?? "__none__"],
     queryFn: () => {
@@ -214,26 +239,28 @@ export function useStageRequirements(caseRow: CaseRow | null | undefined) {
   // é cobrado pelas exigências. Para os demais usuários nada é exigido nem
   // bloqueado — e eles também não podem executar a ação exigida.
   const isStageOwner = isAdmin || !hasAssignees || isResponsible;
-  const applies = requirements.length > 0 && isStageOwner;
+  const applies = requirements.length > 0 && (isStageOwner || canEditImplant);
 
 
   // Abas liberadas quando exigências pendentes existem
-  const pendingTargetTabs = pending.map((r) => REQUIREMENT_CATALOG[r.type].targetTab);
-  const allowedTabs: TabKey[] = applies && pending.length > 0
+  const tabBlocking = blockingPending.filter(r => r.type !== "implant_components" ? isStageOwner : canEditImplant);
+  const pendingTargetTabs = tabBlocking.map((r) => REQUIREMENT_CATALOG[r.type].targetTab);
+  const allowedTabs: TabKey[] = applies && tabBlocking.length > 0
     ? Array.from(new Set([...ALWAYS_OPEN_TABS, ...pendingTargetTabs]))
     : (["detalhes", "galeria", "html", "scans", "modelos", "confeccao", "comentarios"] as TabKey[]);
 
   function tabBlockedMessage(tab: TabKey): string | null {
     if (!applies || allowedTabs.includes(tab)) return null;
-    const list = pending
+    const list = tabBlocking
       .map((r) => `• ${REQUIREMENT_CATALOG[r.type].label}`)
       .join("\n");
     return `Cumpra as exigências da etapa "${stage?.name ?? ""}" para acessar esta aba:\n\n${list}`;
   }
 
   function advanceBlockedMessage(): string | null {
-    if (!applies || blockingPending.length === 0) return null;
-    const list = blockingPending
+    const applicableBlocks = blockingPending.filter(r => r.type === "implant_components" || applies);
+    if (applicableBlocks.length === 0) return null;
+    const list = applicableBlocks
       .map((r) => `• ${REQUIREMENT_CATALOG[r.type].label}`)
       .join("\n");
     return `Para avançar da etapa "${stage?.name ?? ""}" você precisa:\n\n${list}`;
@@ -250,21 +277,21 @@ export function useStageRequirements(caseRow: CaseRow | null | undefined) {
     isAdmin,
     isResponsible,
     hasAssignees,
-    canAdvance: !applies || blockingPending.length === 0,
+    canAdvance: !blockingPending.some(r => r.type === "implant_components" || applies),
     isLoading:
       stagesQ.isLoading ||
       profileQ.isLoading ||
       assigneesQ.isLoading ||
+      (needsImplant && editPermission.isLoading) ||
       implantTeethQ.isLoading ||
       attachmentsQ.isLoading ||
       scanDownloadsQ.isLoading,
     tabBlockedMessage,
     advanceBlockedMessage,
     isStageOwner,
-    canEditImplantComponents:
-      requirements.some((r) => r.type === "implant_components") && isStageOwner,
-    hasImplantRequirement:
-      requirements.some((r) => r.type === "implant_components") && isStageOwner,
+    canEditImplantComponents: canEditImplant,
+    hasImplantRequirement: needsImplant,
+    hasBlockingImplantRequirement: requirements.some(r => r.type === "implant_components" && r.blocks_advance),
 
   };
 }

@@ -189,7 +189,7 @@ export async function fetchCaseRequiresSintering(caseId: string): Promise<boolea
 
 export async function saveWorkflowTemplate(
   flowKey: WorkflowKey,
-  stages: Array<Partial<WorkflowStageV2> & { name: string }>,
+  stages: Array<Partial<WorkflowStageV2> & { name: string; responsible_ids?: string[] }>,
   applyOpenCases: boolean,
 ) {
   const payload = stages.map((stage, index) => ({
@@ -201,6 +201,7 @@ export async function saveWorkflowTemplate(
     condition_key: stage.condition_key ?? null,
     requirements: stage.requirements ?? [],
     requires_implant_components: Boolean(stage.requires_implant_components),
+    ...(stage.responsible_ids !== undefined ? { responsible_ids: stage.responsible_ids } : {}),
   }));
   const { data, error } = await supabase.rpc("save_workflow_template" as any, {
     _flow_key: flowKey,
