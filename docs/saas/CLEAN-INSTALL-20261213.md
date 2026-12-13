@@ -1,6 +1,14 @@
 # DentalFlow — instalação limpa independente (13/12/2026)
 
-Status: preparação; NÃO implantado. Escopo autorizado: iniciar uma nova instalação funcional para contas futuras sem condicionar lançamento ao download integral de mídia histórica. Não apagar, substituir, publicar ou migrar dados históricos automaticamente. Proprietário confirma download de dtfipo_261213.backup; existência e tamanho 2.724.083 bytes observados anteriormente no bucket privado database_export_13_12_26, mas bytes locais, autenticidade e restore ainda NÃO verificados. Cópia histórica deve ser cifrada localmente, com chave separada; manter Lovable original e backups privados e resolver retenção, acesso a prontuários e obrigações contratuais antes de desativá-lo. Não importar dump histórico na instalação limpa.
+## Atualização de homologação em 13 de dezembro
+
+A restauração seletiva foi ensaiada e aplicada em um novo projeto gerenciado. O painel de [migração independente](../../ops/independent/progress.json) registra as evidências e os itens em aberto. A cópia histórica não foi importada. O ambiente original e o processo separado de aceitação comercial permanecem preservados.
+
+O [roteiro de hospedagem](../../ops/independent/LEIA-ME.md) descreve a aplicação Node.js e a reversão. A VPS, o domínio e cobranças externas estão pendentes. A conferência de integridade identifica a cópia recebida, sem atestar a procedência anterior ao recebimento. Não reaplique a instalação sobre o destino. Os arquivos de auditoria e a migração aplicada ficam fora do Git público.
+
+## Plano original preservado para referência
+
+Status no início da preparação, antes da instalação. Escopo autorizado: iniciar uma nova instalação funcional para contas futuras sem condicionar lançamento ao download integral de mídia histórica. Não apagar, substituir, publicar ou migrar dados históricos automaticamente. Proprietário confirma download de dtfipo_261213.backup; existência e tamanho 2.724.083 bytes observados anteriormente no bucket privado database_export_13_12_26, mas bytes locais, autenticidade e restore ainda NÃO verificados. Cópia histórica deve ser cifrada localmente, com chave separada; manter Lovable original e backups privados e resolver retenção, acesso a prontuários e obrigações contratuais antes de desativá-lo. Não importar dump histórico na instalação limpa.
 
 ## Fonte
 Branch integration/dentalflow-release-20261208 @ 24a677a2c943cdb31d066774ddc65b3707ad45ef.

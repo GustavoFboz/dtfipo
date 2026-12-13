@@ -1,3 +1,4 @@
+import { deployedOrigin } from "../deployment-origin";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { loadAsaasProductionPreflightSecrets } from "./asaas.server";
@@ -129,7 +130,7 @@ export async function inspectAsaasProductionWebhook(request: Request, dependenci
           checked_at: new Date((dependencies.now ?? Date.now)()).toISOString(),
           ...summarizeWebhookQueueAlert(parsed.data.data, parsed.data.hasMore) }, 200);
       }
-      const webhooks = parsed.data.data.filter((item) => item.url === "https://dtfipo.lovable.app/api/billing/asaas-webhook").map((item) => {
+      const webhooks = parsed.data.data.filter((item) => item.url === deployedOrigin() + "/api/billing/asaas-webhook").map((item) => {
         const supplied = item.authToken;
         let tokenMatches: boolean | null = null;
         if (typeof supplied === "string" && supplied.length > 0 && !/^\*+$/.test(supplied)) {

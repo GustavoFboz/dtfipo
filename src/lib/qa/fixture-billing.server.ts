@@ -1,3 +1,4 @@
+import { deployedOrigin } from "../deployment-origin";
 import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -83,7 +84,7 @@ async function businessDigest(admin: SupabaseClient) {
   return createHash('sha256').update(JSON.stringify({ledger,contracts})).digest('hex');
 }
 async function worker() {
-  const response = await fetch('https://dtfipo.lovable.app/api/billing/asaas-worker', { method:'POST',
+  const response = await fetch(deployedOrigin() + '/api/billing/asaas-worker', { method:'POST',
     headers:{Authorization:`Bearer ${loadAsaasWorkerToken()}`}, signal:AbortSignal.timeout(45000) });
   if (!response.ok) throw new FixtureFailure('FIXTURE_WORKER_FAILED',response.status);
   await response.arrayBuffer();
@@ -207,7 +208,7 @@ export async function runFixtureBilling(job: Job): Promise<Check[]> {
           const body=JSON.stringify({id:confirmation.provider_event_id,event:confirmation.event_type,
             payment:{id:current.id,customer:current.customer,subscription:current.subscription}});
           for(let n=0;n<2;n++) {
-            const response=await fetch('https://dtfipo.lovable.app/api/billing/asaas-webhook',{method:'POST',
+            const response=await fetch(deployedOrigin() + '/api/billing/asaas-webhook',{method:'POST',
               headers:{'Content-Type':'application/json','asaas-access-token':config.webhookToken},body,signal:AbortSignal.timeout(10000)});
             if(response.status!==200) throw new FixtureFailure('FIXTURE_REDELIVERY_FAILED',response.status);
             await response.arrayBuffer();

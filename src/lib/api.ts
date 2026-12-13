@@ -1364,9 +1364,8 @@ export async function rejectJoinRequest(memberId: string) {
 export async function adminSetMemberPassword(userId: string, password: string) {
   const passwordError = newPasswordError(password);
   if (passwordError) throw new Error(passwordError);
-  const { data, error } = await supabase.rpc("admin_set_member_password", { p_user_id: userId, p_password: password });
-  if (error) throw error;
-  const r = data as any;
+  const { setTeamMemberPassword } = await import("./team.functions");
+  const r = await setTeamMemberPassword({ data: { user_id: userId, password } });
   if (r && r.success === false) throw new Error(r.error || "Erro");
 }
 

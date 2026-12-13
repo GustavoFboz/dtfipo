@@ -33,3 +33,11 @@ src-tauri/target/
 *.njsproj
 *.sln
 *.sw?
+/.df-public/
+/.df-build-*/
+/.df-artifacts/
+
+# Independent QA runtime
+**/staging.env
+**/public-config.json
+*.backup

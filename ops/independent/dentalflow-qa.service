@@ -1,0 +1,30 @@
+[Unit]
+Description=DentalFlow homologacao Node
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=90
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=dentalflow
+Group=dentalflow
+WorkingDirectory=/srv/dentalflow/current
+EnvironmentFile=/etc/dentalflow/staging.env
+ExecStart=/usr/bin/node /srv/dentalflow/current/start.mjs
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

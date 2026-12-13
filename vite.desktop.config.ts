@@ -16,6 +16,7 @@ export default defineConfig({
     },
   },
   vite: {
+    ...(process.env.VITE_DF_INDEPENDENT === "true" ? { publicDir: ".df-public" } : {}),
     // Relative assets are important for the Tauri asset protocol and also make
     // this build reusable by future native shells such as Capacitor.
     base: "./",

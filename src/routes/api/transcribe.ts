@@ -4,6 +4,9 @@ export const Route = createFileRoute("/api/transcribe")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (process.env.DF_INDEPENDENT === "true") {
+          return Response.json({ error: "Transcrição indisponível na homologação" }, { status: 503 });
+        }
         const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) {
           return Response.json({ error: "AI não configurada" }, { status: 500 });

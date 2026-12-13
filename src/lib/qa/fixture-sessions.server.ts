@@ -1,3 +1,4 @@
+import { deployedOrigin } from "../deployment-origin";
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { FixtureFailure, publicClient, requireResult, type Job } from './fixture-acceptance.server';
 
@@ -29,7 +30,7 @@ export async function withFixtureSessions<T>(job: Job, run: (sessions: FixtureSe
 }
 
 export async function fixtureAppPost(path: '/api/billing/asaas-checkout' | '/api/billing/asaas-document' | '/api/billing/asaas-cancel' | '/api/billing/asaas-plan-change', fixture: FixtureSession, body: object) {
-  const response = await fetch(`https://dtfipo.lovable.app${path}`, { method: 'POST',
+  const response = await fetch(`${deployedOrigin()}${path}`, { method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${fixture.session.access_token}` },
     body: JSON.stringify(body), signal: AbortSignal.timeout(45000) });
   return { status: response.status, body: await response.json() as any };

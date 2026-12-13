@@ -14,6 +14,8 @@ const intentId = "44444444-4444-4444-8444-444444444444";
 function arrange(amountCents: number) {
   mocks.getUser.mockResolvedValue({ data: { user: { id: actorId } }, error: null });
   mocks.rpc.mockImplementation(async (name: string) => {
+    if (name === "beta_assert_new_checkout_handoff_allowed" || name === "beta_assert_checkout_legal_accepted")
+      return { error: null, data: true };
     if (name === "billing_get_checkout_provisioning_context") return { error: null, data: {
       checkout_intent_id: intentId, subscription_id: subscriptionId, clinic_id: clinicId,
       amount_cents: amountCents, currency: "BRL", status: "pending", provider_environment: "production",
@@ -60,6 +62,7 @@ describe("Production checkout errors across the shared HTTP boundary", () => {
       error: "O Asaas aceita cobranças reais a partir de R$ 5,00. O responsável pelo DentalFlow precisa ajustar o valor do plano antes de continuar." });
     expect(provider).not.toHaveBeenCalled();
     expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      "beta_assert_new_checkout_handoff_allowed", "beta_assert_checkout_legal_accepted",
       "billing_get_checkout_provisioning_context", "billing_get_asaas_provisioning_context",
     ]);
   });

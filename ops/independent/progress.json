@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-13",
+  "scope": "Migração independente para novas contas",
+  "base": "495163a6a36ad3016ee8b67b9296f2427335daf2",
+  "production": false,
+  "billing": "simulação local e transacional",
+  "method": "Cada uma das oito etapas tem o mesmo peso. Só conta uma etapa com evidência de todas as verificações definidas para ela. O acompanhamento de liberação comercial segue separado.",
+  "steps": [
+    {
+      "title": "Conexão ao Supabase independente",
+      "verified": true,
+      "headline": "Projeto ativo na região us-east-2",
+      "items": [
+        "Conexão autenticada de gerenciamento e consultas ao banco confirmadas.",
+        "O serviço de autenticação respondeu e a criação de conta exige confirmação por e-mail."
+      ]
+    },
+    {
+      "title": "Verificação do destino vazio",
+      "verified": true,
+      "headline": "Instalação limpa, separada do ambiente de origem",
+      "items": [
+        "Antes da instalação, foram conferidas tabelas, funções, contas, arquivos e políticas já existentes.",
+        "A migração inclui uma verificação que impede a reaplicação em uma base ocupada. Os esquemas nativos permanecem sob gestão do Supabase."
+      ]
+    },
+    {
+      "title": "Auditoria do backup",
+      "verified": true,
+      "headline": "Arquivo lido integralmente com PostgreSQL 17",
+      "items": [
+        "Verificação de integridade do ZIP, registro de hashes e leitura integral pelo pg_restore.",
+        "Inspeção estrutural dos 144 blocos de dados e das definições do banco. Os arquivos de mídia ficam fora do backup lógico.",
+        "Contas e mídias históricas não foram importadas. A recuperação histórica é uma frente separada."
+      ]
+    },
+    {
+      "title": "Comparação e ensaio da instalação",
+      "verified": true,
+      "headline": "Os quatro conjuntos de tabelas ausentes na base do Git foram preservados",
+      "items": [
+        "Comparação com as 187 etapas do pacote de restauração e as migrations do repositório.",
+        "O ensaio local preservou os nomes das tabelas, colunas, funções, restrições, índices, políticas, gatilhos e publicações da aplicação de origem.",
+        "Ajustes de cadastro, associações por empresa, privilégios e catálogos foram aplicados seletivamente. O ensaio de reversão da transação local voltou ao estado inicial."
+      ]
+    },
+    {
+      "title": "Restauração no novo Supabase",
+      "verified": true,
+      "headline": "130 tabelas com proteção por linha e cinco buckets privados",
+      "items": [
+        "A migração registrada criou a estrutura da aplicação com 259 funções, 106 gatilhos, 322 índices válidos, 569 restrições e 359 políticas.",
+        "Treze tabelas participam da publicação Realtime. As verificações finais encontraram zero contas, pacientes, arquivos e pagamentos.",
+        "As operações administrativas e de cobrança continuam sem segredos de produção. Nenhuma função Edge foi encontrada no código versionado ou no destino. As rotas financeiras estão no servidor Node.js."
+      ]
+    },
+    {
+      "title": "Login, arquivos e assinaturas",
+      "verified": false,
+      "headline": "Simulação aprovada. Serviços externos ainda em validação",
+      "items": [
+        "O ensaio transacional no banco validou duas empresas, casos, reserva de arquivo e ações de cobrança simuladas, inclusive duplicidade, valor incorreto, renovação, atraso, suspensão, reativação e cancelamento.",
+        "A tela de cadastro leu os três planos do novo projeto. A API recusou acesso anônimo a pacientes e pagamentos."
+      ],
+      "pending": [
+        "Validar confirmação por e-mail, recuperação de senha, Master com MFA, upload e download privado, sincronização entre sessões e estoque.",
+        "Configurar os segredos de homologação em canal privado. Validar checkout e webhook no Asaas Sandbox, processamento, repetição, troca de plano, documentos e reconciliação.",
+        "Revisar preços e documentos legais, privilégios de funções e alertas das políticas. A transcrição que dependia do serviço antigo continua desligada."
+      ]
+    },
+    {
+      "title": "VPS, domínio e HTTPS",
+      "verified": false,
+      "headline": "Pacote Node.js pronto para homologação privada",
+      "items": [
+        "Páginas de entrada e de apresentação abertas em navegador. O pacote exclui SQL e backups da área pública. Bloqueios de produção e restrição de acesso por IP validados localmente.",
+        "A reversão automática de versão passou com servidor real em loopback e gerenciador de serviços simulado."
+      ],
+      "pending": [
+        "Definir o domínio e confirmar o benefício no pedido. Provisionar somente quando começar o teste remoto.",
+        "Ativar um subdomínio restrito com certificado válido. Conferir redirecionamentos, monitoramento, cópias do banco e dos arquivos, e latência real com o Supabase."
+      ]
+    },
+    {
+      "title": "Aplicativos e liberação",
+      "verified": false,
+      "headline": "Interfaces compiladas. Produção continua bloqueada",
+      "items": [
+        "Web e interfaces dos instaláveis foram compiladas. Abertura simulada no navegador e regressões de acesso offline passaram.",
+        "O teste de carga mediu somente a página de entrada local, sem usuários autenticados."
+      ],
+      "pending": [
+        "Gerar os clientes finais com o endereço HTTPS aprovado, instalar no Windows e Android e validar login, sincronização, notificações e acesso offline.",
+        "Medir carga de fluxos clínicos, confirmar privacidade e restauração das mídias novas. Conciliar assinaturas antigas e testar recuperação antes de qualquer mudança de produção."
+      ]
+    }
+  ]
+}

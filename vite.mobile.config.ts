@@ -12,6 +12,7 @@ export default defineConfig({
     },
   },
   vite: {
+    ...(process.env.VITE_DF_INDEPENDENT === "true" ? { publicDir: ".df-public" } : {}),
     base: "./",
     define: {
       "import.meta.env.VITE_DENTALFLOW_MOBILE_SHELL": "true",

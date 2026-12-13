@@ -1,3 +1,4 @@
+import { installedApi } from "./deployment-origin";
 import { Capacitor } from "@capacitor/core";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -302,8 +303,8 @@ export async function upsertCompanyBillingProfile(
 }
 
 function checkoutApiUrl(): string {
-  const canonical = "https://dtfipo.lovable.app/api/billing/asaas-checkout";
-  if (typeof window === "undefined" || isDentalFlowDesktop()) return canonical;
+  const canonical = installedApi("/api/billing/asaas-checkout");
+  if (typeof window === "undefined" || isDentalFlowDesktop() || Capacitor.isNativePlatform()) return canonical;
   try {
     const current = new URL(window.location.href);
     if (current.protocol === "http:" || current.protocol === "https:") {
@@ -437,7 +438,7 @@ export async function fetchAsaasRenewal(subscriptionId: string): Promise<Extract
     const { getAsaasRenewalServerFn } = await import("@/lib/billing/asaas-renewal.functions");
     result = await getAsaasRenewalServerFn({ data: { subscriptionId } });
   } else {
-    const response = await fetch("https://dtfipo.lovable.app/api/billing/asaas-renewal", {
+    const response = await fetch(installedApi("/api/billing/asaas-renewal"), {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({ subscriptionId }),
@@ -476,7 +477,7 @@ export async function openAsaasBillingDocument(paymentId: string): Promise<void>
     const { getAsaasDocumentServerFn } = await import("@/lib/billing/asaas-document.functions");
     result = await getAsaasDocumentServerFn({ data: { paymentId } });
   } else {
-    const response = await fetch("https://dtfipo.lovable.app/api/billing/asaas-document", {
+    const response = await fetch(installedApi("/api/billing/asaas-document"), {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ paymentId }), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
     });

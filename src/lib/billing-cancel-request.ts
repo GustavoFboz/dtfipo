@@ -1,3 +1,4 @@
+import { installedApi } from "./deployment-origin";
 import { Capacitor } from "@capacitor/core";
 import { isDentalFlowDesktop } from "@/lib/desktop-local";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,7 +21,7 @@ export async function executeBillingCancellation(scope: BillingSessionScope, isC
       if (error || data.user?.id !== scope.ownerId) throw new Error("Confirme sua sessão online.");
       await requireMasterSession(supabase.auth, scope, isCurrent, controller.signal, true);
       const url = isDentalFlowDesktop() || Capacitor.isNativePlatform()
-        ? "https://dtfipo.lovable.app/api/billing/asaas-cancel" : "/api/billing/asaas-cancel";
+        ? installedApi("/api/billing/asaas-cancel") : "/api/billing/asaas-cancel";
       const response = await fetch(url, { method: "POST", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
         headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ requestId: request.id, environment: request.provider_environment,

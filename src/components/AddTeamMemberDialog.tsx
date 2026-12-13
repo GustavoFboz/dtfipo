@@ -1,3 +1,6 @@
+import { deployedOrigin } from "@/lib/deployment-origin";
+import { Capacitor } from "@capacitor/core";
+import { isDentalFlowDesktop } from "@/lib/desktop-local";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -38,9 +41,9 @@ export function AddTeamMemberDialog() {
   const info = invite.data;
   const full = Boolean(info?.members_limit && info.members_used >= info.members_limit);
   const inactive = info?.access_mode !== "full";
-  const publicOrigin = typeof window !== "undefined" && /^https?:/.test(window.location.origin)
+  const publicOrigin = typeof window !== "undefined" && !isDentalFlowDesktop() && !Capacitor.isNativePlatform() && /^https?:/.test(window.location.origin)
     ? window.location.origin
-    : "https://dtfipo.lovable.app";
+    : typeof window === "undefined" ? "" : deployedOrigin();
   const inviteUrl = useMemo(() => {
     if (!info?.invite_code) return "";
     const params = new URLSearchParams({

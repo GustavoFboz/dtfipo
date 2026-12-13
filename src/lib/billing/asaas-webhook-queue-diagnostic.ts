@@ -1,4 +1,5 @@
-const dentalFlowEndpoint = 'https://dtfipo.lovable.app/api/billing/asaas-webhook';
+import { deployedOrigin } from "../deployment-origin";
+const dentalFlowEndpoint = () => deployedOrigin() + "/api/billing/asaas-webhook";
 const reportedQueueName = 'testewebhookunikapos';
 
 export type WebhookQueueMetadata = {
@@ -17,7 +18,7 @@ export type WebhookQueueMetadata = {
 export function summarizeWebhookQueueAlert(items: WebhookQueueMetadata[], hasMore: boolean) {
   const identified = items.map((item, index) => ({
     item, index,
-    dentalflow: item.url === dentalFlowEndpoint,
+    dentalflow: item.url === dentalFlowEndpoint(),
     reported: typeof item.name === 'string'
       && item.name.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g, '') === reportedQueueName,
   }));

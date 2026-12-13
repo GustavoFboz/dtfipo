@@ -1,3 +1,4 @@
+import { deployedOrigin } from "../deployment-origin";
 import {randomBytes} from 'node:crypto';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {AsaasClient,AsaasApiError,loadAsaasConfig,type AsaasConfig,type AsaasPayment} from '@/lib/billing/asaas.server';
@@ -145,7 +146,7 @@ export async function runFixtureReconciliation(job:Job):Promise<Check[]> {
     .in('event_type',['PAYMENT_CONFIRMED','PAYMENT_RECEIVED']).contains('payload',{paymentId:payment.id}),'FIXTURE_PAID_EVENT_READ_FAILED');
    record('paid_without_payment_webhook_observed',(paidEvents as any[]).length===0&&(await rows(payment.id)).length===0,{resource_id:payment.id,count:(paidEvents as any[]).length});
    const deps=fixtureReconciliationWorker(job.id,c,payment,provider,admin);
-   async function worker(){const response=await processAsaasInbox(new Request('https://dtfipo.lovable.app/api/billing/asaas-worker',{
+   async function worker(){const response=await processAsaasInbox(new Request(deployedOrigin() + '/api/billing/asaas-worker',{
     method:'POST',headers:{Authorization:`Bearer ${deps.workerToken}`,'x-billing-environment':'sandbox'}}),deps);
     const result=await response.json() as any;record('fixture_scoped_worker_succeeded',response.status===200&&result.failed===0&&result.workerReview===0&&result.reconciliationReview===0,{http_status:response.status});return result;}
    const discovered=await worker();record('normal_reconciler_discovered_missing_payment',discovered.reconciliationScanned===1&&discovered.reconciliationQueued===1);

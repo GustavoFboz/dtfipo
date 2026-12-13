@@ -1,0 +1,11 @@
+[Unit]
+Description=Intervalo da fila do Asaas Sandbox em homologacao
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=5s
+Unit=dentalflow-qa-worker.service
+
+[Install]
+WantedBy=timers.target

@@ -84,6 +84,10 @@ function isAllowedRequestOrigin(origin: string): boolean {
     return false;
   }
 
+  if (process.env.DF_INDEPENDENT === "true") {
+    return !!process.env.DF_PUBLIC_ORIGIN && url.protocol === "https:" &&
+      url.origin === origin && origin === process.env.DF_PUBLIC_ORIGIN;
+  }
   if (url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1")) {
     return true;
   }
