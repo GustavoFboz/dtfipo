@@ -1,0 +1,33 @@
+[Unit]
+Description=Arcovya isolated prelaunch listener
+After=network.target
+StartLimitIntervalSec=90
+StartLimitBurst=3
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/srv/arcovya/prelaunch
+ExecStart=/usr/bin/node /srv/arcovya/prelaunch/prelaunch.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

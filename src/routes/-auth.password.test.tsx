@@ -8,7 +8,7 @@ import { Route as ForgotRoute } from "./auth.forgot";
 
 const mocks = vi.hoisted(() => ({
   update: vi.fn(), signin: vi.fn(), signup: vi.fn(), navigate: vi.fn(),
-  reset: vi.fn(), session: vi.fn(), child: false,
+  reset: vi.fn(), session: vi.fn(), finalize: vi.fn(), redirect: vi.fn(() => new Error("REDIRECT")), child: false,
   error: vi.fn(), success: vi.fn(),
   plans: { data: [] as Record<string, unknown>[], isPending: false },
 }));
@@ -18,13 +18,13 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@tanstack/react-router", async (original) => ({
   ...await original<object>(),
   createFileRoute: () => (options: unknown) => options,
-  useNavigate: () => mocks.navigate, useSearch: () => ({}), redirect: vi.fn(() => new Error("REDIRECT")),
+  useNavigate: () => mocks.navigate, useSearch: () => ({}), redirect: mocks.redirect,
   useChildMatches: () => mocks.child, Outlet: () => createElement("div", null, "Recovery child"),
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement("a", { href: to }, children),
 }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => mocks.plans }));
 vi.mock("@/lib/subscriptions", () => ({
-  fetchBillingPlans: vi.fn(), finalizePendingOnboarding: vi.fn().mockResolvedValue(undefined), validateCompanyInviteCode: vi.fn(),
+  fetchBillingPlans: vi.fn(), finalizePendingOnboarding: mocks.finalize, validateCompanyInviteCode: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: mocks.success, error: mocks.error } }));
 
@@ -33,6 +33,7 @@ let host: HTMLDivElement; let root: Root;
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.child = false;
+  mocks.finalize.mockResolvedValue(undefined);
   mocks.reset.mockResolvedValue({ error: null });
   mocks.session.mockResolvedValue({ data: { session: { user: { id: "fixture" } } } });
   mocks.update.mockResolvedValue({ error: null });
@@ -113,6 +114,24 @@ describe("authoritative signup plan amounts", () => {
   });
 });
 
+
+describe("independent platform operator", () => {
+  it("uses the server decision even when an old company link requested the hub", async () => {
+    mocks.finalize.mockResolvedValue({ success: true, platform_operator: true });
+    const load = (AuthRoute as unknown as { beforeLoad: (args: unknown) => Promise<void> }).beforeLoad;
+    await expect(load({ search: { returnTo: "/hub" }, location: { pathname: "/auth" } })).rejects.toThrow("REDIRECT");
+    expect(mocks.redirect).toHaveBeenCalledWith({ to: "/master" });
+  });
+  it.each([[true, "/master"], [false, "/"], [undefined, "/"]] as const)("routes the confirmed login for operator=%s", async (operator, to) => {
+    mocks.signin.mockResolvedValue({ error: null });
+    mocks.finalize.mockResolvedValue({ success: true, platform_operator: operator });
+    await render(AuthRoute);
+    await fill(host.querySelector<HTMLInputElement>('input[type="email"]')!, "fixture@example.invalid");
+    await fill(host.querySelector<HTMLInputElement>('input[autocomplete="current-password"]')!, "synthetic");
+    await submit();
+    expect(mocks.navigate).toHaveBeenCalledWith({ to, replace: true });
+  });
+});
 
 describe("recovery routing", () => {
   it("renders the child outlet instead of login when a recovery route matches", async () => {

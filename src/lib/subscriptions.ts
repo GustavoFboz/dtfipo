@@ -555,7 +555,7 @@ export async function finalizePendingOnboarding() {
   if (error) throw error;
   if (data?.success === false)
     throw new Error(data?.error ?? "Não foi possível concluir o cadastro.");
-  return data as { success: true; already_finalized?: boolean; nothing_pending?: boolean };
+  return data as { success: true; already_finalized?: boolean; nothing_pending?: boolean; platform_operator?: boolean };
 }
 
 export async function fetchBillingTestCapability(): Promise<BillingTestCapability> {
