@@ -75,6 +75,8 @@ runuser -u nobody -- env -i PATH="$PATH" HOME="$work/home" CI=true VITE_SUPABASE
   bun --version
   echo "Instalando dependencias do lockfile..."
   bun install --frozen-lockfile || { echo "FALHA_DEPENDENCIAS"; exit 11; }
+  echo "Validando formularios e rotas de recuperacao de senha..."
+  node node_modules/vitest/vitest.mjs run --config vite.auth-recovery.test.config.ts src/routes/-auth.password.test.tsx || { echo "FALHA_TESTES_AUTH"; exit 15; }
   echo "Compilando aplicacao web..."
   bash ops/independent/build.sh web || { echo "FALHA_COMPILACAO"; exit 12; }
   grep -Rqs "case_implant_edit_allowed" .df-artifacts/web/public || { echo "FALHA_VALIDACAO_PERMISSOES"; exit 13; }

@@ -1,6 +1,6 @@
 import {PublicLegalDocuments} from "@/components/billing/LegalDocumentReview";
 // @ts-nocheck
-import { createFileRoute, Link, redirect, useNavigate, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useChildMatches, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,7 +43,10 @@ export const Route = createFileRoute("/auth")({
       : undefined,
     returnTo: typeof s.returnTo === "string" && s.returnTo.startsWith("/") && !s.returnTo.startsWith("//") ? s.returnTo : undefined,
   }),
-  beforeLoad: async ({ search }) => {
+  beforeLoad: async ({ search, location }) => {
+    // Recovery routes own their flow, including the authenticated recovery session.
+    const pathname = location.pathname.replace(/\/+$/, "");
+    if (pathname === "/auth/forgot" || pathname === "/auth/reset") return;
     const { data } = await supabase.auth.getSession();
     if (data.session?.user) {
       // Handles users who had to confirm their e-mail before the account/company
@@ -53,8 +56,13 @@ export const Route = createFileRoute("/auth")({
       throw redirect({ to: "/" });
     }
   },
-  component: AuthPage,
+  component: AuthRouteLayout,
 });
+
+function AuthRouteLayout() {
+  const hasChild = useChildMatches({ select: (matches) => matches.length > 0 });
+  return hasChild ? <Outlet /> : <AuthPage />;
+}
 
 function AuthPage() {
   const navigate = useNavigate();

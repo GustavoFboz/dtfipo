@@ -4,24 +4,27 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route as ResetRoute } from "./auth.reset";
 import { Route as AuthRoute } from "./auth";
+import { Route as ForgotRoute } from "./auth.forgot";
 
 const mocks = vi.hoisted(() => ({
   update: vi.fn(), signin: vi.fn(), signup: vi.fn(), navigate: vi.fn(),
+  reset: vi.fn(), session: vi.fn(), child: false,
   error: vi.fn(), success: vi.fn(),
   plans: { data: [] as Record<string, unknown>[], isPending: false },
 }));
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { auth: { updateUser: mocks.update, signInWithPassword: mocks.signin, signUp: mocks.signup } },
+  supabase: { auth: { updateUser: mocks.update, signInWithPassword: mocks.signin, signUp: mocks.signup, resetPasswordForEmail: mocks.reset, getSession: mocks.session } },
 }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...await original<object>(),
   createFileRoute: () => (options: unknown) => options,
-  useNavigate: () => mocks.navigate, useSearch: () => ({}), redirect: vi.fn(),
+  useNavigate: () => mocks.navigate, useSearch: () => ({}), redirect: vi.fn(() => new Error("REDIRECT")),
+  useChildMatches: () => mocks.child, Outlet: () => createElement("div", null, "Recovery child"),
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement("a", { href: to }, children),
 }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => mocks.plans }));
 vi.mock("@/lib/subscriptions", () => ({
-  fetchBillingPlans: vi.fn(), finalizePendingOnboarding: vi.fn(), validateCompanyInviteCode: vi.fn(),
+  fetchBillingPlans: vi.fn(), finalizePendingOnboarding: vi.fn().mockResolvedValue(undefined), validateCompanyInviteCode: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: mocks.success, error: mocks.error } }));
 
@@ -29,6 +32,9 @@ vi.mock("sonner", () => ({ toast: { success: mocks.success, error: mocks.error }
 let host: HTMLDivElement; let root: Root;
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.child = false;
+  mocks.reset.mockResolvedValue({ error: null });
+  mocks.session.mockResolvedValue({ data: { session: { user: { id: "fixture" } } } });
   mocks.update.mockResolvedValue({ error: null });
   mocks.signin.mockResolvedValue({ error: { message: "Login refused by fixture" } });
   mocks.plans.data = [{ code: "company_initial", name: "Inicial", monthly_price_cents: 100, max_sessions: 1 }];
@@ -104,5 +110,38 @@ describe("authoritative signup plan amounts", () => {
   it("does not invent a price while the plan catalogue is unavailable", async () => {
     mocks.plans.data = []; await render(AuthRoute); await signupTab();
     expect(host.textContent).toContain("Valor indisponível"); expect(host.textContent).not.toContain("249/mês");
+  });
+});
+
+
+describe("recovery routing", () => {
+  it("renders the child outlet instead of login when a recovery route matches", async () => {
+    mocks.child = true;
+    await render(AuthRoute);
+    expect(host.textContent).toContain("Recovery child");
+    expect(host.querySelector('input[autocomplete="current-password"]')).toBeNull();
+  });
+  it.each(["/auth/forgot", "/auth/reset", "/auth/reset/"])("does not redirect recovery route %s even with a session", async (pathname) => {
+    const beforeLoad = (AuthRoute as unknown as { beforeLoad: (args: unknown) => Promise<void> }).beforeLoad;
+    await expect(beforeLoad({ search: {}, location: { pathname } })).resolves.toBeUndefined();
+    expect(mocks.session).not.toHaveBeenCalled();
+  });
+  it("keeps the normal authenticated login redirect", async () => {
+    const beforeLoad = (AuthRoute as unknown as { beforeLoad: (args: unknown) => Promise<void> }).beforeLoad;
+    await expect(beforeLoad({ search: {}, location: { pathname: "/auth" } })).rejects.toThrow("REDIRECT");
+  });
+  it("requests recovery with the correct redirect", async () => {
+    await render(ForgotRoute);
+    await fill(host.querySelector("input")!, "fixture@example.invalid"); await submit();
+    expect(mocks.reset).toHaveBeenCalledWith("fixture@example.invalid", { redirectTo: window.location.origin + "/auth/reset" });
+    expect(mocks.success).toHaveBeenCalled();
+  });
+  it("recovers from a thrown network error without claiming success", async () => {
+    mocks.reset.mockRejectedValue(new Error("network"));
+    await render(ForgotRoute);
+    await fill(host.querySelector("input")!, "fixture@example.invalid"); await submit();
+    expect(mocks.error).toHaveBeenCalled();
+    expect(mocks.success).not.toHaveBeenCalled();
+    expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
   });
 });

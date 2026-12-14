@@ -15,12 +15,17 @@ function ForgotPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/auth/reset`,
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Se o e-mail existir, você receberá um link para redefinir a senha.");
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/auth/reset`,
+      });
+      if (error) return toast.error("Não foi possível solicitar a recuperação. Tente novamente.");
+      toast.success("Se o e-mail existir, você receberá um link para redefinir a senha.");
+    } catch {
+      toast.error("Não foi possível solicitar a recuperação. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
