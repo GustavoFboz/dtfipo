@@ -451,6 +451,26 @@ async function processEvent(
     return "failed";
   }
 
+  // Sandbox due-date simulations can be reversed by the provider. Retire only
+  // a verified obsolete overdue notification; do not change any entitlement,
+  // grace period, payment ledger or provider state. Production stays in review.
+  const dueDate = payment.dueDate ?? "";
+  const parsedDueDate = new Date(dueDate + "T00:00:00.000Z");
+  const hasValidFutureDueDate = Number.isFinite(parsedDueDate.getTime()) &&
+    parsedDueDate.toISOString().slice(0, 10) === dueDate &&
+    dueDate > new Date().toISOString().slice(0, 10);
+  const matchesSnapshot =
+    (!event.payload.subscriptionId || event.payload.subscriptionId === payment.subscription) &&
+    (!event.payload.customerId || event.payload.customerId === payment.customer) &&
+    (!event.payload.externalReference || event.payload.externalReference === payment.externalReference);
+  if (deps.environment === "sandbox" && event.event_type === "PAYMENT_OVERDUE" &&
+      payment.status === "PENDING" && hasValidFutureDueDate && matchesSnapshot &&
+      typeof payment.externalReference === "string" &&
+      /^dentalflow:subscription:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payment.externalReference)) {
+    await deps.finish(event, "ignored", "SUPERSEDED_SANDBOX_OVERDUE");
+    return "ignored";
+  }
+
   // Asaas delivers at least once and can deliver an older overdue/paid event
   // after payment or refund. Persist the CURRENT effect in the normal inbox
   // before retiring the stale event. The new event must GET the payment again

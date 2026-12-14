@@ -363,6 +363,43 @@ describe("Asaas inbox worker", () => {
     );
   });
 
+  it("retires a restored sandbox overdue notice without changing the ledger", async () => {
+    const ref = "dentalflow:subscription:123e4567-e89b-42d3-a456-426614174000";
+    const payment = { ...confirmed, status: "PENDING", dueDate: "2099-01-15", externalReference: ref };
+    for (const payload of [{ paymentId, subscriptionId: payment.subscription, customerId: payment.customer, externalReference: ref }, { paymentId, source: "reconciliation" }]) {
+      const d = deps();
+      const event = { ...received, event_type: "PAYMENT_OVERDUE", payload };
+      d.claim.mockResolvedValue([event]);
+      d.getPayment.mockResolvedValue(payment);
+      const response = await processAsaasInbox(worker(), d);
+      expect(await response.json()).toMatchObject({ processed: 0, ignored: 1, failed: 0 });
+      expect(d.finish).toHaveBeenCalledWith(event, "ignored", "SUPERSEDED_SANDBOX_OVERDUE");
+      expect(d.applyPayment).not.toHaveBeenCalled();
+      expect(d.enqueueRecovery).not.toHaveBeenCalled();
+    }
+  });
+
+  it("holds restored overdue notices for review if production, date or linkage is unsafe", async () => {
+    const ref = "dentalflow:subscription:123e4567-e89b-42d3-a456-426614174000";
+    const payment = { ...confirmed, status: "PENDING", dueDate: "2099-01-15", externalReference: ref };
+    for (const extra of [{ dueDate: "2000-01-15" }, { dueDate: "2099-02-31" }, { customer: "cus_OTHER" }, { subscription: "sub_OTHER" }, { externalReference: "other" }, { deleted: true }]) {
+      const d = deps();
+      const event = { ...received, event_type: "PAYMENT_OVERDUE", payload: { paymentId, subscriptionId: payment.subscription, customerId: payment.customer, externalReference: ref } };
+      d.claim.mockResolvedValue([event]);
+      d.getPayment.mockResolvedValue({ ...payment, ...extra });
+      await processAsaasInbox(worker(), d);
+      expect(d.finish).toHaveBeenCalledWith(event, "failed", expect.any(String));
+      expect(d.applyPayment).not.toHaveBeenCalled();
+    }
+    const d = { ...deps(), environment: "production" as const };
+    const event = { ...received, event_type: "PAYMENT_OVERDUE" };
+    d.claim.mockResolvedValue([event]);
+    d.getPayment.mockResolvedValue(payment);
+    await processAsaasInbox(worker(), d);
+    expect(d.finish).toHaveBeenCalledWith(event, "failed", expect.any(String));
+    expect(d.applyPayment).not.toHaveBeenCalled();
+  });
+
   it("recovers the current payment before retiring an older overdue delivery", async () => {
     const dependencies = deps();
     const overdueEvent = { ...received, event_type: "PAYMENT_OVERDUE" };
