@@ -65,16 +65,19 @@ function parseContext(value: unknown): RenewalContext {
 
 /** The provider's calendar can differ after an overdue simulation, a changed
  * due day or a short month. Never select a prior paid period or an invoice
- * beyond the lifecycle processor's 31-day prepayment window. */
+ * beyond the lifecycle processor's prepayment window. The exact consecutive
+ * boundary can be 32 calendar days away; shifted dates retain the 31-day limit. */
 export function upcomingMonthlyInvoices(payments: AsaasPayment[], periodEnd: string, now = Date.now()): AsaasPayment[] {
   const start = Date.parse(periodEnd.slice(0, 10) + "T00:00:00Z");
   if (!Number.isFinite(start) || !Number.isFinite(now)) throw new Error("BILLING_RENEWAL_CONTEXT_INVALID");
-  const last = Math.min(start + 31 * 86400000, now + 31 * 86400000);
+  const day = 86400000;
+  const today = Math.floor(now / day) * day;
+  const last = Math.min(start + 31 * day, today + 31 * day);
   return payments.filter(payment => {
     if (!DATE.test(payment.dueDate ?? "")) return false;
     const due = Date.parse(payment.dueDate + "T00:00:00Z");
     return Number.isFinite(due) && new Date(due).toISOString().slice(0, 10) === payment.dueDate
-      && due >= start && due <= last;
+      && due >= start && (due <= last || (due === start && due <= today + 32 * day));
   }).sort((a,b) => a.dueDate!.localeCompare(b.dueDate!));
 }
 

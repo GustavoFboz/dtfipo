@@ -96,6 +96,16 @@ describe("Asaas renewal invoice handoff", () => {
     expect(()=>selectRenewalInvoice({context,validateUrl,now,payments:[{...validPayment,deleted:true}]})).toThrow(/MISMATCH/);
   });
 
+  it("permits exactly the next consecutive invoice 32 calendar days early, without permitting gaps or 33 days", () => {
+    const now = Date.parse("2026-12-14T16:30:00Z");
+    const january = {...context, current_period_end:"2027-01-15T00:00:00Z"};
+    const invoice = {...validPayment,dueDate:"2027-01-15"};
+    expect(selectRenewalInvoice({context:january,validateUrl,now,payments:[invoice]})?.dueDate).toBe("2027-01-15");
+    expect(selectRenewalInvoice({context:{...january,current_period_end:"2027-01-14T00:00:00Z"},validateUrl,now,payments:[invoice]})).toBeNull();
+    expect(selectRenewalInvoice({context:{...january,current_period_end:"2027-01-16T00:00:00Z"},validateUrl,now,payments:[{...invoice,dueDate:"2027-01-16"}]})).toBeNull();
+    expect(selectRenewalInvoice({context:january,validateUrl,now,payments:[{...invoice,dueDate:"2027-01-14"}]})).toBeNull();
+  });
+
   it("blocks duplicate invoices, wrong amounts and payment URLs outside Asaas", () => {
     expect(() => selectRenewalInvoice({
       context, validateUrl, payments: [validPayment, { ...validPayment, id: "pay_DUPLICATE" }],
