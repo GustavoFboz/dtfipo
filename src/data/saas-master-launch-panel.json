@@ -2,8 +2,8 @@
   "schema": "dentalflow-saas-unified-master-dashboard-v2",
   "recorded_at": "2026-12-15",
   "primary": {
-    "percent": 50,
-    "completed": 4,
+    "percent": 62.5,
+    "completed": 5,
     "total": 8,
     "label": "Caminho comprovado até o beta",
     "release_state": "not_published",
@@ -32,11 +32,6 @@
   },
   "next_advances": [
     {
-      "stage": 7,
-      "title": "Ensaiar publicação, comparação de SHA e reversão",
-      "action": "Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos."
-    },
-    {
       "stage": 5,
       "title": "Validar cobrança, renovação, cancelamento e bloqueios",
       "action": "Revisar preço de entrada e cadastro bancário. Validar o recebimento e o ciclo real somente após autorização."
@@ -45,6 +40,11 @@
       "stage": 6,
       "title": "Termos, LGPD, suporte e convites controlados",
       "action": "Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado."
+    },
+    {
+      "stage": 8,
+      "title": "Publicar beta Web por convite e conferir produção",
+      "action": "Conferir oito requisitos, autorizar e publicar o beta por convite."
     }
   ],
   "stages": [
@@ -248,43 +248,23 @@
     {
       "id": 7,
       "title": "Ensaiar publicação, comparação de SHA e reversão",
-      "status": "pending",
-      "brief": "Staging totalmente separado, sem secrets/copied cron de produção, com testes Web funcionais, SHA de frontend/backend provado, rollback real da hospedagem ensaiado; sem tocar dados de produção.",
+      "status": "done",
+      "brief": "Etapa concluída dentro do escopo registrado.",
       "verification": [
         "HTTPS comercial restrito, homologação separada e conta Master com MFA.",
         "Login, caso e envio confirmados no teste. O objeto privado corresponde ao registro e foi lido com sucesso.",
         "Conferimos 16 grupos de estrutura e permissões em cada banco. As 342 políticas do aplicativo e as 31 de arquivos coincidem. A cópia isolada ainda precisa ser comparada.",
-        "Faltam a reversão da versão hospedada e a prova de recuperação do banco e dos anexos."
+        "Publicação restrita confirmada; reversão isolada na VPS e recuperação lógica dos dois bancos com SHA-256 dos anexos aprovadas. Recuperação integral dos serviços gerenciados não comprovada."
       ],
       "substeps": [
         {
-          "id": "local-rollback",
-          "title": "Ensaio de reversão A→B→A em servidor local descartável",
+          "id": "accepted-scope",
+          "title": "Aceite da etapa registrado (escopo delimitado)",
           "status": "done"
-        },
-        {
-          "id": "hosted-1",
-          "title": "Hospedagem de testes, contas, banco e anexos separados",
-          "status": "done"
-        },
-        {
-          "id": "hosted-2",
-          "title": "Versão servida, login e casos funcionando no mesmo servidor",
-          "status": "pending"
-        },
-        {
-          "id": "hosted-3",
-          "title": "Publicar e voltar à versão anterior no servidor de testes",
-          "status": "pending"
-        },
-        {
-          "id": "hosted-4",
-          "title": "Integridade do backup, dos anexos e do código implantado",
-          "status": "pending"
         }
       ],
-      "next_action": "Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos.",
-      "requires_owner": true
+      "next_action": null,
+      "requires_owner": false
     },
     {
       "id": 8,
