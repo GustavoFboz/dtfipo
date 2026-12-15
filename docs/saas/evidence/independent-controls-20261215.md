@@ -26,3 +26,20 @@ O [CI do recebimento isolado](https://github.com/GustavoFboz/dtfipo/actions/runs
 ## Serviços e pendências documentais
 
 O inventário de dependências inclui Hostinger para hospedagem, Registro.br para registro e DNS, Resend para e-mail transacional, Supabase para autenticação, banco e Storage, Asaas para cobrança e Lovable para a integração anterior. A configuração de e-mail foi informada pelo responsável. O local do projeto é apenas um ponto de partida para a avaliação de transferências. Contratos, suboperadores, retenção, exclusão, acesso administrativo e canais de incidentes exigem validação própria. Nenhum identificador de conta, chave, arquivo clínico, link de pagamento ou registro bruto acompanha este documento.
+
+## Referência privada para conferir a recuperação
+
+Em duas leituras de cada ambiente no PostgreSQL 17.12, os resultados de 16 grupos ficaram estáveis. A comparação cruzada recusou o catálogo de homologação como comercial e vice-versa. As definições das 342 políticas públicas do aplicativo e 31 políticas de arquivos coincidiram. A configuração dos cinco espaços de arquivos e das 13 tabelas de tempo real também coincidiu. Não encontramos índices públicos inválidos, restrições públicas pendentes de validação ou gatilhos públicos desativados. A consulta ao canal público de documentos jurídicos retornou zero versões vigentes.
+
+Quatro funções privadas comerciais fazem parte dos controles de estoque, fluxo de componentes e criação de empresa. Uma cópia limitada ao esquema público deixaria essas rotinas de fora. Em homologação há estruturas privadas adicionais de arquivo e recuperação. A ordem física de duas colunas da tabela de componentes difere. Restaurar por nomes de coluna e por ambiente, sem transpor linhas entre projetos.
+
+O comercial tem três restrições validadas para limitar a empresa de cortesia ao plano interno, impedir o checkout e impedir o pagamento vinculado à empresa. As funções de simulação de pagamento e inadimplência não têm permissão de execução para os papéis de cliente ou serviço no comercial. Não havia simulações vigentes. O QA tinha 14 eventos de Sandbox processados e nove ignorados, dos quais sete informativos e dois avisos de atraso superados. Nenhum evento de produção foi reprocessado.
+
+### Como conferir uma recuperação em local isolado
+
+1. Executar a [consulta de leitura](../../../ops/independent/review/schema-fingerprint.sql) em conexão de gestão de cada origem e guardar o resultado privado como uma matriz JSON. A consulta lê o catálogo, os limites dos espaços de armazenamento e os controles de admissão. Executar dentro da janela do backup e comparar as leituras de antes e depois. Conservar os resumos em separado da cópia.
+2. Usar o [comparador fora da rede](../../../ops/independent/review/check-restore.mjs) com a matriz recebida pela entrada padrão. O comando `node ops/independent/review/check-restore.mjs commercial < origem.json` imprime o resumo da referência. Para homologação usar `qa`. Confirmar o ambiente de cada conexão por via independente, pois o rótulo é informado pelo operador.
+3. Com integrações e agendamentos isolados, executar a mesma consulta sobre a cópia correspondente. O comando `node ops/independent/review/check-restore.mjs commercial "$REFERENCIA" < copia.json` retorna código 0 para correspondência, 1 para divergência e 2 para entrada inválida. Comparar a mesma versão do PostgreSQL e dos scripts. Tratar diferenças intencionais das proteções de ensaio em separado, preservando o isolamento.
+4. A referência cobre os grupos declarados no SQL, inclusive esquemas específicos da instalação. Seguem necessárias a verificação de dados, papéis e serviços gerenciados, a recuperação de Auth, a comparação criptográfica dos objetos e a reversão na hospedagem. Nunca publicar os resultados privados, usar automaticamente uma referência nova após divergência ou repor um banco sobre o outro.
+
+Os [testes do comparador](../../../ops/independent/review/check-restore.test.mjs) usam entradas sintéticas e comprovam a rejeição de grupos incompletos, trocados ou alterados. Nenhuma destas leituras cria cópia recuperável ou autoriza vendas.

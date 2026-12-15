@@ -131,7 +131,7 @@ test("operational proof is scoped and cannot count as approval or disclose paylo
  data.plan.steps[6].checkpoint.independent_review.private_note="SYNTHETIC_PRIVATE_TEST";
  const dash=buildMasterDashboard(data);
  assert.equal(JSON.stringify(dash).includes("SYNTHETIC_PRIVATE_TEST"),false);
- assert.equal(dash.stages[6].verification.length,3);
+ assert.equal(dash.stages[6].verification.length,4);
  assert.equal(dash.stages[6].substeps.find(s=>s.id==="hosted-1").status,"done");
  assert.equal(dash.stages[6].substeps.find(s=>s.id==="hosted-3").status,"pending");
  assert.equal(dash.other_controls.legal.completed,1);
@@ -144,4 +144,18 @@ test("operational proof is scoped and cannot count as approval or disclose paylo
  }
  data.legal.blocking_decisions.find(x=>x.id==="L09").evidence=null;
  assert.throws(()=>buildMasterDashboard(data),/ADMISSION_RECEIPT_REQUIRED/);
+});
+
+test("a catalog baseline never certifies rollback, stored bytes or a release",()=>{
+ const data=copy();
+ const findFact=dashboard=>dashboard.stages[6].verification.some(x=>x.includes("16 grupos"));
+ const dashboard=buildMasterDashboard(data);
+ assert.ok(findFact(dashboard));
+ assert.equal(dashboard.stages[6].substeps.find(x=>x.id==="hosted-4").status,"pending");
+ assert.equal(dashboard.primary.sales_authorized,false);
+ for(const key of Object.keys(data.plan.steps[6].checkpoint.independent_review.catalog_review)){
+    const incomplete=copy();
+    delete incomplete.plan.steps[6].checkpoint.independent_review.catalog_review[key];
+    assert.equal(findFact(buildMasterDashboard(incomplete)),false);
+ }
 });

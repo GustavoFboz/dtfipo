@@ -684,6 +684,16 @@
           "reported_web_auth_case_upload": true,
           "storage_metadata_match": true,
           "storage_read_success": true,
+          "catalog_review": {
+            "groups": 16,
+            "stable_in_both_environments": true,
+            "cross_environment_rejected": true,
+            "matching_public_policies": 342,
+            "matching_storage_policies": 31,
+            "private_commercial_functions": 4,
+            "courtesy_checks_validated": 3,
+            "isolated_copy_compared": false
+          },
           "hosted_rollback_verified": false,
           "full_restore_verified": false,
           "evidence_file": "docs/saas/evidence/independent-controls-20261215.md"

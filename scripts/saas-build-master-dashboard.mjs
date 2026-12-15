@@ -193,6 +193,12 @@ function reviewedFacts(step) {
      facts.push("HTTPS comercial restrito, homologação separada e conta Master com MFA.");
    if(r.reported_web_auth_case_upload===true && r.storage_metadata_match===true && r.storage_read_success===true)
      facts.push("Login, caso e envio confirmados no teste. O objeto privado corresponde ao registro e foi lido com sucesso.");
+   const c=r.catalog_review;
+   if(c?.groups===16 && c.stable_in_both_environments===true &&
+      c.cross_environment_rejected===true && c.isolated_copy_compared===false &&
+      c.matching_public_policies===342 && c.matching_storage_policies===31 &&
+      c.private_commercial_functions===4 && c.courtesy_checks_validated===3)
+     facts.push("Conferimos 16 grupos de estrutura e permissões em cada banco. As 342 políticas do aplicativo e as 31 de arquivos coincidem. A cópia isolada ainda precisa ser comparada.");
    if(r.hosted_rollback_verified===false && r.full_restore_verified===false)
      facts.push("Faltam a reversão da versão hospedada e a prova de recuperação do banco e dos anexos.");
  }
