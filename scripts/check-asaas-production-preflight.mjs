@@ -192,7 +192,7 @@ if (process.platform === "linux") {
   const cwd = path.resolve("ops/independent/production");
   const env = { PATH: process.env.PATH, LANG: "C.UTF-8" };
   for (const [program, args] of [
-    ["python3", ["-B", "-m", "unittest", "-v", "test_asaas"]],
+    ["python3", ["-B", "-m", "unittest", "-v", "test_asaas", "test_https_prelaunch"]],
     [process.execPath, ["--test", "prelaunch.test.mjs"]],
   ]) {
     const run = spawnSync(program, args, {

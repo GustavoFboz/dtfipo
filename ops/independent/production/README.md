@@ -2,7 +2,17 @@
 
 Este pacote serve para validar o domínio e conferir o cadastro do webhook desativado. Não contém instalador de cobrança. O servidor temporário não lê banco, dados de pacientes, tokens ou ambientes do serviço de homologação. O aplicativo comercial e seus agendadores continuam fechados.
 
-## Ordem de implantação
+## Instalação de espera diretamente no Nginx
+
+Para uma raiz ainda sem aplicação comercial, `https_prelaunch.py` serve o marcador e as respostas de espera diretamente no Nginx. É a variante de console da ferramenta HTTPS 1.1 e mantém os mesmos arquivos de configuração, conferidos por hashes nos testes. Escolher um único modo de espera por domínio. Não instalar o servidor Node da seção seguinte sobre esta configuração.
+
+Em Ubuntu com Python 3.11 ou superior, Nginx e Certbot já configurados para QA, validar a revisão e o SHA-256 do arquivo antes de executar. A conferência com `python3 -I -B https_prelaunch.py check --expected-ip "$IPV4_CONFIRMADO"` exige que a interface local e os dois nomes DNS tenham o IPv4 esperado. Uma sessão SSH também precisa apontar para esse endereço. O operador deve confirmar o ponto de recuperação da VPS e a aprovação de instalação antes de trocar `check` por `apply`.
+
+O modo de instalação verifica os serviços e o estado do QA, cria uma cópia privada de todo o Nginx e compara arquivos regulares, links, permissões e inventário. Registra um SHA-256 da cópia ao lado dela. O domínio recebe um desafio HTTP temporário, certificado independente, gancho restrito de renovação e configuração isolada. O instalador testa o Nginx antes de cada recarga e interrompe se houver divergência. Enquanto o serviço definitivo estiver fechado, o POST local vazio deve receber 503. Não cadastrar a espera como destino ativo.
+
+Conferir o resumo e validar externamente antes de qualquer nova operação. Em uma falha, verificar o resultado da reversão automática antes de prosseguir. O modo `undo` retira somente os arquivos reconhecidos da configuração de espera e mantém o certificado, o DNS e a cópia. O certificado de QA não é reemitido. Se houver arquivos divergentes, preservar o estado atual e revisar a situação. O teste de reversão local usa diretórios temporários, respostas simuladas e nenhuma credencial.
+
+## Alternativa com servidor Node em loopback
 
 1. Conferir o commit, o estado de `dentalflow-qa.service`, o certificado de QA, os nomes virtuais já presentes, a disponibilidade da porta local 3081 e a versão instalada de Node. Preservar o arquivo ativo e o destino dos links do Nginx, verificar o backup privado de configuração e o ponto de recuperação da VPS. Não usar nem modificar o inicializador do Sandbox.
 2. Conferir que o registro A da raiz aponta exclusivamente para o IPv4 público autorizado e que não há AAAA divergente. Preservar QA, MX, DKIM, CNAME, SPF e DMARC. Validar a resolução em duas origens antes do certificado. A configuração é exclusiva para a raiz.
@@ -42,4 +52,4 @@ O [retorno do cliente](https://docs.asaas.com/docs/redirecionamento-apos-o-pagam
 
 ## Testes locais sem rede externa
 
-Na pasta deste documento, executar `node --test prelaunch.test.mjs` e `python3 -B -m unittest test_asaas`. A suíte compara a lista de eventos ao contrato de pré-validação do servidor existente e usa apenas dados fictícios.
+Na pasta deste documento, executar `node --test prelaunch.test.mjs` e `python3 -B -m unittest test_asaas test_https_prelaunch`. A suíte compara a lista de eventos ao contrato de pré-validação do servidor existente e usa apenas dados fictícios.
