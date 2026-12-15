@@ -9,11 +9,12 @@ import { Route as ForgotRoute } from "./auth.forgot";
 const mocks = vi.hoisted(() => ({
   update: vi.fn(), signin: vi.fn(), signup: vi.fn(), navigate: vi.fn(),
   reset: vi.fn(), session: vi.fn(), child: false,
+  assurance: vi.fn(), factors: vi.fn(), verify: vi.fn(),
   error: vi.fn(), success: vi.fn(),
   plans: { data: [] as Record<string, unknown>[], isPending: false },
 }));
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { auth: { updateUser: mocks.update, signInWithPassword: mocks.signin, signUp: mocks.signup, resetPasswordForEmail: mocks.reset, getSession: mocks.session } },
+  supabase: { auth: { updateUser: mocks.update, signInWithPassword: mocks.signin, signUp: mocks.signup, resetPasswordForEmail: mocks.reset, getSession: mocks.session, mfa: { getAuthenticatorAssuranceLevel: mocks.assurance, listFactors: mocks.factors, challengeAndVerify: mocks.verify } } },
 }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...await original<object>(),
@@ -36,6 +37,9 @@ beforeEach(() => {
   mocks.reset.mockResolvedValue({ error: null });
   mocks.session.mockResolvedValue({ data: { session: { user: { id: "fixture" } } } });
   mocks.update.mockResolvedValue({ error: null });
+  mocks.assurance.mockReset().mockResolvedValue({ data: { currentLevel: "aal1", nextLevel: "aal1" }, error: null });
+  mocks.factors.mockReset().mockResolvedValue({ data: { totp: [{ id: "factor-fixture", status: "verified" }] }, error: null });
+  mocks.verify.mockReset().mockResolvedValue({ error: null });
   mocks.signin.mockResolvedValue({ error: { message: "Login refused by fixture" } });
   mocks.plans.data = [{ code: "company_initial", name: "Inicial", monthly_price_cents: 100, max_sessions: 1 }];
   mocks.plans.isPending = false;
@@ -143,5 +147,59 @@ describe("recovery routing", () => {
     expect(mocks.error).toHaveBeenCalled();
     expect(mocks.success).not.toHaveBeenCalled();
     expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
+});
+
+describe("MFA password recovery", () => {
+  async function startMfa() {
+    mocks.assurance.mockResolvedValue({ data: { currentLevel: "aal1", nextLevel: "aal2" }, error: null });
+    await render(ResetRoute);
+    await fill(host.querySelector("input")!, "new-password-123");
+    await submit();
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(host.querySelector("#recovery-mfa-code")).not.toBeNull();
+  }
+  it("requires a verified factor and AAL2 before updating the password", async () => {
+    await startMfa();
+    mocks.verify.mockImplementation(async () => {
+      mocks.assurance.mockResolvedValue({ data: { currentLevel: "aal2", nextLevel: "aal2" }, error: null });
+      return { error: null };
+    });
+    await fill(host.querySelector<HTMLInputElement>("#recovery-mfa-code")!, "123456");
+    await submit();
+    expect(mocks.verify).toHaveBeenCalledWith({ factorId: "factor-fixture", code: "123456" });
+    expect(mocks.update).toHaveBeenCalledWith({ password: "new-password-123" });
+    expect(mocks.success).toHaveBeenCalled();
+  });
+  it("refuses an invalid authenticator code without updating the password", async () => {
+    await startMfa();
+    mocks.verify.mockResolvedValue({ error: { message: "invalid" } });
+    await fill(host.querySelector<HTMLInputElement>("#recovery-mfa-code")!, "123456");
+    await submit();
+    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.success).not.toHaveBeenCalled();
+    expect(mocks.error).toHaveBeenCalled();
+  });
+  it("fails closed when verification does not elevate the session", async () => {
+    await startMfa();
+    await fill(host.querySelector<HTMLInputElement>("#recovery-mfa-code")!, "123456");
+    await submit();
+    expect(mocks.verify).toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it("does not update after the recovery account changes", async () => {
+    await startMfa();
+    mocks.session.mockResolvedValue({ data: { session: { user: { id: "other-user" } } } });
+    await fill(host.querySelector<HTMLInputElement>("#recovery-mfa-code")!, "123456");
+    await submit();
+    expect(mocks.verify).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it("refuses password updates when assurance cannot be checked", async () => {
+    mocks.assurance.mockResolvedValue({ data: null, error: { message: "unavailable" } });
+    await render(ResetRoute);
+    await fill(host.querySelector("input")!, "new-password-123");
+    await submit();
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 });
