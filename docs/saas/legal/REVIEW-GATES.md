@@ -1,32 +1,39 @@
 # DentalFlow — Etapa 6/8: aprovação jurídica, privacidade e operação
 
-**10/11/2026 — PACOTE DOCUMENTAL AMPLIADO, EM MINUTA INTERNA; JURÍDICO E OPERAÇÃO PENDENTES. NÃO PUBLICAR COMO TERMOS VIGENTES.** Nenhum pagamento ou cadastro real está autorizado por este documento. **Sem aceite formal, sem DPA assinado e sem publicação.**
+**15/12/2026 · Minutas internas em revisão. NÃO PUBLICAR COMO TERMOS VIGENTES.** Nenhum pagamento ou cadastro real está autorizado por este documento. **Sem aceite formal, sem DPA assinado e sem publicação.**
 
 ## O que já existe e foi estruturado
 
 - [Termos SaaS v0.2](SAAS-TERMS-DRAFT.md): prestação do software, escopo, profissionais, dados de saúde, preço, segurança, inadimplência, cancelamento, exportação, propriedade, confidencialidade e responsabilidades sem exclusão abusiva.
 - [Aviso de Privacidade v0.2](PRIVACY-NOTICE-DRAFT.md): diferenças entre controladores, operadores e pacientes, dados sensíveis, bases legais, direitos, suboperadores, transferências, retenção, incidentes e telemetria.
 - [DPA v0.2](DPA-DRAFT.md): instruções lícitas, matriz de controladoria, subprocessamento, segurança, notificação, incidentes, retenção, devolução, saída e auditoria.
-- [Anexo de Beta e Suporte v0.1](BETA-PILOT-COMMERCIAL-ANNEX-DRAFT.md): proposta, preço, convites restritos, atendimento, limitações comprovadas e interrupção de novas adesões, sem apagar dados clínicos.
+- [Anexo de Beta e Suporte v0.2](BETA-PILOT-COMMERCIAL-ANNEX-DRAFT.md): proposta, preço, convites restritos, atendimento, limitações comprovadas e interrupção de novas adesões, sem apagar dados clínicos.
 - [Aviso de Cookies e Telemetria v0.1](COOKIES-AND-TELEMETRY-DRAFT.md): dependente de inventário real dos SDKs/cookies e seus países.
 - [Registro de operações ROPA preliminar](ROPA-PRELIMINARY.md), [RIPD preliminar](RIPD-PRELIMINARY.md) e [Procedimento de direitos, incidentes, retenção e saída](LGPD-OPERATIONS-RUNBOOK.md), com lacunas concretas e testes exigidos.
 - [Registro de decisões pendentes e liberação bloqueada](BETA6-LEGAL-APPROVAL-REGISTER.json): fontes canônicas das aprovações não realizadas, sem presumir identidade da prestadora ou conformidade.
-- [Inventário técnico prévio](SUPPLIERS-RETENTION-INCIDENT-REGISTER.md): Supabase, Lovable e Asaas observados no código; contratos, países, retenção final e subprocessadores ainda não foram comprovados.
+- [Inventário técnico prévio](SUPPLIERS-RETENTION-INCIDENT-REGISTER.md): Supabase, Lovable, Asaas, Hostinger, Resend e Registro.br. Contratos, países, retenção final e subprocessadores ainda não foram comprovados.
 
 ## Matriz de conclusão
 
-| Frente | Evidência preparada | Aceite operacional que falta |
-| --- | --- | --- |
-| L01 — identificação do prestador pessoa física | Ficha mínima PF (nome, município/UF, e-mail) | CPF verificado em canal seguro, endereço/identificação exigidos na oferta, situação fiscal municipal, canais válidos |
-| L02 — mapa e papéis LGPD | ROPA + inventário e DPA | Validar bases do art. 11, controladores, menores, fornecedores, países e mecanismos de transferência |
-| L03 — termos e preços | Minuta SaaS e Anexo do Beta | Preços reais/ciclos/limites/cancelamento/reembolso; advogado e negócio assinam revisão |
-| L04 — privacidade e DPA | Documentos em v0.2 | Jurídico valida, DPA recebe dados concretos, empresa aprova e cliente/representante autorizado aceita |
-| L05 — direitos, retenção e saída | Runbook/RIPD/ROPA | Canais, retenções legais/profissionais, exportação e protocolos testados sem dados reais |
-| L06 — segurança e incidentes | Runbook e matriz de risco | Encarregado/dispensa, plantão, resposta a incidentes e evidências reais, logs sem prontuários |
-| L07 — suporte/convite/emergência | Anexo de beta e critério de gate no servidor | Convidados limitados, canais verdadeiros, bloqueio backend de cadastro de empresa e novos checkouts, teste de parada |
-| L08 — aceite versionado | SQL/cliente de recibo com hash SHA-256 já testado em PostgreSQL descartável e protegido por flag | Revisão e implantação controladas, documentação aprovada/publicada, UI real, contrato por representante e recibo válido; **PENDENTE** |
+Os códigos seguem o registro de 13 decisões. A confirmação técnica L09 não concede aprovação jurídica, permissão de venda ou aceite de cliente.
 
-**Observação comercial:** o pagamento de teste de R$5 não define preço comercial nem autorização de venda. A simples preparação desta documentação **não equivale a aceite formal** de termos por representantes ou pacientes.
+| Controle | Responsável | Situação |
+| --- | --- | --- |
+| L01 · Identificação da pessoa física prestadora, CPF em canal seguro, endereço da oferta, contatos e situação fiscal municipal | Prestador | PENDENTE |
+| L02 · Encarregado/dispensa fundamentada, canal de privacidade e segurança | Privacidade e jurídico | PENDENTE |
+| L03 · Controladores e operadores por fluxo, bases do art. 11, menores | Privacidade, jurídico e responsável clínico | PENDENTE |
+| L04 · Suboperadores e regiões, transferências ANPD 19/2024, contratos | Privacidade e segurança | PENDENTE |
+| L05 · Retenção clínica/financeira, backup, cache, exportação e resposta a titulares | Privacidade, jurídico e contabilidade | PENDENTE |
+| L06 · Preços reais, periodicidade, cancelamento, reembolso, carência | Prestador e contabilidade | PENDENTE |
+| L07 · Termos, DPA, Privacidade e anexo do piloto revisados por advogado | Jurídico | PENDENTE |
+| L08 · Canais de suporte, incidentes e disponibilidade observável | Operação | PENDENTE |
+| L09 · Convite de empresas restrito em servidor e parada de novos checkouts | Engenharia e segurança | [Controle técnico verificado em 15/12](../evidence/independent-controls-20261215.md) |
+| L10 · Auditoria de telemetria, cookies e bibliotecas sem expor dados de saúde | Privacidade e engenharia | PENDENTE |
+| L11 · Implantação e ensaio do aceite por versão/hash, não retroativo | Engenharia e jurídico | PENDENTE |
+| L12 · Exibição de documentos antes do cadastro, cópia e renovação do aceite | Homologação | PENDENTE |
+| L13 · Planos de incidentes e direitos testados, fornecedores e retenção aprovados | Segurança, operação e jurídico | PENDENTE |
+
+O pagamento de teste de R$5 não define preço comercial nem autorização de venda. A simples preparação desta documentação **não equivale a aceite formal** de termos por representantes ou pacientes.
 
 ## Dados jurídicos que não podemos inventar
 
@@ -34,13 +41,13 @@ O prestador será inicialmente **pessoa física sem CNPJ**. A ficha inicial pede
 
 A proteção contratual **não significa isenção de responsabilidade**. Termos não podem limitar o direito do paciente, converter consentimento em autorização genérica, eliminar regras de sigilo, permitir acesso interclínicas indevido, afastar LGPD/CDC ou transformar falha de segurança da Prestadora em responsabilidade exclusiva do cliente.
 
-## Observações técnicas reais em 10/11/2026
+## Histórico técnico de 10/11/2026
 
 1. Os ensaios Auth/REST/Storage e Web local com duas clínicas sintéticas foram aprovados (PRs #275, #279); **a paridade de hospedagem permanece pendente**. Os Termos não substituem essa prova.
 2. Um backup histórico de 592 objetos e a recuperação externa de 116 objetos tiveram evidências de conferência e ensaio integrado **amostral** no Windows (etapa 3/8 concluída no escopo descrito). Não afirmar que os 708 foram abertos individualmente nem que versões hospedadas foram restauradas integralmente.
 3. O código prevê autorização offline de 72 h e link assinado de 300 s; **não afirmar que esses valores são prazo universal de retenção, eliminação em qualquer aparelho ou indisponibilidade zero**.
 4. O código já contém contrato de aceite versionado `src/lib/saas-legal-acceptance.ts` e DDL de ensaio `docs/saas/sql/saas-legal-versioned-acceptance-schema.sql`, **deliberadamente desativados**. Nada está publicado/aceito automaticamente; requer migração revista e UI com representante autorizado.
-5. A página `src/routes/lp.tsx` ainda divulga cadastro de empresa/planos. Convidar profissionais de uma empresa não equivale a restringir **novas empresas**. Para beta por convite, gate backend e interruptor comercial devem ser validados antes de abrir o piloto.
+5. A página `src/routes/lp.tsx` ainda divulga cadastro de empresa/planos. Convidar profissionais de uma empresa não equivale a restringir **novas empresas**. A conferência do servidor confirmou a restrição de convites e a pausa de compras. Validar também a mensagem exibida ao visitante antes de convidar clientes.
 6. A integração de cobrança Asaas tem simulações de ciclo e controles negativos, mas **a segunda cobrança em Sandbox real e as regras de cancelamento ainda não receberam aceite integrado**; evitar prometer renovação automática de qualquer modalidade.
 7. Não há evidência de identidade legal da Prestadora, aprovação do encarregado/dispensa, canal efetivamente monitorado, lista final de subprocessadores e termos aprovados. Essas lacunas **não podem ser “resolvidas” por testes sintéticos de CI**.
 

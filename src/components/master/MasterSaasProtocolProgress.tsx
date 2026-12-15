@@ -25,7 +25,7 @@ const statusText = (status: string) =>
 
 export function MasterSaasProtocolProgress() {
   const pct = release.primary.percent;
-  const currentStage = release.stages.find((stage) => stage.status !== "done")?.id;
+  const currentStage = release.next_advances[0]?.stage;
   const formalOpen = release.other_controls.formal_accepted.total -
     release.other_controls.formal_accepted.completed;
   const stageDone = release.primary.completed === release.primary.total;
@@ -78,7 +78,7 @@ export function MasterSaasProtocolProgress() {
           <span className="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
             {stageDone && release.primary.release_state === "published"
-              ? "Publicação registrada; verificar operação"
+              ? "Publicação registrada para conferência"
               : "Beta não publicado"}
           </span>
           <span className="text-slate-400">Liberação comercial exige aprovação separada</span>
@@ -147,6 +147,16 @@ export function MasterSaasProtocolProgress() {
                 <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   {stage.brief}
                 </p>
+                {stage.verification.length > 0 && (
+                  <section className="mt-3 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed dark:border-slate-700 dark:bg-slate-900">
+                    <h4 className="font-semibold text-slate-700 dark:text-slate-200">
+                      Conferência de {fmtDate(release.recorded_at)}
+                    </h4>
+                    <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-600 dark:text-slate-300">
+                      {stage.verification.map((fact) => <li key={fact}>{fact}</li>)}
+                    </ul>
+                  </section>
+                )}
                 <ul className="mt-3 space-y-2">
                   {stage.substeps.map((task) => (
                     <li key={task.id} className="flex items-start gap-2.5 text-sm">
@@ -166,7 +176,7 @@ export function MasterSaasProtocolProgress() {
                 </ul>
                 {stage.next_action && (
                   <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">Próximo:</span>{" "}
+                    <span className="block font-semibold text-slate-700 dark:text-slate-300">Próximo passo</span>{" "}
                     {stage.next_action}
                   </p>
                 )}
@@ -205,7 +215,7 @@ export function MasterSaasProtocolProgress() {
             </div>
           </div>
           <div className="rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-900/60">
-            <div className="text-xs text-slate-500">Decisões jurídicas aprovadas</div>
+            <div className="text-xs text-slate-500">Controles jurídicos e operacionais verificados</div>
             <div className="mt-1 text-lg font-medium tabular-nums">
               {release.other_controls.legal.completed}/{release.other_controls.legal.total}
             </div>

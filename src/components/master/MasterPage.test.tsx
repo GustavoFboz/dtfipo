@@ -138,7 +138,11 @@ describe("Master dashboard UI across accounts and sessions", () => {
     expect(text()).toContain("13/23");
     expect(text()).toContain("18/23");
     expect(text()).toContain("0/8");
-    expect(text()).toContain("0/13");
+    expect(text()).toContain("1/13");
+    expect(text()).toContain("Controles jurídicos e operacionais verificados");
+    expect(text()).toContain("Webhook comercial cadastrado e desativado");
+    expect(text()).toContain("O servidor recusou a entrada sem convite");
+    expect(text()).toContain("homologação separada e conta Master com MFA");
     expect(text()).toContain("Beta não publicado");
     await act(async () => emit("SIGNED_OUT", null));
     await settle();

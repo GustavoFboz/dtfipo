@@ -136,9 +136,9 @@ const p0Titles=Object.freeze({
  "owner-authorized-paid-pilot":"Sua autorização final de lançamento",
 });
 const upcoming=Object.freeze({
- "5":"Conciliar o contrato anterior e validar o novo webhook desativado. Aguardar autorização antes de cobrar.",
- "6":"Aprovar documentos, preços e suporte e testar aceites no sistema.",
- "7":"Conferir o domínio comercial, a versão instalada e a restauração isolada do banco e dos arquivos.",
+ "5":"Revisar preço de entrada e cadastro bancário. Validar o recebimento e o ciclo real somente após autorização.",
+ "6":"Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado.",
+ "7":"Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos.",
  "8":"Conferir oito requisitos, autorizar e publicar o beta por convite.",
 });
 
@@ -169,6 +169,36 @@ function verifiedSubstep(step,id){
  requireValid(reviews.every(record=>allowed.includes(record.id)),"UNKNOWN_SUBSTEP_RECEIPT");
  return ids.has(id)?"done":"pending";
 }
+// Only fixed labels and trusted source links can reach the shared Web/native UI.
+// Never copy database payloads, public issue text, invoice URLs or private receipts.
+function reviewedFacts(step) {
+ const r=step.checkpoint?.independent_review;
+ if(!r || r.evidence_file!=="docs/saas/evidence/independent-controls-20261215.md") return [];
+ const facts=[];
+ if(step.id===5) {
+   if(r.legacy_reconciled===true && r.legacy_retained===true)
+     facts.push("Contrato anterior conciliado e preservado. O Lovable continua responsável pelos avisos.");
+   if(r.commercial_registration_accepted===true && r.commercial_webhook_enabled===false &&
+      r.authenticated_delivery_confirmed===false)
+     facts.push("Webhook comercial cadastrado e desativado. A entrega autenticada ainda precisa de confirmação.");
+ }
+ if(step.id===6){
+   if(r.invite_and_pause_verified===true)
+     facts.push("O servidor recusou a entrada sem convite e a abertura de novos checkouts.");
+   if(r.receipt_guard_installed===true && r.legal_documents_published===false)
+     facts.push("A proteção do recibo está instalada. Nenhuma versão jurídica foi publicada.");
+ }
+ if(step.id===7){
+   if(r.restricted_commercial_host===true && r.operator_mfa_confirmed===true && r.qa_isolated===true)
+     facts.push("HTTPS comercial restrito, homologação separada e conta Master com MFA.");
+   if(r.reported_web_auth_case_upload===true && r.storage_metadata_match===true && r.storage_read_success===true)
+     facts.push("Login, caso e envio confirmados no teste. O objeto privado corresponde ao registro e foi lido com sucesso.");
+   if(r.hosted_rollback_verified===false && r.full_restore_verified===false)
+     facts.push("Faltam a reversão da versão hospedada e a prova de recuperação do banco e dos anexos.");
+ }
+ return facts;
+}
+
 function aggregateSteps(step,legal,p0){
  if(step.status==="done")return [{id:"accepted-scope",title:"Aceite da etapa registrado (escopo delimitado)",status:"done"}];
  if(step.id===5){
@@ -177,8 +207,8 @@ function aggregateSteps(step,legal,p0){
    {id:"synthetic-finance",title:"Ensaios locais de pagamentos, falhas e duplicidade",status:evidence?"done":"pending"},
    ...[
     "Segunda mensalidade no Asaas Sandbox",
-    "Webhook, processamento único e período pago",
-    "Atraso, suspensão, regularização e cancelamento",
+    "Webhook e processamento único no Sandbox",
+    "Atraso, suspensão, regularização e cancelamento no Sandbox",
     "Preço, plano e forma de pagamento na oferta comercial",
     "Cancelamento e parada de novas vendas reais",
    ].map((title,i)=>({id:"provider-"+(i+1),title,status:verifiedSubstep(step,"provider-"+(i+1))}))
@@ -187,7 +217,7 @@ function aggregateSteps(step,legal,p0){
  if(step.id===6){
   return [
    {id:"legal-drafts",title:"Minutas internas de Termos, Privacidade e DPA",status:step.checkpoint?.legal_lgpd_internal_drafts?"done":"pending"},
-   {id:"security-review",title:"Proteções do servidor e recibos jurídicos em PR (não implantados)",status:verifiedSubstep(step,"security-review")==="done"?"done":"prepared"},
+   {id:"security-review",title:"Proteção de recibos instalada. Aceite por versão ainda pendente",status:verifiedSubstep(step,"security-review")==="done"?"done":"prepared"},
    ...legal.blocking_decisions.map(x=>({id:x.id,title:legalTitles[x.id],status:x.state==="verified"?"done":"pending"}))
   ];
  }
@@ -241,6 +271,15 @@ export function buildMasterDashboard({plan,implementation,technical,p0,legal}){
  const done=plan.steps.filter(x=>x.status==="done").length;
  const p0Verified=p0.checks.filter(x=>x.status==="verified").length;
  requireValid(p0.checks.every(x=>x.status!=="verified" || (Array.isArray(x.evidence)&&x.evidence.length>0)),"UNSUPPORTED_P0_APPROVAL");
+ const admission=legal.blocking_decisions.find(x=>x.id==="L09");
+ if(admission?.state==="verified"){
+   requireValid(admission.owner_role==="engineering_security" &&
+    admission.evidence==="docs/saas/evidence/independent-controls-20261215.md" &&
+    legal.beta_invite_gate_server_enforced===true && legal.new_sales_emergency_stop_tested===true &&
+    plan.steps[5].checkpoint?.independent_review?.invite_and_pause_verified===true &&
+    plan.steps[5].checkpoint?.independent_review?.evidence_file===admission.evidence,
+    "ADMISSION_RECEIPT_REQUIRED");
+ }
  const legalVerified=legal.blocking_decisions.filter(x=>x.state==="verified").length;
  if(plan.steps[7].status==="done" || plan.release_state==="published"){
   requireValid(done===8&&p0Verified===8&&plan.beta_approval_status==="approved"&&
@@ -256,6 +295,7 @@ export function buildMasterDashboard({plan,implementation,technical,p0,legal}){
    title:x.name,
    status:x.status,
    brief:x.status==="done"?"Etapa concluída dentro do escopo registrado.":x.definition_of_done,
+   verification:reviewedFacts(x),
    substeps:aggregateSteps(x,legal,p0),
    next_action:x.status==="done"?null:upcoming[String(x.id)],
    requires_owner:x.status==="done"?false:[5,6,7,8].includes(x.id),
@@ -300,17 +340,18 @@ export function buildMasterDashboard({plan,implementation,technical,p0,legal}){
      p0:{completed:p0Verified,total:8},
      legal:{completed:legalVerified,total:13},
    },
-   next_advances:stages.filter(x=>x.status!=="done").slice(0,3)
+   next_advances:stages.filter(x=>x.status!=="done").sort((a,b)=>Number(b.id===7)-Number(a.id===7)).slice(0,3)
      .map(x=>({stage:x.id,title:x.title,action:x.next_action})),
    stages,protocol_sections,
    disclaimers:[
-     "Único percentual representa etapas oficiais até beta; não é a porcentagem técnica histórica.",
+     "O percentual considera apenas as etapas oficiais de lançamento já comprovadas.",
      "Aceites formais e verificações externas não são convertidos automaticamente em etapas concluídas.",
      "Preparado em PR ou testado com dados fictícios não significa publicado.",
-     "Este painel não habilita nem bloqueia tecnicamente o checkout; liberação comercial depende de decisão separada."
+     "Este painel é informativo. A liberação comercial depende de decisão separada."
    ],
    source_files:[
      "docs/saas/BETA-RELEASE-8-EXECUTIONS.json",
+     "docs/saas/evidence/independent-controls-20261215.md",
      "docs/saas/IMPLEMENTATION-PROGRESS.json",
      "docs/saas/PAID-BETA-READINESS.json",
      "docs/saas/legal/BETA6-LEGAL-APPROVAL-REGISTER.json",

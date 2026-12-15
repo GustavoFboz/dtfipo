@@ -11,7 +11,7 @@ test('supplier entries must match source integrations and never invent a signed 
  assert.equal(d.subprocessor_contracts_verified,false);
  assert.equal(d.customer_publication_allowed,false);
  const suppliers=new Map(d.suppliers.map(s=>[s.id,s]));
- assert.deepEqual([...suppliers.keys()].sort(),['asaas','lovable','supabase']);
+ assert.deepEqual([...suppliers.keys()].sort(),['asaas','hostinger','lovable','registro_br','resend','supabase']);
  for(const s of suppliers.values()){
    assert.equal(s.integration_verified,true);
    assert.equal(s.contract_verified,false);
@@ -23,6 +23,9 @@ test('supplier entries must match source integrations and never invent a signed 
  assert.match(read(suppliers.get('supabase').observed_in),/createClient<Database>/);
  assert.match(read(suppliers.get('asaas').observed_in),/receiveAsaasWebhook/);
  assert.match(read(suppliers.get('lovable').observed_in),/Lovable/);
+ for(const [id,service] of [['hostinger','Hostinger'],['registro_br','Registro.br'],['resend','Resend']]){
+    assert.ok(read(suppliers.get(id).observed_in).includes(service));
+ }
 });
 test('retention facts are exact source constants, not fabricated erasure promises',()=>{
  const m=new Map(d.retention.map(x=>[x.id,x]));

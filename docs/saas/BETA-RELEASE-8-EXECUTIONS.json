@@ -2,14 +2,14 @@
   "schema": "dentalflow-beta-eight-executions-v1",
   "target": "web-paid-invite-only",
   "branch": "hostinger/independent",
-  "recorded_at": "2026-12-14",
-  "audited_code_sha": "c52097a5093aa39a04f2327883cda05d4d562b2f",
+  "recorded_at": "2026-12-15",
+  "audited_code_sha": "3705add91b033b3ec99a77e68526fb51f66eab68",
   "release_state": "not_published",
   "release_url": null,
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "O acompanhamento comercial mantém as quatro etapas aceitas. O ciclo funcional do Sandbox foi homologado. A conciliação do contrato anterior, a validação comercial e a autorização continuam separadas.",
+  "note": "Acesso comercial restrito. O SHA de referência identifica a correção publicada. A conferência dos arquivos servidos e a reversão na hospedagem permanecem pendentes. As provas de QA e os controles técnicos de admissão não autorizam vendas.",
   "steps": [
     {
       "id": 1,
@@ -299,13 +299,15 @@
       "code": "asaas-critical-lifecycle",
       "name": "Validar cobrança, renovação, cancelamento e bloqueios",
       "status": "pending",
-      "owner_action": "A homologação financeira real depende de autorização específica depois da conciliação e das verificações de produção.",
+      "owner_action": "Aprovar a oferta e autorizar separadamente o ensaio financeiro real depois da validação do banco, do receptor e da estratégia de continuidade.",
       "definition_of_done": "Webhooks idempotentes, plano/valor, cobrança, renovação, cancelamento, atraso, reativação, bloqueio de acesso, worker e desligamento de novas vendas verificados sem cobrança indevida.",
       "evidence": [
         "https://github.com/GustavoFboz/dtfipo/pull/282",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806355",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806563",
-        "https://github.com/GustavoFboz/dtfipo/pull/304"
+        "https://github.com/GustavoFboz/dtfipo/pull/304",
+        "https://github.com/GustavoFboz/dtfipo/pull/306",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49626830293"
       ],
       "checkpoint": {
         "technical_disposable_finance_verified": {
@@ -369,18 +371,24 @@
           "Provider real cancellation/readback and emergency-stop verification"
         ],
         "independent_review": {
-          "date": "2026-12-14",
+          "date": "2026-12-15",
           "sandbox_functional_protocol": "confirmed",
           "renewed_subscriptions": 2,
           "settled_distinct_periods": 5,
           "queue_open_at_review": 0,
           "real_activation_authorized": false,
           "outstanding": [
-            "Commercial webhook acceptance and delivery",
-            "Legacy contract reconciliation",
-            "Commercial pricing and payment method review",
-            "Controlled activation and emergency stop"
-          ]
+            "Conferir a oferta comercial e o cadastro bancário",
+            "Validar a versão servida e a guarda financeira depois da publicação",
+            "Comprovar a entrega autenticada, processamento único, ciclo financeiro real e continuidade após autorização"
+          ],
+          "legacy_reconciled": true,
+          "legacy_retained": true,
+          "commercial_registration_accepted": true,
+          "commercial_webhook_enabled": false,
+          "authenticated_delivery_confirmed": false,
+          "sale_authorized": false,
+          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md"
         },
         "verified_substeps": [
           {
@@ -409,7 +417,7 @@
       "code": "legal-privacy-beta-ops",
       "name": "Termos, LGPD, suporte e convites controlados",
       "status": "pending",
-      "owner_action": "Identificação inicial de pessoa física (nome civil, cidade/UF e e-mail indicado) recebida fora do GitHub público; nenhum dado pessoal deve ser incluído no repositório. Pendente: validar titularidade do e-mail, identificação fiscal/endereço por canal seguro, revisão legal, planos reais e aceite publicado/testado. Não enviar CPF ou documentos neste chat.",
+      "owner_action": "Revisar os textos, a oferta, o suporte, a privacidade e os fornecedores antes de publicar documentos e colher aceites por versão. Dados de identificação permanecem em canal privado.",
       "definition_of_done": "Documentos legais efetivos aprovados, publicados e aceitos por versão; registros protegidos, telemetria sem dados clínicos, convites restritos e interruptor para novas adesões.",
       "evidence": [
         "https://github.com/GustavoFboz/dtfipo/pull/286",
@@ -613,6 +621,14 @@
           },
           "hosted_code_sha": "8dec4d0707c9203c5e5975b8657bf56e0c3dc349",
           "decision": "Do not publish server guards before schema; no untracked DDL or fabricated migration history. Owner deferred professional legal review only, not hosted deployment verification."
+        },
+        "independent_review": {
+          "date": "2026-12-15",
+          "invite_and_pause_verified": true,
+          "receipt_guard_installed": true,
+          "legal_documents_published": false,
+          "acceptance_required": false,
+          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md"
         }
       }
     },
@@ -621,14 +637,18 @@
       "code": "staging-deploy-rollback",
       "name": "Ensaiar publicação, comparação de SHA e reversão",
       "status": "pending",
-      "owner_action": "Conferir domínio e versão instalada, provar recuperação dos dados atuais e reversão na VPS. A versão comercial ainda não está liberada.",
+      "owner_action": "Conferir os artefatos Web e servidor. Executar a reversão em hospedagem de testes e restaurar a base e os anexos em isolamento.",
       "definition_of_done": "Staging totalmente separado, sem secrets/copied cron de produção, com testes Web funcionais, SHA de frontend/backend provado, rollback real da hospedagem ensaiado; sem tocar dados de produção.",
       "evidence": [
         "https://github.com/GustavoFboz/dtfipo/pull/284",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42813055624",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42813055759",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/49406964346",
-        "https://github.com/GustavoFboz/dtfipo/pull/304"
+        "https://github.com/GustavoFboz/dtfipo/pull/304",
+        "https://github.com/GustavoFboz/dtfipo/pull/305",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49615565509",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49615565503",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49624803987"
       ],
       "checkpoint": {
         "ephemeral_host_rollback": {
@@ -649,17 +669,35 @@
           "clinical_data_used": false
         },
         "remaining": [
-          "Fully isolated hosted staging with separate real Auth/DB/Storage and independent provider secrets",
-          "Frontend/backend deployed SHA and Web functional smoke on same hosting",
-          "Actual integrated host rollback and post-rollback Web/SSR/Auth/API smoke",
-          "Backup/data integrity and source parity verified on hosted environment"
+          "Comparar a revisão e a integridade dos arquivos de frontend e backend servidos",
+          "Reverter a versão em hospedagem de homologação e conferir Web, autenticação e API após a reversão",
+          "Comprovar restauração atual do banco e dos objetos com comparação do conteúdo"
         ],
         "independent_review": {
-          "date": "2026-12-14",
+          "date": "2026-12-15",
           "verified_release_baseline": true,
           "host_parity_verified": false,
-          "production_cutover": false
-        }
+          "production_cutover": false,
+          "restricted_commercial_host": true,
+          "qa_isolated": true,
+          "operator_mfa_confirmed": true,
+          "reported_web_auth_case_upload": true,
+          "storage_metadata_match": true,
+          "storage_read_success": true,
+          "hosted_rollback_verified": false,
+          "full_restore_verified": false,
+          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md"
+        },
+        "verified_substeps": [
+          {
+            "id": "hosted-1",
+            "evidence": [
+              "https://github.com/GustavoFboz/dtfipo/pull/304",
+              "https://github.com/GustavoFboz/dtfipo/pull/305",
+              "https://github.com/GustavoFboz/dtfipo/actions/runs/49624803987"
+            ]
+          }
+        ]
       }
     },
     {

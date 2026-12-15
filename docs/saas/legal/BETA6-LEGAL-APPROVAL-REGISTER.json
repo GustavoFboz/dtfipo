@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-beta6-legal-approval-register-v1",
-  "reviewed_at": "2026-11-11",
+  "reviewed_at": "2026-12-15",
   "status": "INTERNAL_DRAFT_NOT_FOR_USERS",
   "legal_review_approved": false,
   "privacy_review_approved": false,
@@ -20,8 +20,8 @@
   "transfers_assessed": false,
   "retention_policy_approved": false,
   "clinical_data_legal_bases_reviewed": false,
-  "beta_invite_gate_server_enforced": false,
-  "new_sales_emergency_stop_tested": false,
+  "beta_invite_gate_server_enforced": true,
+  "new_sales_emergency_stop_tested": true,
   "documents": [
     {
       "id": "saas_terms",
@@ -47,7 +47,7 @@
     {
       "id": "pilot_annex",
       "file": "docs/saas/legal/BETA-PILOT-COMMERCIAL-ANNEX-DRAFT.md",
-      "version": "draft-v0.1",
+      "version": "draft-v0.2",
       "approved": false,
       "published": false
     },
@@ -62,7 +62,7 @@
   "blocking_decisions": [
     {
       "id": "L01",
-      "subject": "Pessoa física prestadora: nome civil, CPF validado por canal seguro, cidade/UF, meio de contato/endereço exigido na oferta e situação fiscal municipal",
+      "subject": "Identificação da pessoa física prestadora, CPF em canal seguro, endereço da oferta, contatos e situação fiscal municipal",
       "owner_role": "company",
       "state": "pending",
       "evidence": null
@@ -120,12 +120,12 @@
       "id": "L09",
       "subject": "Convite de empresas restrito em servidor e parada de novos checkouts",
       "owner_role": "engineering_security",
-      "state": "pending",
-      "evidence": null
+      "state": "verified",
+      "evidence": "docs/saas/evidence/independent-controls-20261215.md"
     },
     {
       "id": "L10",
-      "subject": "Telemetry/cookies/SDKs realmente usados auditados sem PHI",
+      "subject": "Auditoria de telemetria, cookies e bibliotecas sem expor dados de saúde",
       "owner_role": "privacy_engineering",
       "state": "pending",
       "evidence": null
@@ -139,7 +139,7 @@
     },
     {
       "id": "L12",
-      "subject": "Prova de experiência do usuário: documentos exibidos, pré-cadastro, cópia e reaceite",
+      "subject": "Exibição de documentos antes do cadastro, cópia e renovação do aceite",
       "owner_role": "qa",
       "state": "pending",
       "evidence": null

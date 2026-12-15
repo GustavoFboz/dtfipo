@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-saas-unified-master-dashboard-v2",
-  "recorded_at": "2026-12-14",
+  "recorded_at": "2026-12-15",
   "primary": {
     "percent": 50,
     "completed": 4,
@@ -26,25 +26,25 @@
       "total": 8
     },
     "legal": {
-      "completed": 0,
+      "completed": 1,
       "total": 13
     }
   },
   "next_advances": [
     {
+      "stage": 7,
+      "title": "Ensaiar publicação, comparação de SHA e reversão",
+      "action": "Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos."
+    },
+    {
       "stage": 5,
       "title": "Validar cobrança, renovação, cancelamento e bloqueios",
-      "action": "Conciliar o contrato anterior e validar o novo webhook desativado. Aguardar autorização antes de cobrar."
+      "action": "Revisar preço de entrada e cadastro bancário. Validar o recebimento e o ciclo real somente após autorização."
     },
     {
       "stage": 6,
       "title": "Termos, LGPD, suporte e convites controlados",
-      "action": "Aprovar documentos, preços e suporte e testar aceites no sistema."
-    },
-    {
-      "stage": 7,
-      "title": "Ensaiar publicação, comparação de SHA e reversão",
-      "action": "Conferir o domínio comercial, a versão instalada e a restauração isolada do banco e dos arquivos."
+      "action": "Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado."
     }
   ],
   "stages": [
@@ -53,6 +53,7 @@
       "title": "Auditoria de versão, CI e integridade operacional",
       "status": "done",
       "brief": "Etapa concluída dentro do escopo registrado.",
+      "verification": [],
       "substeps": [
         {
           "id": "accepted-scope",
@@ -68,6 +69,7 @@
       "title": "Exportação autenticada e verificação local do Storage",
       "status": "done",
       "brief": "Etapa concluída dentro do escopo registrado.",
+      "verification": [],
       "substeps": [
         {
           "id": "accepted-scope",
@@ -83,6 +85,7 @@
       "title": "Completar 116 anexos, backup atual e recuperação isolada",
       "status": "done",
       "brief": "Etapa concluída dentro do escopo registrado.",
+      "verification": [],
       "substeps": [
         {
           "id": "accepted-scope",
@@ -98,6 +101,7 @@
       "title": "Validar casos clínicos e isolamento entre empresas",
       "status": "done",
       "brief": "Etapa concluída dentro do escopo registrado.",
+      "verification": [],
       "substeps": [
         {
           "id": "accepted-scope",
@@ -113,6 +117,10 @@
       "title": "Validar cobrança, renovação, cancelamento e bloqueios",
       "status": "pending",
       "brief": "Webhooks idempotentes, plano/valor, cobrança, renovação, cancelamento, atraso, reativação, bloqueio de acesso, worker e desligamento de novas vendas verificados sem cobrança indevida.",
+      "verification": [
+        "Contrato anterior conciliado e preservado. O Lovable continua responsável pelos avisos.",
+        "Webhook comercial cadastrado e desativado. A entrega autenticada ainda precisa de confirmação."
+      ],
       "substeps": [
         {
           "id": "synthetic-finance",
@@ -126,12 +134,12 @@
         },
         {
           "id": "provider-2",
-          "title": "Webhook, processamento único e período pago",
+          "title": "Webhook e processamento único no Sandbox",
           "status": "done"
         },
         {
           "id": "provider-3",
-          "title": "Atraso, suspensão, regularização e cancelamento",
+          "title": "Atraso, suspensão, regularização e cancelamento no Sandbox",
           "status": "done"
         },
         {
@@ -145,7 +153,7 @@
           "status": "pending"
         }
       ],
-      "next_action": "Conciliar o contrato anterior e validar o novo webhook desativado. Aguardar autorização antes de cobrar.",
+      "next_action": "Revisar preço de entrada e cadastro bancário. Validar o recebimento e o ciclo real somente após autorização.",
       "requires_owner": true
     },
     {
@@ -153,6 +161,10 @@
       "title": "Termos, LGPD, suporte e convites controlados",
       "status": "pending",
       "brief": "Documentos legais efetivos aprovados, publicados e aceitos por versão; registros protegidos, telemetria sem dados clínicos, convites restritos e interruptor para novas adesões.",
+      "verification": [
+        "O servidor recusou a entrada sem convite e a abertura de novos checkouts.",
+        "A proteção do recibo está instalada. Nenhuma versão jurídica foi publicada."
+      ],
       "substeps": [
         {
           "id": "legal-drafts",
@@ -161,7 +173,7 @@
         },
         {
           "id": "security-review",
-          "title": "Proteções do servidor e recibos jurídicos em PR (não implantados)",
+          "title": "Proteção de recibos instalada. Aceite por versão ainda pendente",
           "status": "prepared"
         },
         {
@@ -207,7 +219,7 @@
         {
           "id": "L09",
           "title": "Convites e bloqueio de novas vendas",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "L10",
@@ -230,7 +242,7 @@
           "status": "pending"
         }
       ],
-      "next_action": "Aprovar documentos, preços e suporte e testar aceites no sistema.",
+      "next_action": "Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado.",
       "requires_owner": true
     },
     {
@@ -238,6 +250,11 @@
       "title": "Ensaiar publicação, comparação de SHA e reversão",
       "status": "pending",
       "brief": "Staging totalmente separado, sem secrets/copied cron de produção, com testes Web funcionais, SHA de frontend/backend provado, rollback real da hospedagem ensaiado; sem tocar dados de produção.",
+      "verification": [
+        "HTTPS comercial restrito, homologação separada e conta Master com MFA.",
+        "Login, caso e envio confirmados no teste. O objeto privado corresponde ao registro e foi lido com sucesso.",
+        "Faltam a reversão da versão hospedada e a prova de recuperação do banco e dos anexos."
+      ],
       "substeps": [
         {
           "id": "local-rollback",
@@ -247,7 +264,7 @@
         {
           "id": "hosted-1",
           "title": "Hospedagem de testes, contas, banco e anexos separados",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "hosted-2",
@@ -265,7 +282,7 @@
           "status": "pending"
         }
       ],
-      "next_action": "Conferir o domínio comercial, a versão instalada e a restauração isolada do banco e dos arquivos.",
+      "next_action": "Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos.",
       "requires_owner": true
     },
     {
@@ -273,6 +290,7 @@
       "title": "Publicar beta Web por convite e conferir produção",
       "status": "pending",
       "brief": "Oito critérios P0 de PAID-BETA-READINESS.json verificados com provas independentes, aprovação expressa, deploy identificado, smoke autenticado sem dados reais indevidos, suporte e rollback prontos; reportar URL e revisão publicada.",
+      "verification": [],
       "substeps": [
         {
           "id": "production-billing-lifecycle",
@@ -853,13 +871,14 @@
     }
   ],
   "disclaimers": [
-    "Único percentual representa etapas oficiais até beta; não é a porcentagem técnica histórica.",
+    "O percentual considera apenas as etapas oficiais de lançamento já comprovadas.",
     "Aceites formais e verificações externas não são convertidos automaticamente em etapas concluídas.",
     "Preparado em PR ou testado com dados fictícios não significa publicado.",
-    "Este painel não habilita nem bloqueia tecnicamente o checkout; liberação comercial depende de decisão separada."
+    "Este painel é informativo. A liberação comercial depende de decisão separada."
   ],
   "source_files": [
     "docs/saas/BETA-RELEASE-8-EXECUTIONS.json",
+    "docs/saas/evidence/independent-controls-20261215.md",
     "docs/saas/IMPLEMENTATION-PROGRESS.json",
     "docs/saas/PAID-BETA-READINESS.json",
     "docs/saas/legal/BETA6-LEGAL-APPROVAL-REGISTER.json",

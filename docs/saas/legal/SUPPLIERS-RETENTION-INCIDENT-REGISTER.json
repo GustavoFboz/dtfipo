@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-privacy-governance-source-register-v1",
-  "reviewed_at": "2026-11-01",
+  "reviewed_at": "2026-12-15",
   "status": "INTERNAL_UNAPPROVED",
   "legal_approval": false,
   "subprocessor_contracts_verified": false,
@@ -35,6 +35,36 @@
       "processing_region_verified": false,
       "international_transfer_assessment": "PENDING",
       "corporate_data_needed": "Payment data categories; legal controller/processor split; retention; DPA"
+    },
+    {
+      "id": "hostinger",
+      "service": "Hospedagem VPS e cópias de infraestrutura",
+      "observed_in": "docs/saas/evidence/independent-controls-20261215.md",
+      "integration_verified": true,
+      "contract_verified": false,
+      "processing_region_verified": false,
+      "international_transfer_assessment": "PENDING",
+      "corporate_data_needed": "Limites do backup, retenção, operadores, região contratada e suporte"
+    },
+    {
+      "id": "resend",
+      "service": "Entrega de e-mail transacional pelo SMTP",
+      "observed_in": "docs/saas/evidence/independent-controls-20261215.md",
+      "integration_verified": true,
+      "contract_verified": false,
+      "processing_region_verified": false,
+      "international_transfer_assessment": "PENDING",
+      "corporate_data_needed": "Conteúdo, eventos de entrega, retenção, localização e suboperadores"
+    },
+    {
+      "id": "registro_br",
+      "service": "Registro de domínio e administração do DNS",
+      "observed_in": "docs/saas/evidence/independent-controls-20261215.md",
+      "integration_verified": true,
+      "contract_verified": false,
+      "processing_region_verified": false,
+      "international_transfer_assessment": "PENDING",
+      "corporate_data_needed": "Contatos administrativos, publicação de dados e prazos de guarda"
     }
   ],
   "retention": [
