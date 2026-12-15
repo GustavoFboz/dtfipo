@@ -6,6 +6,9 @@ import hmac
 import http.client
 import ipaddress
 import json
+import math
+import ssl
+from datetime import date
 import os
 import re
 import socket
@@ -119,20 +122,38 @@ def api_call(api_key, path, body=None):
         conn.close()
 
 def domain_ready(expected):
-    ip = ipaddress.IPv4Address(expected)
-    check(ip.is_global, 'EXPECTED_PUBLIC_IP')
-    for name in (DOMAIN, 'qa.' + DOMAIN):
-        records = {e[4][0] for e in socket.getaddrinfo(name,443,type=socket.SOCK_STREAM)}
-        check(records == {str(ip)}, 'QA_DNS' if name.startswith('qa.') else 'APEX_DNS')
-    conn = http.client.HTTPSConnection(DOMAIN, timeout=8)
+    """Check the public host and exact route with unauthenticated GETs only."""
     try:
-        conn.connect()
-        check(conn.sock.getpeername()[0] == str(ip), 'HTTPS_PEER')
-        conn.request('GET','/_health')
-        res = conn.getresponse()
-        check(res.status == 200 and res.read(64) == b'arcovya-prelaunch-v1\n', 'HTTPS_PRELAUNCH')
-    finally:
-        conn.close()
+        ip = ipaddress.IPv4Address(expected)
+    except ValueError:
+        raise Stop('EXPECTED_PUBLIC_IP') from None
+    check(ip.is_global, 'EXPECTED_PUBLIC_IP')
+    for name, label in ((DOMAIN, 'APEX_DNS'), ('qa.' + DOMAIN, 'QA_DNS')):
+        try:
+            records = {e[4][0] for e in socket.getaddrinfo(name,443,type=socket.SOCK_STREAM)}
+        except socket.gaierror:
+            raise Stop(label + '_UNRESOLVED') from None
+        check(records == {str(ip)}, label)
+    for path in ('/_health', ROUTE):
+        conn = http.client.HTTPSConnection(DOMAIN, timeout=8)
+        try:
+            conn.connect()
+            check(conn.sock.getpeername()[0] == str(ip), 'HTTPS_PEER')
+            conn.request('GET', path)
+            res = conn.getresponse()
+            if path == '/_health':
+                check(res.status == 200 and res.read(64) == b'arcovya-prelaunch-v1\n', 'HTTPS_PRELAUNCH')
+            else:
+                check(res.status == 405 and res.getheader('Allow') == 'POST'
+                      and res.read(1) == b'', 'WEBHOOK_ROUTE_REVIEW')
+        except ssl.SSLCertVerificationError:
+            raise Stop('HTTPS_CERTIFICATE') from None
+        except ssl.SSLError:
+            raise Stop('HTTPS_TLS') from None
+        except (http.client.HTTPException, OSError):
+            raise Stop('HTTPS_UNAVAILABLE') from None
+        finally:
+            conn.close()
 
 def listed(result):
     rows = result.get('data')
@@ -159,6 +180,38 @@ def split_hooks(rows):
     check(sum(x['enabled'] for x in rows)==1, 'OTHER_ACTIVE_WEBHOOK')
     return old[0], targets
 
+def invoice_schedule(sub, payments):
+    """Check all monthly rows, including provider-generated future invoices."""
+    value = sub.get('value')
+    check(type(value) in (int,float) and math.isfinite(value) and value > 0, 'AMOUNT_REVIEW')
+    periods = {}
+    seen = set()
+    counts = {'settled':0, 'pending':0, 'overdue':0}
+    for row in payments:
+        invoice = row['id']
+        check(invoice not in seen, 'DUPLICATE_INVOICE')
+        seen.add(invoice)
+        check(not row.get('deleted') and type(row.get('value')) in (int,float)
+              and row['value'] == value, 'AMOUNT_REVIEW')
+        raw = row.get('dueDate')
+        check(isinstance(raw, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}',raw), 'DUE_DATE_REVIEW')
+        try:
+            when = date.fromisoformat(raw)
+        except ValueError:
+            raise Stop('DUE_DATE_REVIEW') from None
+        month = when.year * 12 + when.month
+        check(month not in periods, 'OVERLAPPING_CYCLE')
+        periods[month] = invoice
+        state = row.get('status')
+        if state in ('RECEIVED','CONFIRMED','RECEIVED_IN_CASH'):
+            counts['settled'] += 1
+        elif state in ('PENDING','OVERDUE'):
+            counts[state.lower()] += 1
+        else:
+            raise Stop('INVOICE_STATE_REVIEW')
+    check(periods and max(periods) - min(periods) + 1 == len(periods), 'MISSING_CYCLE')
+    return counts
+
 def match_ref(sub, payments, proof):
     sid = sub.get('id')
     cid = sub.get('customer')
@@ -168,19 +221,28 @@ def match_ref(sub, payments, proof):
               re.fullmatch(r'pay_[a-zA-Z0-9_]+',p.get('id') or '') for p in payments), 'PAYMENT_REVIEW')
     def fp(value):
         return hashlib.sha256(value.encode('ascii')).hexdigest()
+    schedule = invoice_schedule(sub, payments)
     if proof is None:
-        return {'identity':'NOT_COMPARED'}
+        return {'identity':'NOT_COMPARED', 'cycles':schedule}
     check(isinstance(proof,dict) and all(re.fullmatch('[a-f0-9]{64}', proof.get(k,''))
           for k in ('contract','paid','pending')), 'PROOF_FORMAT')
     check(hmac.compare_digest(fp(sid+':'+cid),proof['contract']), 'CONTRACT_MISMATCH')
-    result = {'identity':'MATCH'}
+    check(not hmac.compare_digest(proof['paid'],proof['pending']), 'INVOICE_MISMATCH')
+    result = {'identity':'MATCH', 'cycles':schedule}
+    linked = {}
     for field in ('paid','pending'):
         found = [p for p in payments if hmac.compare_digest(fp(p['id']), proof[field])]
         check(len(found)==1, 'INVOICE_MISMATCH')
         p = found[0]
         check(not p.get('deleted') and p.get('value') == sub.get('value'), 'AMOUNT_REVIEW')
-        states = ('PENDING','RECEIVED','CONFIRMED','RECEIVED_IN_CASH','OVERDUE','REFUNDED','DUNNING_REQUESTED')
-        result[field] = p['status'] if p.get('status') in states else 'REVIEW'
+        result[field] = p['status']
+        linked[field] = p
+    check(linked['paid']['dueDate'] < linked['pending']['dueDate'], 'CYCLE_ORDER')
+    # Unmatched future periods must remain pending on this one-contract handover.
+    # Additional paid or overdue periods require reconciliation before registration.
+    result['remaining_pending_only'] = all(
+        p['dueDate'] > linked['pending']['dueDate'] and p['status'] == 'PENDING'
+        for p in payments if p['id'] not in (linked['paid']['id'], linked['pending']['id']))
     return result
 
 def inspect(api, token, report, proof=None, register=False, ready=None):
@@ -195,7 +257,8 @@ def inspect(api, token, report, proof=None, register=False, ready=None):
     check(len(contracts)==1, 'ACTIVE_COUNT')
     sub = contracts[0]
     check(re.fullmatch(r'sub_[a-zA-Z0-9]+', sub.get('id','')), 'CONTRACT_FORMAT')
-    payments = listed(api('/v3/subscriptions/' + sub['id'] + '/payments?offset=0&limit=100'))
+    payment_path = '/v3/subscriptions/' + sub['id'] + '/payments?offset=0&limit=100'
+    payments = listed(api(payment_path))
     report.update(continuity=match_ref(sub, payments, proof), invoices=len(payments))
     if targets:
         disclosed = targets[0].get('authToken')
@@ -209,10 +272,16 @@ def inspect(api, token, report, proof=None, register=False, ready=None):
     check(len(hooks)<10 and all(report['account'][k]=='APPROVED' for k in
           ('general','commercialInfo','documentation')), 'ACCOUNT_REVIEW')
     check(report['continuity']['paid'] in ('RECEIVED','CONFIRMED','RECEIVED_IN_CASH')
-          and report['continuity']['pending'] in ('PENDING','OVERDUE'), 'RECONCILE_FIRST')
+          and report['continuity']['pending'] in ('PENDING','OVERDUE')
+          and report['continuity']['remaining_pending_only'], 'RECONCILE_FIRST')
     email = old.get('email')
     check(isinstance(email,str) and re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+',email), 'CONTACT_REVIEW')
     check(ready() is True, 'DOMAIN_NOT_READY')
+    check(listed(api(SUBS)) == contracts, 'CONTRACT_CHANGED')
+    def snapshot(rows):
+        return sorted((p['id'],p.get('subscription'),p.get('customer'),p.get('dueDate'),
+                       p.get('status'),p.get('value'),p.get('deleted')) for p in rows)
+    check(snapshot(listed(api(payment_path))) == snapshot(payments), 'INVOICES_CHANGED')
     check(listed(api(LIST))==hooks, 'CONCURRENT_CHANGE')
     payload = dict(name='Arcovya', url=TARGET, email=email, authToken=token, events=list(EVENTS),
                    enabled=False, interrupted=False, apiVersion=3, sendType='SEQUENTIALLY')
@@ -232,9 +301,16 @@ def main():
     parser.add_argument('--proof-stdin', action='store_true')
     parser.add_argument('--register-disabled', action='store_true')
     parser.add_argument('--expected-ip')
+    parser.add_argument('--domain-only', action='store_true')
     args = parser.parse_args()
     report = {'charges_enabled_by_tool':False, 'delivery':'UNVERIFIED'}
     try:
+        if args.domain_only:
+            check(args.expected_ip and not args.register_disabled and not args.proof_stdin, 'DOMAIN_OPTIONS')
+            domain_ready(args.expected_ip)
+            report['domain'] = 'READY'
+            print(json.dumps(report,sort_keys=True))
+            return 0
         check(os.geteuid()==0,'ROOT_ONLY')
         proof = json.loads(sys.stdin.read(2048)) if args.proof_stdin else None
         check(not args.register_disabled or (proof is not None and args.expected_ip), 'PRECHECK_REQUIRED')

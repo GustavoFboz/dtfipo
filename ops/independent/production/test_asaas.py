@@ -21,6 +21,10 @@ class Fixture:
         self.sub={'id':'sub_A','customer':'cus_B','cycle':'MONTHLY','value':15,'status':'ACTIVE'}
         self.pay=[dict(id=i,customer='cus_B',subscription='sub_A',value=15,status=s)
                   for i,s in [('pay_F','RECEIVED'),('pay_G','OVERDUE')]]
+        self.pay[0]['dueDate']='2030-09-11'
+        self.pay[1]['dueDate']='2030-10-11'
+        self.pay.extend(dict(self.pay[0],id=key,dueDate=due,status='PENDING')
+                        for key,due in [('pay_Z','2030-11-11'),('pay_W','2030-12-11')])
         self.writes=0
         self.fail=False
         self.report={}
@@ -132,6 +136,89 @@ class Safety(unittest.TestCase):
         self.assertTrue(a.token_warning(TOKEN+'aaaa'))
         self.assertTrue(a.token_warning(TOKEN+'76543'))
         self.assertFalse(a.token_warning(TOKEN))
+    def test_complete_monthly_schedule_in_any_order(self):
+        f=Fixture()
+        f.pay.reverse()
+        f.run()
+        self.assertEqual(f.report['invoices'],4)
+        self.assertEqual(f.report['continuity']['cycles'],{'settled':1,'overdue':1,'pending':2})
+        self.assertTrue(f.report['continuity']['remaining_pending_only'])
+        self.assertEqual(f.writes,1)
+        self.assertNotIn('2030-',json.dumps(f.report))
+        f=Fixture()
+        f.pay.append(dict(f.pay[-1],id='pay_New',dueDate='2031-01-11'))
+        f.run()
+        self.assertEqual(f.report['invoices'],5)
+    def test_future_invoice_guard(self):
+        for action,code in [
+            (lambda f:f.pay[-1].update(dueDate='2030-12-32'),'DUE_DATE_REVIEW'),
+            (lambda f:f.pay[-1].pop('dueDate'),'DUE_DATE_REVIEW'),
+            (lambda f:f.pay[-1].update(dueDate='2030-11-12'),'OVERLAPPING_CYCLE'),
+            (lambda f:f.pay[-1].update(id='pay_Z'),'DUPLICATE_INVOICE'),
+            (lambda f:f.pay.pop(2),'MISSING_CYCLE'),
+            (lambda f:f.pay[-1].update(value=23),'AMOUNT_REVIEW'),
+            (lambda f:f.pay[-1].update(deleted=True),'AMOUNT_REVIEW'),
+            (lambda f:f.pay[-1].update(status='RECEIVED'),'RECONCILE_FIRST'),
+            (lambda f:f.pay[-1].update(status='OVERDUE'),'RECONCILE_FIRST'),
+            (lambda f:f.pay[-1].update(status='REFUNDED'),'INVOICE_STATE_REVIEW'),
+            (lambda f:f.pay[-1].update(subscription='sub_X'),'PAYMENT_REVIEW'),
+            (lambda f:f.proof.update(pending=f.proof['paid']),'INVOICE_MISMATCH')]:
+            with self.subTest(reason=code):
+                f=Fixture()
+                action(f)
+                with self.assertRaisesRegex(a.Stop,code):
+                    f.run()
+                self.assertEqual(f.writes,0)
+    def test_change_during_checks(self):
+        for reason in ('CONTRACT_CHANGED','INVOICES_CHANGED'):
+            f=Fixture()
+            def change():
+                if reason == 'CONTRACT_CHANGED':
+                    f.sub.update(status='INACTIVE')
+                else:
+                    f.pay[-1].update(status='CONFIRMED')
+                return True
+            with self.assertRaisesRegex(a.Stop,reason):
+                a.inspect(f,TOKEN,f.report,f.proof,True,change)
+            self.assertEqual(f.writes,0)
+    def test_confirmed_url_error_category(self):
+        response={'errors':[{'code':'invalid_object','description':'A url informada é inválida.'}]}
+        self.assertEqual(a.rejection(400,response),'HTTP_400_ADDRESS+INVALID_OBJECT')
+    def test_exact_route_requires_no_auth_or_post(self):
+        addr='8.8.8.8'
+        with patch.object(a.socket,'getaddrinfo',return_value=[(0,0,0,'',(addr,443))]), \
+             patch.object(a.http.client,'HTTPSConnection') as cls:
+            conn=cls.return_value
+            conn.sock.getpeername.return_value=(addr,443)
+            from unittest.mock import Mock,call
+            health=Mock(status=200)
+            health.read.return_value=b'arcovya-prelaunch-v1\n'
+            hook=Mock(status=405)
+            hook.getheader.return_value='POST'
+            hook.read.return_value=b''
+            conn.getresponse.side_effect=[health,hook]
+            a.domain_ready(addr)
+            self.assertEqual(conn.request.call_args_list,[call('GET','/_health'),call('GET',a.ROUTE)])
+            for status,allow in [(302,'POST'),(200,'POST'),(405,'GET')]:
+                hook.status=status
+                hook.getheader.return_value=allow
+                conn.getresponse.side_effect=[health,hook]
+                with self.assertRaisesRegex(a.Stop,'WEBHOOK_ROUTE_REVIEW'):
+                    a.domain_ready(addr)
+            conn.connect.side_effect=a.ssl.SSLCertVerificationError()
+            with self.assertRaisesRegex(a.Stop,'HTTPS_CERTIFICATE'):
+                a.domain_ready(addr)
+    def test_domain_only_never_loads_credentials(self):
+        with patch.object(a.os,'open') as opener, patch.object(a,'api_call') as api, \
+             patch.object(a,'domain_ready') as checked, patch('builtins.print') as log:
+            with patch.object(a.sys,'argv',['asaas.py','--domain-only','--expected-ip','8.8.8.8']):
+                self.assertEqual(a.main(),0)
+                checked.assert_called_once_with('8.8.8.8')
+                self.assertEqual(json.loads(log.call_args.args[0])['domain'],'READY')
+            with patch.object(a.sys,'argv',['asaas.py','--domain-only','--expected-ip','8.8.8.8','--register-disabled']):
+                self.assertEqual(a.main(),1)
+            opener.assert_not_called()
+            api.assert_not_called()
     def test_wrong_address_never_connects(self):
         with patch.object(a.socket,'getaddrinfo',return_value=[(0,0,0,'',('127.0.0.1',443))]), \
              patch.object(a.http.client,'HTTPSConnection') as cls:

@@ -185,3 +185,20 @@ process.stdout.write(process.env.FIXTURE_STATUS);
   }
   console.log("Production preflight workflow: fixed private GETs, secrets via stdin, runtime/GitHub alignment, staged/active webhook states, safe evidence and financial guards passed (fake HTTP).");
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+
+// The independent deployment uses a Linux unit. These tests use mock HTTP
+// responses and a temporary loopback listener, never provider credentials.
+if (process.platform === "linux") {
+  const cwd = path.resolve("ops/independent/production");
+  const env = { PATH: process.env.PATH, LANG: "C.UTF-8" };
+  for (const [program, args] of [
+    ["python3", ["-B", "-m", "unittest", "-v", "test_asaas"]],
+    [process.execPath, ["--test", "prelaunch.test.mjs"]],
+  ]) {
+    const run = spawnSync(program, args, {
+      cwd, env, stdio: ["ignore", "inherit", "inherit"], timeout: 30000,
+    });
+    if (run.error) throw run.error;
+    assert.equal(run.status, 0, "Independent prelaunch safety tests failed");
+  }
+}
