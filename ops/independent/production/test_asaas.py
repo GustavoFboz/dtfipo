@@ -49,6 +49,32 @@ class Safety(unittest.TestCase):
         source=Path(__file__).resolve().parents[3]/'src/lib/billing/asaas-production-preflight.server.ts'
         code=source.read_text().split('const automatedEvents = ')[1].split('const knownEvents')[0]
         self.assertEqual(tuple(re.findall(r'"([A-Z_]+)"',code)),a.EVENTS)
+    def test_single_ledger_digest_checks_contract_and_earliest_periods(self):
+        f=Fixture()
+        f.pay.reverse()
+        combined=fp('arcovya-cutover-1:'+':'.join(f.proof[k] for k in ('contract','paid','pending')))
+        f.proof={'match_only':combined}
+        a.inspect(f,TOKEN,f.report,f.proof)
+        self.assertEqual(f.report['continuity']['identity'],'MATCH')
+        self.assertEqual(f.report['continuity']['pending'],'OVERDUE')
+        self.assertEqual(f.writes,0)
+        self.assertNotIn(combined,json.dumps(f.report))
+        f.run()
+        self.assertEqual(f.writes,1)
+        self.assertTrue(a.valid_disabled(f.hooks[-1]))
+    def test_ledger_change_or_malformed_digest_denies_registration(self):
+        for action in (lambda f:f.pay[0].update(id='pay_x'),
+                       lambda f:f.pay[1].update(id='pay_y'),
+                       lambda f:f.proof.update(match_only=None),
+                       lambda f:f.proof.update(match_only=fp('wrong')),
+                       lambda f:f.pay.pop(0)):
+            f=Fixture()
+            combined=fp('arcovya-cutover-1:'+':'.join(f.proof[k] for k in ('contract','paid','pending')))
+            f.proof={'match_only':combined}
+            action(f)
+            with self.assertRaises(a.Stop):
+                f.run()
+            self.assertEqual(f.writes,0)
     def test_no_writes_by_default(self):
         f=Fixture()
         a.inspect(f,TOKEN,f.report)

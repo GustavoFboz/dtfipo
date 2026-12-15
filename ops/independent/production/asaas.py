@@ -253,6 +253,17 @@ def match_ref(sub, payments, proof):
     schedule = invoice_schedule(sub, payments)
     if proof is None:
         return {'identity':'NOT_COMPARED', 'cycles':schedule}
+    if isinstance(proof,dict) and set(proof)=={'match_only'}:
+        # The former ledger has two linked periods. Compare one digest without
+        # transferring identifiers or individual fingerprints between systems.
+        check(isinstance(proof['match_only'],str) and
+              re.fullmatch('[a-f0-9]{64}',proof['match_only']), 'PROOF_FORMAT')
+        ordered=sorted(payments,key=lambda p:p['dueDate'])
+        check(len(ordered)>=2, 'INVOICE_MISMATCH')
+        parts=[fp(sid+':'+cid),fp(ordered[0]['id']),fp(ordered[1]['id'])]
+        expected=fp('arcovya-cutover-1:'+':'.join(parts))
+        check(hmac.compare_digest(expected,proof['match_only']), 'LEDGER_MISMATCH')
+        proof=dict(zip(('contract','paid','pending'),parts))
     check(isinstance(proof,dict) and all(re.fullmatch('[a-f0-9]{64}', proof.get(k,''))
           for k in ('contract','paid','pending')), 'PROOF_FORMAT')
     check(hmac.compare_digest(fp(sid+':'+cid),proof['contract']), 'CONTRACT_MISMATCH')
