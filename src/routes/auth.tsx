@@ -51,7 +51,8 @@ export const Route = createFileRoute("/auth")({
     if (data.session?.user) {
       // Handles users who had to confirm their e-mail before the account/company
       // linkage could be finalized. The RPC is idempotent.
-      await finalizePendingOnboarding().catch(() => undefined);
+      const state = await finalizePendingOnboarding().catch(() => undefined);
+      if (state?.platform_operator === true) throw redirect({ to: "/master" });
       if (search.returnTo) throw redirect({ href: search.returnTo });
       throw redirect({ to: "/" });
     }
@@ -109,8 +110,12 @@ function AuthPage() {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: loginEmail.trim(), password: loginPassword });
       if (error) return toast.error(error.message);
-      await finalizePendingOnboarding().catch(() => undefined);
+      const state = await finalizePendingOnboarding().catch(() => undefined);
       toast.success("Bem-vindo!");
+      if (state?.platform_operator === true) {
+        navigate({ to: "/master", replace: true });
+        return;
+      }
       if (search.returnTo) window.location.replace(search.returnTo);
       else navigate({ to: "/", replace: true });
     } finally {

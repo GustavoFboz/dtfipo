@@ -15,12 +15,26 @@ import { supabase } from "@/integrations/supabase/client";
 
 export function MasterPage() {
   const { ready, scope, isCurrent } = useMasterSession();
+  const [exitError, setExitError] = useState(false);
+  async function leaveMaster() {
+    setExitError(false);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      window.location.replace("/auth");
+    } catch {
+      setExitError(true);
+    }
+  }
   return <main className="min-h-screen bg-slate-50 p-5 text-slate-900 dark:bg-[#080b10] dark:text-white">
     <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div><h1 className="text-2xl font-semibold">Administração da plataforma</h1>
           <p className="text-sm text-slate-500">Assinaturas e fila Asaas. Acesso exclusivo do operador Master.</p></div>
-        <Link to="/hub" className="text-sm text-teal-700">Voltar ao DentalFlow</Link>
+        {scope && import.meta.env.VITE_DF_INDEPENDENT === "true"
+          ? <button type="button" className="text-sm text-teal-700" onClick={leaveMaster}>Sair desta sessão</button>
+          : <Link to="/hub" className="text-sm text-teal-700">Voltar ao DentalFlow</Link>}
+        {exitError && <p role="alert">Não foi possível encerrar a sessão. Tente novamente.</p>}
       </header>
       {!ready && <p role="status">Verificando sua sessão…</p>}
       {ready && !scope && <MasterAccessUnavailable />}

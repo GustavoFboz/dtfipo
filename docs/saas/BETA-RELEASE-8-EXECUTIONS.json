@@ -1,15 +1,15 @@
 {
   "schema": "dentalflow-beta-eight-executions-v1",
   "target": "web-paid-invite-only",
-  "branch": "saas/stage-03-asaas-checkout",
-  "recorded_at": "2026-11-11",
-  "audited_code_sha": "dcbd8ecab67892593036c7008c194287ffd38023",
+  "branch": "hostinger/independent",
+  "recorded_at": "2026-12-14",
+  "audited_code_sha": "c52097a5093aa39a04f2327883cda05d4d562b2f",
   "release_state": "not_published",
   "release_url": null,
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "5/8 (62,5%) marco provisório etapa 5. Etapa 6: implementação e testes locais integrados aprovados, revisão jurídica profissional delegada pelo proprietário para depois, sem aprovação comercial presumida. Implantação QA bloqueada por falta de créditos Lovable, nenhuma migração parcial, código hospedado preservado. Não publicar guards antes das tabelas. Etapa 6 permanece pendente do gate hospedado.",
+  "note": "O acompanhamento comercial mantém as quatro etapas aceitas. O ciclo funcional do Sandbox foi homologado. A conciliação do contrato anterior, a validação comercial e a autorização continuam separadas.",
   "steps": [
     {
       "id": 1,
@@ -299,12 +299,13 @@
       "code": "asaas-critical-lifecycle",
       "name": "Validar cobrança, renovação, cancelamento e bloqueios",
       "status": "pending",
-      "owner_action": "Nenhuma ação necessária para os testes locais já concluídos. Para homologação final, usar o Asaas Sandbox conectado à hospedagem segura quando disponível; confirmar planos/valores e método de pagamento. Não efetuar cobrança real nem liberar Produção sem aprovação.",
+      "owner_action": "A homologação financeira real depende de autorização específica depois da conciliação e das verificações de produção.",
       "definition_of_done": "Webhooks idempotentes, plano/valor, cobrança, renovação, cancelamento, atraso, reativação, bloqueio de acesso, worker e desligamento de novas vendas verificados sem cobrança indevida.",
       "evidence": [
         "https://github.com/GustavoFboz/dtfipo/pull/282",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806355",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806563"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806563",
+        "https://github.com/GustavoFboz/dtfipo/pull/304"
       ],
       "checkpoint": {
         "technical_disposable_finance_verified": {
@@ -323,13 +324,6 @@
           "independent_workflow": "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806355",
           "no_production_changes": true
         },
-        "remaining_live_sandbox_checks": [
-          "Real Asaas second-cycle invoice on same subscription and payment settlement from provider",
-          "Webhook delivery, worker processing, one ledger row and monthly entitlement progression",
-          "Real Sandbox overdue/grace/suspension/recovery and cancellation, no duplicate subscription",
-          "Client payment method and period/price parity in actual QA deployment",
-          "Provider real cancellation/readback and emergency-stop verification"
-        ],
         "owner_conditional_planning_acceptance": {
           "date": "2026-12-08",
           "owner_requested_advance_as_if_successful": true,
@@ -366,7 +360,48 @@
             "https://github.com/GustavoFboz/dtfipo/actions/runs/48045026898",
             "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48038819098"
           ]
-        }
+        },
+        "prior_live_checks_20261208": [
+          "Real Asaas second-cycle invoice on same subscription and payment settlement from provider",
+          "Webhook delivery, worker processing, one ledger row and monthly entitlement progression",
+          "Real Sandbox overdue/grace/suspension/recovery and cancellation, no duplicate subscription",
+          "Client payment method and period/price parity in actual QA deployment",
+          "Provider real cancellation/readback and emergency-stop verification"
+        ],
+        "independent_review": {
+          "date": "2026-12-14",
+          "sandbox_functional_protocol": "confirmed",
+          "renewed_subscriptions": 2,
+          "settled_distinct_periods": 5,
+          "queue_open_at_review": 0,
+          "real_activation_authorized": false,
+          "outstanding": [
+            "Commercial webhook acceptance and delivery",
+            "Legacy contract reconciliation",
+            "Commercial pricing and payment method review",
+            "Controlled activation and emergency stop"
+          ]
+        },
+        "verified_substeps": [
+          {
+            "id": "provider-1",
+            "evidence": [
+              "https://github.com/GustavoFboz/dtfipo/pull/304"
+            ]
+          },
+          {
+            "id": "provider-2",
+            "evidence": [
+              "https://github.com/GustavoFboz/dtfipo/pull/304"
+            ]
+          },
+          {
+            "id": "provider-3",
+            "evidence": [
+              "https://github.com/GustavoFboz/dtfipo/pull/304"
+            ]
+          }
+        ]
       }
     },
     {
@@ -586,12 +621,14 @@
       "code": "staging-deploy-rollback",
       "name": "Ensaiar publicação, comparação de SHA e reversão",
       "status": "pending",
-      "owner_action": "Nenhuma para o ensaio A→B→A concluído em hospedagem HTTP local descartável. Para o aceite integral será necessária uma hospedagem de staging acessível com backend/Auth e rollback da instância integrada; não reativar Asaas Produção.",
+      "owner_action": "Conferir domínio e versão instalada, provar recuperação dos dados atuais e reversão na VPS. A versão comercial ainda não está liberada.",
       "definition_of_done": "Staging totalmente separado, sem secrets/copied cron de produção, com testes Web funcionais, SHA de frontend/backend provado, rollback real da hospedagem ensaiado; sem tocar dados de produção.",
       "evidence": [
         "https://github.com/GustavoFboz/dtfipo/pull/284",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42813055624",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/42813055759"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/42813055759",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49406964346",
+        "https://github.com/GustavoFboz/dtfipo/pull/304"
       ],
       "checkpoint": {
         "ephemeral_host_rollback": {
@@ -616,7 +653,13 @@
           "Frontend/backend deployed SHA and Web functional smoke on same hosting",
           "Actual integrated host rollback and post-rollback Web/SSR/Auth/API smoke",
           "Backup/data integrity and source parity verified on hosted environment"
-        ]
+        ],
+        "independent_review": {
+          "date": "2026-12-14",
+          "verified_release_baseline": true,
+          "host_parity_verified": false,
+          "production_cutover": false
+        }
       }
     },
     {

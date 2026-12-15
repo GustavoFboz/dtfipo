@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-saas-unified-master-dashboard-v2",
-  "recorded_at": "2026-11-11",
+  "recorded_at": "2026-12-14",
   "primary": {
     "percent": 50,
     "completed": 4,
@@ -34,7 +34,7 @@
     {
       "stage": 5,
       "title": "Validar cobrança, renovação, cancelamento e bloqueios",
-      "action": "Confirmar segunda mensalidade, webhook e período pago no Asaas Sandbox."
+      "action": "Conciliar o contrato anterior e validar o novo webhook desativado. Aguardar autorização antes de cobrar."
     },
     {
       "stage": 6,
@@ -44,7 +44,7 @@
     {
       "stage": 7,
       "title": "Ensaiar publicação, comparação de SHA e reversão",
-      "action": "Testar login, arquivos e rollback em hospedagem de QA isolada."
+      "action": "Conferir o domínio comercial, a versão instalada e a restauração isolada do banco e dos arquivos."
     }
   ],
   "stages": [
@@ -122,21 +122,21 @@
         {
           "id": "provider-1",
           "title": "Segunda mensalidade no Asaas Sandbox",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "provider-2",
           "title": "Webhook, processamento único e período pago",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "provider-3",
           "title": "Atraso, suspensão, regularização e cancelamento",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "provider-4",
-          "title": "Preço, plano e forma de pagamento no aplicativo",
+          "title": "Preço, plano e forma de pagamento na oferta comercial",
           "status": "pending"
         },
         {
@@ -145,7 +145,7 @@
           "status": "pending"
         }
       ],
-      "next_action": "Confirmar segunda mensalidade, webhook e período pago no Asaas Sandbox.",
+      "next_action": "Conciliar o contrato anterior e validar o novo webhook desativado. Aguardar autorização antes de cobrar.",
       "requires_owner": true
     },
     {
@@ -265,7 +265,7 @@
           "status": "pending"
         }
       ],
-      "next_action": "Testar login, arquivos e rollback em hospedagem de QA isolada.",
+      "next_action": "Conferir o domínio comercial, a versão instalada e a restauração isolada do banco e dos arquivos.",
       "requires_owner": true
     },
     {

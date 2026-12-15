@@ -47,7 +47,10 @@ export const Route = createFileRoute("/_authenticated")({
     // If e-mail confirmation delayed the first authenticated session, complete
     // the pending company/member setup before billing/session entitlements load.
     if (!offlineProvision) {
-      await finalizePendingOnboarding().catch(() => undefined);
+      const state = await finalizePendingOnboarding().catch(() => undefined);
+      // The dedicated Master route is outside this layout. Server-side checks
+      // still authorize every operation independently of this navigation hint.
+      if (state?.platform_operator === true) throw redirect({ to: "/master" });
     }
 
     return { user, offlineProvision };

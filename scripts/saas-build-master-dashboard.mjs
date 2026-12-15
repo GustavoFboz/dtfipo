@@ -136,9 +136,9 @@ const p0Titles=Object.freeze({
  "owner-authorized-paid-pilot":"Sua autorização final de lançamento",
 });
 const upcoming=Object.freeze({
- "5":"Confirmar segunda mensalidade, webhook e período pago no Asaas Sandbox.",
+ "5":"Conciliar o contrato anterior e validar o novo webhook desativado. Aguardar autorização antes de cobrar.",
  "6":"Aprovar documentos, preços e suporte e testar aceites no sistema.",
- "7":"Testar login, arquivos e rollback em hospedagem de QA isolada.",
+ "7":"Conferir o domínio comercial, a versão instalada e a restauração isolada do banco e dos arquivos.",
  "8":"Conferir oito requisitos, autorizar e publicar o beta por convite.",
 });
 
@@ -179,7 +179,7 @@ function aggregateSteps(step,legal,p0){
     "Segunda mensalidade no Asaas Sandbox",
     "Webhook, processamento único e período pago",
     "Atraso, suspensão, regularização e cancelamento",
-    "Preço, plano e forma de pagamento no aplicativo",
+    "Preço, plano e forma de pagamento na oferta comercial",
     "Cancelamento e parada de novas vendas reais",
    ].map((title,i)=>({id:"provider-"+(i+1),title,status:verifiedSubstep(step,"provider-"+(i+1))}))
   ];
