@@ -55,6 +55,42 @@ class Safety(unittest.TestCase):
         self.assertEqual(f.report['continuity']['identity'],'NOT_COMPARED')
         self.assertEqual(f.writes,0)
         self.assertEqual(len(f.calls),4)
+    def test_links_summarize_only_the_existing_responses(self):
+        f=Fixture()
+        f.old['events']=list(reversed(a.EVENTS))
+        for i,p in enumerate(f.pay):
+            p['invoiceUrl']='https://www.asaas.com/i/SYNTHETIC_'+str(i)
+        a.inspect(f,TOKEN,f.report)
+        self.assertEqual(f.report['legacy_events'],{'expected':13,'matched':13,'extra':0,'duplicates':0})
+        self.assertEqual(f.report['invoice_links'],
+                         {'production':4,'sandbox':0,'missing':0,'other':0,'repeated':0})
+        self.assertEqual(f.report['target'],'ABSENT')
+        self.assertEqual((len(f.calls),f.writes),(4,0))
+        self.assertNotIn('SYNTHETIC',json.dumps(f.report))
+    def test_url_omission_duplicate_and_environment_are_distinct(self):
+        f=Fixture()
+        f.pay[0]['invoiceUrl']='https://sandbox.asaas.com/i/SYNTHETIC_1'
+        f.pay[1]['invoiceUrl']='https://www.asaas.com/i/SYNTHETIC_2'
+        f.pay[2]['invoiceUrl']=f.pay[1]['invoiceUrl']+'/'
+        a.inspect(f,TOKEN,f.report)
+        self.assertEqual(f.report['invoice_links'],
+                         {'production':2,'sandbox':1,'missing':1,'other':0,'repeated':1})
+        self.assertIsNone(f.report['legacy_events'])
+        self.assertEqual(f.writes,0)
+    def test_unrecognized_invoice_data_never_appears_in_report(self):
+        for value in ('http://www.asaas.com/i/private','https://user@www.asaas.com/i/private',
+                      'https://www.asaas.com:8443/i/private','https://www.asaas.com/i/private?x=1',
+                      'https://www.asaas.com.invalid/i/private','https://www.asaas.com/i/private/other',
+                      'https://www.asaas.com/i/private#fragment',{'url':'private'}):
+            with self.subTest(value=value):
+                f=Fixture()
+                f.pay[1]['invoiceUrl']=value
+                f.old['events']=[*a.EVENTS[:-1],a.EVENTS[0],'PRIVATE_EVENT']
+                a.inspect(f,TOKEN,f.report)
+                self.assertEqual(f.report['invoice_links']['other'],1)
+                self.assertEqual(f.report['legacy_events'],{'expected':13,'matched':12,'extra':1,'duplicates':1})
+                self.assertNotIn('private',json.dumps(f.report).lower())
+                self.assertEqual(f.writes,0)
     def test_legacy_and_retry(self):
         f=Fixture()
         old=copy.deepcopy(f.hooks)

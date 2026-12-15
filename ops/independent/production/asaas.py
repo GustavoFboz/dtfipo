@@ -180,6 +180,35 @@ def split_hooks(rows):
     check(sum(x['enabled'] for x in rows)==1, 'OTHER_ACTIVE_WEBHOOK')
     return old[0], targets
 
+def event_coverage(row):
+    """Compare event names locally. An omitted list is not evidence of zero coverage."""
+    events = row.get('events')
+    if not isinstance(events, list) or not all(isinstance(e, str) for e in events):
+        return None
+    actual, expected = set(events), set(EVENTS)
+    return {'expected':len(expected), 'matched':len(expected & actual),
+            'extra':len(actual - expected), 'duplicates':len(events) - len(actual)}
+
+def invoice_link_counts(payments):
+    """Classify the invoiceUrl shape only. Never open, echo or log an invoice link."""
+    counts = {'production':0, 'sandbox':0, 'missing':0, 'other':0, 'repeated':0}
+    seen = set()
+    for payment in payments:
+        url = payment.get('invoiceUrl')
+        if url is None or url == '':
+            counts['missing'] += 1
+            continue
+        parsed = (re.fullmatch(r'https://(www|sandbox)\.asaas\.com/i/([A-Za-z0-9_-]+)/?', url)
+                  if isinstance(url, str) else None)
+        if not parsed:
+            counts['other'] += 1
+            continue
+        counts['production' if parsed[1] == 'www' else 'sandbox'] += 1
+        if parsed.groups() in seen:
+            counts['repeated'] += 1
+        seen.add(parsed.groups())
+    return counts
+
 def invoice_schedule(sub, payments):
     """Check all monthly rows, including provider-generated future invoices."""
     value = sub.get('value')
@@ -252,6 +281,7 @@ def inspect(api, token, report, proof=None, register=False, ready=None):
     hooks = listed(api(LIST))
     old, targets = split_hooks(hooks)
     report.update(legacy='ENABLED', target='DISABLED' if targets else 'ABSENT', token_rule_warning=token_warning(token))
+    report['legacy_events'] = event_coverage(old)
     contracts = listed(api(SUBS))
     report['active_count'] = len(contracts)
     check(len(contracts)==1, 'ACTIVE_COUNT')
@@ -260,6 +290,7 @@ def inspect(api, token, report, proof=None, register=False, ready=None):
     payment_path = '/v3/subscriptions/' + sub['id'] + '/payments?offset=0&limit=100'
     payments = listed(api(payment_path))
     report.update(continuity=match_ref(sub, payments, proof), invoices=len(payments))
+    report['invoice_links'] = invoice_link_counts(payments)
     if targets:
         disclosed = targets[0].get('authToken')
         if disclosed and not re.fullmatch(r'\*+',disclosed):

@@ -24,6 +24,16 @@ A leitura abrange todas as cobranças da assinatura mensal, incluindo parcelas f
 
 O modo adicional `--register-disabled` exige domínio verificado e prova privada do vínculo. A única gravação possível é criar um webhook desativado com os 13 eventos, em ordem sequencial, usando o contato de alertas vigente. O comando bloqueia se o cadastro já divergir ou se o Lovable estiver interrompido. Não executar duas instâncias. Depois de uma interrupção, consultar a listagem e o log antes de decidir qualquer nova tentativa. Omitir o token na listagem é normal e não comprova entrega. Guardar apenas o resultado resumido.
 
+## Conferência dos links
+
+O diagnóstico padrão reutiliza as respostas da consulta anterior, sem abrir faturas nem repetir chamadas. O resumo não contém endereços privados, identificadores de clientes ou valores das cobranças.
+
+- `legacy_events` compara o webhook ativo anterior com os 13 eventos previstos para o Arcovya. `matched` conta correspondências distintas. `extra` e `duplicates` indicam eventos adicionais e repetições. Um resultado nulo significa que a lista não pôde ser avaliada.
+- `invoice_links` classifica o campo `invoiceUrl` das parcelas. `production` e `sandbox` contam links no formato HTTPS esperado de cada ambiente. `missing` indica campo ausente ou vazio. `other` sinaliza formato diferente para revisão. `repeated` é um subconjunto dos links reconhecidos e conta as ocorrências além da primeira no mesmo ambiente.
+- As contagens descrevem a configuração e o formato. Para confirmar um pagamento, confira o registro financeiro. Para confirmar entrega ao Arcovya, confira o evento recebido e processado. Nenhum desses contadores ativa o serviço.
+
+O [retorno do cliente](https://docs.asaas.com/docs/redirecionamento-apos-o-pagamento) é opcional. Se for adotado, confirmar o domínio no cadastro comercial antes de usar `callback.successUrl`. O retorno do navegador não concede acesso.
+
 ## Aceites ainda separados
 
 - Reconciliar vencimentos e situação das faturas no provedor. Contrato recorrente ativo pode ter parcela vencida. Não recriar assinatura, alterar acesso ou liquidar fatura automaticamente.
