@@ -1,23 +1,29 @@
 # DentalFlow — Anexo Comercial, Operacional e Participação no Beta por Convite
 
-**MINUTA INTERNA NÃO APROVADA, NÃO PUBLICADA — v0.1 — 10/11/2026.** Nenhum convite, cobrança, mudança de preço ou obrigação de suporte é gerada por este arquivo. A Prestadora, sua oferta final e a operação do beta precisam ser comprovadas.
+**MINUTA INTERNA NÃO APROVADA, NÃO PUBLICADA — v0.2 — 15/12/2026.** Nenhum convite, cobrança, mudança de preço ou obrigação de suporte é gerada por este arquivo. A Prestadora, sua oferta final e a operação do beta precisam ser comprovadas.
 
 ## 1. Dados específicos da oferta
 
 | Campo obrigatório antes de convidar cliente | Estado |
 | --- | --- |
 | Prestador pessoa física: nome civil, CPF sob guarda restrita, contato/endereço e identificação legal na oferta | `[PENDENTE: validar meio seguro, sem incluir CPF nesta minuta]` |
-| Empresa participante, representante com poderes, contatos e serviços utilizados | `[PENDENTE: por convite]` |
-| Identificador do plano e limites de usuários/sessões/armazenamento | `[PENDENTE: validar contra tabela de produção]` |
+| Empresa participante, representante com poderes, contatos e serviços utilizados | `Convite exigido no servidor. Identificação do representante e aceite individual pendentes.` |
+| Identificador do plano e limites de usuários/sessões/armazenamento | `Três planos de empresa encontrados no catálogo. Confirmar os limites da oferta escolhida antes de contratar.` |
 | Valor total, moeda, forma de cobrança, vencimento e tributos | `[PENDENTE: aprovação comercial/fiscal]` |
-| Periodicidade e renovação/segundo ciclo | `[PENDENTE: prova do Asaas Sandbox]` |
-| Regras de atraso, carência, suspensão, cancelamento e reativação | `[PENDENTE: homologação integrada]` |
+| Periodicidade e renovação/segundo ciclo | `Renovação mensal ensaiada no Sandbox. A oferta e o ciclo financeiro real aguardam validação.` |
+| Regras de atraso, carência, suspensão, cancelamento e reativação | `Ciclo de testes concluído no Sandbox. Regras contratuais e comprovação real ainda pendentes.` |
 | Datas de início/fim do programa piloto e condições de transição | `[PENDENTE]` |
 | Suporte e privacidade (canais monitorados, horário, responsável) | `[PENDENTE]` |
 | Número máximo inicial de empresas, aprovação nominal e mecanismo de convite | `[PENDENTE]` |
 | Regras de exportação e saída segura, período de acesso e reversão | `[PENDENTE: prova técnica]` |
 
 **R$5 e os preços de fixtures não constituem tabela comercial.** Cobranças reais são bloqueadas até validação do plano, aceite de todas as políticas aplicáveis e autorização expressa do responsável.
+
+### Conferência anterior a cada oferta
+
+A oferta deve discriminar plano, módulos, quantidade de membros, sessões simultâneas, capacidade de armazenamento, valor mensal, primeiro vencimento, forma de pagamento, renovação, cancelamento e suporte. Conferir a moeda e os centavos entre catálogo, tela de compra e primeira fatura antes da aprovação. Uma cortesia interna permanece desvinculada do Asaas. O valor de teste não constitui preço aprovado. Preservar as condições de contratos anteriores.
+
+Na verificação de 15/12, o banco recusou uma empresa sem convite e a passagem de novo checkout ao provedor. Não houve cobrança. As versões dos termos, o comprovante da oferta e o aceite pelo representante continuam pendentes. Revisar o [Decreto 7.962/2013](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) e a [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) com o responsável jurídico antes de publicar.
 
 ## 2. Objetivo, elegibilidade e convite
 

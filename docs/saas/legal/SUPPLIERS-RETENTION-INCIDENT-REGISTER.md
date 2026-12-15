@@ -1,18 +1,21 @@
 # DentalFlow — inventário técnico de fornecedores, retenção e incidente
 
-**Revisão técnica de 01/11/2026. ESTADO: INTERNO, NÃO APROVADO PELO JURÍDICO.**
+**Revisão técnica de 15/12/2026. Uso interno. Aprovação jurídica pendente.**
 
 O arquivo [`SUPPLIERS-RETENTION-INCIDENT-REGISTER.json`](SUPPLIERS-RETENTION-INCIDENT-REGISTER.json) é uma matriz de comprovação **do que o código efetivamente usa**. Os testes automatizados leem o código-fonte e falham caso esses fatos técnicos mudem sem atualizar o registro. Isso NÃO substitui DPA assinado, contrato de subprocessamento, avaliação de transferência internacional, inventário de operações/fluxos pessoais ou decisão do responsável.
 
-## Fornecedores observados no código (sem presumir residência de dados)
+## Fornecedores observados no código e na implantação restrita
 
 | Integração | Comprovação de código | Região, contrato e suboperadores |
 | --- | --- | --- |
 | **Supabase** — login, PostgreSQL e Storage | `src/integrations/supabase/client.ts`: `createClient` e credenciais apenas via env | **Não validados contratualmente**; endereço de serviço e URL de API não comprovam datacenter ou transferência internacional |
 | **Lovable** — hospedagem/desenvolvimento conectado | `docs/saas/GO-LIVE-READINESS-2026-09-29.md` e projeto Cloud publicado; não implica dono legal do tratamento | **Não validados contratualmente**, localidade e cadeia de fornecedores pendentes |
 | **Asaas** — cobrança e notificações | `src/routes/api/billing/asaas-webhook.ts`, `receiveAsaasWebhook` | **Não validados contratualmente**, confirmar quais dados da clínica são transmitidos e obrigações fiscais |
+| **Hostinger** · hospedagem e cópias | VPS da instalação independente | Conferir retenção, recuperação, contrato, suboperadores e acesso administrativo |
+| **Resend** · e-mail transacional | Configuração de SMTP informada na publicação | Conferir minimização de conteúdo, entrega, retenção e países envolvidos |
+| **Registro.br** · domínio e DNS | Registro e resolução do domínio comercial | Conferir contatos administrativos e informações públicas do titular |
 
-Serviços de e-mail, analytics, log e suporte requerem inspeção própria antes de declarar inventário exaustivo. O uso de provedores não autoriza, por si só, repasse de dados clínicos.
+A [conferência de implantação](../evidence/independent-controls-20261215.md) mantém as referências privadas fora deste documento. O Portal de [transferências internacionais da ANPD](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados) orienta a revisão dos fluxos, países, fornecedores e instrumentos aplicáveis. A localização configurada no projeto não demonstra a residência de todos os dados. Analítica, logs, suporte e comprovantes de cada fornecedor ainda exigem revisão. O uso de provedores não autoriza, por si só, repasse de dados clínicos.
 
 ## Retenção: diferenciar política efetiva de lacunas
 

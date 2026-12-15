@@ -125,3 +125,23 @@ test("the clean UI has one visually displayed percentage, stages, substeps and 2
  assert.ok(!source.includes("94.06"));
  assert.ok(!source.includes("56,52"));
 });
+
+test("operational proof is scoped and cannot count as approval or disclose payloads",()=>{
+ const data=copy();
+ data.plan.steps[6].checkpoint.independent_review.private_note="SYNTHETIC_PRIVATE_TEST";
+ const dash=buildMasterDashboard(data);
+ assert.equal(JSON.stringify(dash).includes("SYNTHETIC_PRIVATE_TEST"),false);
+ assert.equal(dash.stages[6].verification.length,3);
+ assert.equal(dash.stages[6].substeps.find(s=>s.id==="hosted-1").status,"done");
+ assert.equal(dash.stages[6].substeps.find(s=>s.id==="hosted-3").status,"pending");
+ assert.equal(dash.other_controls.legal.completed,1);
+ assert.equal(dash.primary.sales_authorized,false);
+ assert.equal(dash.primary.approval_status,"pending");
+ assert.equal(dash.next_advances[0].stage,7);
+ for(const field of ["beta_invite_gate_server_enforced","new_sales_emergency_stop_tested"]){
+   const d=copy(); d.legal[field]=false;
+   assert.throws(()=>buildMasterDashboard(d),/ADMISSION_RECEIPT_REQUIRED/);
+ }
+ data.legal.blocking_decisions.find(x=>x.id==="L09").evidence=null;
+ assert.throws(()=>buildMasterDashboard(data),/ADMISSION_RECEIPT_REQUIRED/);
+});

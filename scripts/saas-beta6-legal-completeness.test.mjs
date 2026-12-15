@@ -16,8 +16,7 @@ test("legal phase6 documentation is comprehensive but does NOT silently authoriz
     "commercial_approved","publication_authorized","document_versions_published",
     "external_billing_authorized","customer_acceptances_issued",
     "live_prices_approved","actual_supplier_contracts_verified","transfers_assessed",
-    "retention_policy_approved","clinical_data_legal_bases_reviewed",
-    "beta_invite_gate_server_enforced","new_sales_emergency_stop_tested"
+    "retention_policy_approved","clinical_data_legal_bases_reviewed"
   ]) assert.equal(control[field],false,"No real approval: "+field);
   for(const field of [
     "effective_legal_entity","privacy_contact","incident_contact",
@@ -25,7 +24,21 @@ test("legal phase6 documentation is comprehensive but does NOT silently authoriz
   ]) assert.equal(control[field],null,"Never forge identity/contact: "+field);
   assert.equal(control.no_automatic_completion_of_stage6,true);
   assert(control.blocking_decisions.length>=12);
-  assert(control.blocking_decisions.every(x=>x.state==="pending"&&x.evidence===null));
+  const decisions=control.blocking_decisions;
+  assert.equal(decisions.length,13);
+  assert.deepEqual(decisions.filter(x=>x.state==="verified").map(x=>x.id),["L09"]);
+  assert(decisions.filter(x=>x.id!=="L09").every(x=>x.state==="pending"&&x.evidence===null));
+  assert.equal(control.beta_invite_gate_server_enforced,true);
+  assert.equal(control.new_sales_emergency_stop_tested,true);
+  const gate=decisions.find(x=>x.id==="L09");
+  assert.equal(gate.owner_role,"engineering_security");
+  assert.equal(gate.evidence,"docs/saas/evidence/independent-controls-20261215.md");
+  const rehearsal=read("ops/independent/review/admission-rehearsal.sql");
+  assert.match(rehearsal,/rollback;\s*$/i);
+  assert.doesNotMatch(rehearsal,/insert into public\.|update public\.|delete from public\./i);
+  for(const msg of ["BETA_NEW_CHECKOUTS_PAUSED","BETA_COMPANY_INVITATION_REQUIRED"]){
+    assert.ok(read(gate.evidence).includes(msg)); assert.ok(rehearsal.includes(msg));
+  }
   assert.equal(steps.steps.find(x=>x.id===6)?.status,"pending");
   assert.equal(steps.steps.filter(x=>x.status==="done").length,4);
   assert.equal(steps.release_state,"not_published");

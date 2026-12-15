@@ -1,5 +1,13 @@
 # DentalFlow — 8 execuções até a publicação do beta Web pago
 
+## Posição de 15/12/2026
+
+A [fonte das oito etapas](./BETA-RELEASE-8-EXECUTIONS.json) mantém as etapas 1 a 4 concluídas. A [conferência da instalação independente](./evidence/independent-controls-20261215.md) registra o ambiente comercial restrito, a homologação, o controle de convites e a pausa dos checkouts. A prioridade é comprovar a reversão da aplicação na hospedagem e recuperar a cópia atual do banco e dos objetos. O novo receptor financeiro permanece desativado. A oferta, a homologação real, os documentos válidos e a autorização de venda continuam pendentes.
+
+As tabelas datadas abaixo documentam as fases antigas do projeto. O painel Master lê o arquivo de oito etapas e mantém as decisões de produção em separado.
+
+## Histórico de novembro
+
 **Atualização em 07/11/2026 — rota acelerada:** o banco real foi restaurado isoladamente (93 pacientes, 86 casos, 8 agendamentos, 702 metadados); os 116 arquivos adicionais foram autenticados em 14/14 partes e os 592 históricos já possuíam verificação criptográfica anterior. **Não repetir a auditoria integral dos 592 ZIPs como pré-condição de lançamento.** O que permanece pendente é ensaio operacional direcionado dos anexos + dados, teste de casos/RLS, ciclo Asaas, privacidade, rollback e os P0 do beta. Consultar [PAID-BETA-FAST-PATH-20261107.md](./PAID-BETA-FAST-PATH-20261107.md) e o JSON, que têm prioridade sobre os marcos históricos abaixo. Estado oficial ainda é **2/8**; nenhum teste de produção foi autorizado.
 
 **Escopo:** beta comercial Web **somente por convite**, sem confundir com a homologação completa (13/23 aceites formais) e com o avanço técnico registrado separadamente (94,06%). Nenhum script deste roteiro publica, altera cobrança ou concede acesso.
