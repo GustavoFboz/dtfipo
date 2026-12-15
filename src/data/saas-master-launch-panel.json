@@ -253,6 +253,7 @@
       "verification": [
         "HTTPS comercial restrito, homologação separada e conta Master com MFA.",
         "Login, caso e envio confirmados no teste. O objeto privado corresponde ao registro e foi lido com sucesso.",
+        "Conferimos 16 grupos de estrutura e permissões em cada banco. As 342 políticas do aplicativo e as 31 de arquivos coincidem. A cópia isolada ainda precisa ser comparada.",
         "Faltam a reversão da versão hospedada e a prova de recuperação do banco e dos anexos."
       ],
       "substeps": [
