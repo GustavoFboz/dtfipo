@@ -209,6 +209,9 @@ export function loadAsaasProductionPreflightSecrets(source: Record<string, strin
 export function loadAsaasConfig(
   source: Record<string, string | undefined> = process.env,
 ): AsaasConfig {
+  if (source.ARCOVYA_ASAAS_RECEIPT_ONLY !== undefined && source.ARCOVYA_ASAAS_RECEIPT_ONLY !== "false") {
+    throw new Error("RECEIPT_ONLY_NO_FINANCIAL_CLIENT");
+  }
   const configuredEnvironment = source.ASAAS_ENVIRONMENT?.trim();
   if (!ASAAS_PROVIDER_ENVIRONMENTS.includes(configuredEnvironment as AsaasProviderEnvironment)) {
     throw new Error("ASAAS_ENVIRONMENT deve ser sandbox ou production.");
@@ -734,7 +737,9 @@ export class AsaasClient {
     if (
       url.protocol !== "https:" ||
       url.hostname !== expectedHost ||
-      !/^\/i\/[A-Za-z0-9_-]+(?:[/?#].*)?$/.test(`${url.pathname}${url.search}${url.hash}`)
+      url.port || url.username || url.password ||
+      !/^\/i\/[A-Za-z0-9_-]+\/?$/.test(url.pathname) ||
+      value !== "https://" + expectedHost + url.pathname + url.search + url.hash
     ) {
       throw new AsaasApiError({
         code: "ASAAS_INVALID_PAYMENT_URL",
