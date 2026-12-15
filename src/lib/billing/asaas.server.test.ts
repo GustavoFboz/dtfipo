@@ -417,3 +417,22 @@ describe("recurring subscription update transport", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Asaas hosted payment origins", () => {
+  it("keeps provider invoice forms and rejects cross-environment or noncanonical links", () => {
+    for (const environment of ["production", "sandbox"] as const) {
+      const baseUrl = environment === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
+      const client = new AsaasClient(config({environment,baseUrl}));
+      const origin = environment === "production" ? "https://www.asaas.com" : "https://sandbox.asaas.com";
+      for (const suffix of ["/i/fake-token", "/i/invoice_2/", "/i/invoice_3?mode=preview"]) {
+        expect(client.validatePaymentUrl(origin + suffix)).toBe(origin + suffix);
+      }
+      for (const link of [
+        origin + ":8443/i/invoice", origin.replace("https://","https://user@") + "/i/invoice",
+        origin + "/i/invoice/next", origin + "/i/../i/invoice", origin + "/i/a%2Fb",
+        origin + "/i/test\n", origin + "/i/", origin.replace("https:", "http:") + "/i/fake",
+        (environment === "production" ? "https://sandbox.asaas.com" : "https://www.asaas.com") + "/i/fake",
+      ]) expect(() => client.validatePaymentUrl(link)).toThrow(AsaasApiError);
+    }
+  });
+});

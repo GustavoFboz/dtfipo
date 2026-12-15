@@ -1,4 +1,5 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
+import { assertInboxReceipt, receiptOnlyConfig } from "./asaas-receipt-only.server";
 import {
   AsaasClient,
   AsaasApiError,
@@ -234,19 +235,22 @@ export async function receiveAsaasWebhook(
     if (dependencies) {
       deps = dependencies;
     } else {
-      const config = loadAsaasConfig();
+      const mode = process.env.ARCOVYA_ASAAS_RECEIPT_ONLY;
+      const config = mode === undefined || mode === "false"
+        ? loadAsaasConfig()
+        : receiptOnlyConfig(request, process.env);
       deps = {
         environment: config.environment,
         webhookToken: config.webhookToken,
         receive: async ({ environment, eventId, eventType, payload }) => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { error } = await supabaseAdmin.rpc("billing_receive_asaas_event", {
+          const receipt = await supabaseAdmin.rpc("billing_receive_asaas_event", {
             p_environment: environment,
             p_event_id: eventId,
             p_event_type: eventType,
             p_payload: payload,
           });
-          if (error) throw error;
+          assertInboxReceipt(receipt);
         },
       };
     }

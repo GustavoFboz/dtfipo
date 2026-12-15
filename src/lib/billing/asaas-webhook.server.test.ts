@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
+import { assertInboxReceipt, receiptOnlyConfig } from "./asaas-receipt-only.server";
 import { describe, expect, it, vi } from "vitest";
-import { AsaasApiError } from "./asaas.server";
+import { AsaasApiError, loadAsaasConfig } from "./asaas.server";
 import { processAsaasInbox, receiveAsaasWebhook, replayAsaasEvent } from "./asaas-webhook.server";
 
 const webhookToken = "webhook-test-token-0123456789-0123456789";
@@ -739,5 +741,57 @@ describe("Asaas manual dead-letter replay", () => {
     const response = await replayAsaasEvent(replay(body), dependencies);
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ queued: false });
+  });
+});
+
+describe("independent receipt-only admission (offline)", () => {
+  const route = "https://arcovya.com.br/api/billing/asaas-webhook";
+  const db = "https://" + "z".repeat(20) + ".supabase.co";
+  const pin = createHash("sha256").update(db).digest("hex");
+  const env = {
+    ARCOVYA_ASAAS_RECEIPT_ONLY: "true", ASAAS_ENVIRONMENT: "production",
+    DF_INDEPENDENT: "true", DF_PUBLIC_ORIGIN: "https://arcovya.com.br",
+    SUPABASE_URL: db, ASAAS_PRODUCTION_ENABLED: "false",
+    ASAAS_PRODUCTION_WEBHOOK_TOKEN: webhookToken,
+  };
+  const make = (url = route, token = webhookToken) => new Request(url, {
+    method: "POST", headers: { "Content-Type": "application/json", "asaas-access-token": token },
+    body: JSON.stringify({ id: eventId, event: "PAYMENT_RECEIVED", payment: {id: paymentId, value: 500, unrelated: "omit"} }),
+  });
+  it("pins an exact commercial URL and destination and requires explicit opt-in", () => {
+    expect(() => receiptOnlyConfig(make(), env)).toThrow(/CONFIGURATION_INVALID/);
+    for (const url of [route + "?test", route.replace("//arcovya.", "//qa.arcovya."), route.replace("https:", "http:")]) {
+      expect(() => receiptOnlyConfig(make(url), env, pin)).toThrow(/CONFIGURATION_INVALID/);
+    }
+    for (const extra of [
+      {ARCOVYA_ASAAS_RECEIPT_ONLY: undefined}, {DF_INDEPENDENT:"false"}, {ASAAS_ENVIRONMENT:"sandbox"},
+      {ASAAS_PRODUCTION_ENABLED:"true"}, {ASAAS_PLAN_CHANGES_PRODUCTION_ENABLED:"true"},
+      {SUPABASE_URL:db.replace("zz", "yz")}, {ASAAS_PRODUCTION_WEBHOOK_TOKEN:"short"},
+      {ASAAS_API_KEY:"unused"}, {ASAAS_PRODUCTION_API_KEY:"unused"}, {BILLING_PRODUCTION_WORKER_TOKEN:"unused"},
+      {BILLING_REPLAY_TOKEN:"unused"}, {SUPABASE_SERVICE_ROLE_KEY:webhookToken},
+    ]) expect(() => receiptOnlyConfig(make(), {...env, ...extra}, pin)).toThrow(/CONFIGURATION_INVALID/);
+    expect(() => loadAsaasConfig({...env, ASAAS_PRODUCTION_ENABLED:"true"})).toThrow(/NO_FINANCIAL_CLIENT/);
+  });
+  it("acknowledges a write or a known duplicate but never an ambiguous result", () => {
+    for (const data of [true, false]) expect(() => assertInboxReceipt({data,error:null})).not.toThrow();
+    for (const data of [null,undefined,"false",{},0]) expect(() => assertInboxReceipt({data,error:null})).toThrow();
+    expect(() => assertInboxReceipt({data:true,error:new Error("offline")})).toThrow();
+  });
+  it("uses the real handler, with no checkout, provider call or clinical metadata", async () => {
+    const conf = receiptOnlyConfig(make(),env,pin);
+    const saved = new Set<string>();
+    const receive = vi.fn(async (entry: {eventId:string}) => {
+      const inserted = !saved.has(entry.eventId);
+      saved.add(entry.eventId);
+      assertInboxReceipt({data:inserted,error:null});
+    });
+    const deps = {...conf,receive};
+    expect((await receiveAsaasWebhook(make(route,"incorrect"),deps)).status).toBe(401);
+    expect(receive).not.toHaveBeenCalled();
+    for (let i=0;i<2;i++) expect((await receiveAsaasWebhook(make(),deps)).status).toBe(200);
+    expect(saved.size).toBe(1);
+    expect(receive).toHaveBeenCalledWith({environment:"production",eventId,eventType:"PAYMENT_RECEIVED",payload:{paymentId}});
+    receive.mockRejectedValueOnce(new Error("offline"));
+    expect((await receiveAsaasWebhook(make(),deps)).status).toBe(503);
   });
 });
