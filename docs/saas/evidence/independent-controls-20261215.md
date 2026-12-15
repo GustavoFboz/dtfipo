@@ -43,3 +43,7 @@ O comercial tem três restrições validadas para limitar a empresa de cortesia 
 4. A referência cobre os grupos declarados no SQL, inclusive esquemas específicos da instalação. Seguem necessárias a verificação de dados, papéis e serviços gerenciados, a recuperação de Auth, a comparação criptográfica dos objetos e a reversão na hospedagem. Nunca publicar os resultados privados, usar automaticamente uma referência nova após divergência ou repor um banco sobre o outro.
 
 Os [testes do comparador](../../../ops/independent/review/check-restore.test.mjs) usam entradas sintéticas e comprovam a rejeição de grupos incompletos, trocados ou alterados. Nenhuma destas leituras cria cópia recuperável ou autoriza vendas.
+
+## Aceite delimitado da etapa 7 — 15/12/2026
+
+Capturas do responsável: [backup e reversão](https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751154978), [publicação consolidada](https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751290210). Revisão publicada `4e8b8eaae82102b9b7727b3190dea80859cd5644`, 241 artefatos comparados, 723 verificações durante reversão isolada QA, dois bancos restaurados em contêiner sem rede e quatro objetos recuperados com SHA-256. Cópias externas verificadas. HTTPS comercial e QA HTTP 200; webhook sem credenciais 503. Não se afirma recuperação integral dos serviços gerenciados, comparação completa do catálogo restaurado, reversão do ponteiro QA ativo, nem autenticação real durante o ensaio isolado. O aceite cobre o escopo da etapa 7 e não altera P0, aprovação jurídica ou autorização de venda.
