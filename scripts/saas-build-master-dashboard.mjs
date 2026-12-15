@@ -199,6 +199,8 @@ function reviewedFacts(step) {
       c.matching_public_policies===342 && c.matching_storage_policies===31 &&
       c.private_commercial_functions===4 && c.courtesy_checks_validated===3)
      facts.push("Conferimos 16 grupos de estrutura e permissões em cada banco. As 342 políticas do aplicativo e as 31 de arquivos coincidem. A cópia isolada ainda precisa ser comparada.");
+   if(r.hosted_scoped_acceptance===true && r.hosted_rollback_verified===true && r.host_parity_verified===true)
+     facts.push("Publicação restrita confirmada; reversão isolada na VPS e recuperação lógica dos dois bancos com SHA-256 dos anexos aprovadas. Recuperação integral dos serviços gerenciados não comprovada.");
    if(r.hosted_rollback_verified===false && r.full_restore_verified===false)
      facts.push("Faltam a reversão da versão hospedada e a prova de recuperação do banco e dos anexos.");
  }
