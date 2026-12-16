@@ -1,6 +1,6 @@
 # DentalFlow — Aviso de Cookies, Sessões e Telemetria
 
-**MINUTA NÃO APROVADA/NÃO PUBLICADA, v0.1, 10/11/2026.** Ainda não existe inventário auditado de cookies, tags e SDKs na versão hospedada final. Não publicar uma “política de cookies definitiva” nem implementar banner decorativo sem conferir o tráfego.
+**MINUTA NÃO APROVADA/NÃO PUBLICADA, v0.1.** A [inspeção parcial de 16/12/2026](../evidence/web-privacy-20261216.md) cobre duas respostas HTTP e os arquivos públicos da versão restrita. Faltam a observação de rede, a navegação após login e a análise dos aplicativos instalados. A publicação do aviso depende da revisão desses fluxos.
 
 ## 1. Finalidades necessárias
 

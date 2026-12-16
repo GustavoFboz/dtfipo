@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-privacy-governance-source-register-v1",
-  "reviewed_at": "2026-12-15",
+  "reviewed_at": "2026-12-16",
   "status": "INTERNAL_UNAPPROVED",
   "legal_approval": false,
   "subprocessor_contracts_verified": false,
@@ -65,6 +65,18 @@
       "processing_region_verified": false,
       "international_transfer_assessment": "PENDING",
       "corporate_data_needed": "Contatos administrativos, publicação de dados e prazos de guarda"
+    },
+    {
+      "id": "google_fonts",
+      "service": "Folha de estilos e pré-conexões de fontes no HTML da Web restrita",
+      "observed_in": "src/routes/__root.tsx",
+      "integration_verified": true,
+      "contract_verified": false,
+      "processing_region_verified": false,
+      "international_transfer_assessment": "PENDING",
+      "corporate_data_needed": "Fluxo de rede antes do login, retenção, localização do processamento e alternativa local",
+      "verification_scope": "html_reference_only",
+      "request_capture_verified": false
     }
   ],
   "retention": [
