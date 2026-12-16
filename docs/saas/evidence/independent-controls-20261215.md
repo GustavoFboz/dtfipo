@@ -2,11 +2,11 @@
 
 Os registros nesta revisão separam o código consolidado no GitHub da publicação restrita na hospedagem. Nenhum ensaio autorizou novas vendas, gerou uma cobrança ou transferiu o contrato anterior. As conferências de banco mantêm somente resultados agregados.
 
-## Hospedagem e recuperação
+## Histórico de hospedagem anterior ao aceite da etapa 7
 
 - O domínio comercial tem HTTPS próprio. A homologação conserva domínio, projeto de dados, contas, arquivos e ambiente financeiro próprios. O serviço comercial recebeu a correção de recuperação com MFA da [PR 305](https://github.com/GustavoFboz/dtfipo/pull/305). A versão comunicada para a hospedagem foi `3705add`. O registro da publicação inclui validação de recuperação, QA disponível e recusa do webhook em espera.
 - O responsável confirmou login, criação de paciente e caso de teste e envio de arquivo. A conferência independente encontrou vínculo consistente entre empresa, paciente, caso, registro de arquivo e objeto privado. Os tamanhos coincidiram. Os registros de envio, assinatura de acesso e leitura indicaram sucesso. Essa verificação não atesta a integridade de cada byte de uma restauração.
-- A recuperação isolada dos arquivos do QA, da unidade de serviço e das configurações anterior e posterior do Nginx foi conferida. Faltam a comparação dos artefatos entregues no navegador e servidor, a reversão da aplicação em hospedagem isolada e a recuperação da cópia atual do banco e dos objetos.
+- A recuperação isolada dos arquivos do QA, da unidade de serviço e das configurações anterior e posterior do Nginx foi conferida. Naquele ponto faltavam a comparação dos artefatos entregues no navegador e servidor, a reversão da aplicação em hospedagem isolada e a recuperação da cópia atual do banco e dos objetos.
 - Os [testes Web](https://github.com/GustavoFboz/dtfipo/actions/runs/49615565509), o [build Desktop](https://github.com/GustavoFboz/dtfipo/actions/runs/49615565503) e o [CI integrado](https://github.com/GustavoFboz/dtfipo/actions/runs/49624803987) passaram. Uma compilação verde não comprova a atualização de uma instância.
 
 ## L09 · Controle técnico de convites e interrupção de novas vendas
@@ -52,12 +52,14 @@ Capturas do responsável: [backup e reversão](https://github.com/GustavoFboz/dt
 
 Na conferência do painel do Asaas, Arcovya e DentalFlow Produção apareciam ativos com zero eventos penalizados. A consulta de [inventário comercial](../../../ops/independent/review/pix-pilot-inventory.sql), somente leitura, confirmou a exigência de convite e a pausa do checkout, a cortesia sem vínculo externo e a ausência de operações, pagamentos, checkouts e eventos comerciais. O primeiro ciclo manual do processador foi registrado às 20h11 de Manaus. O comprovante operacional indica agendamento comercial desligado. Manter o legado sob seu processador atual. Não há comprovação de entrega autenticada nem aprovação de vendas.
 
+A captura da auditoria das 19h33 de Manaus mostra aprovação geral, comercial, documental e bancária, quatro links de produção sem repetição, uma fatura recebida, uma vencida e duas pendentes. Essa execução não comparou a identidade do contrato. O vínculo anterior segue documentado em separado. A aprovação bancária não abre vendas.
+
 ### Piloto isolado
 
 - Preparação limitada a um Pix manual de R$ 5,00 em empresa exclusiva ainda não vinculada. Sem mudança de preço, cadastro de cliente, autorização de débito, emissão ou liberação de acesso. A assinatura legada, a cortesia e o Master ficam excluídos.
 - O [comparador local](../../../ops/independent/production/pix-pilot.mjs) recebe uma política, um inventário independente e um relógio confiável. Confere a proposta inteira, a origem e o vínculo. O confronto de recibo exige uma leitura completa normalizada, um evento autenticado e persistido e um único lançamento. Falta de prova interrompe a comparação. Os retornos jamais autorizam emissão ou acesso. Não expor o comparador por uma rota nem aceitar declarações de autenticidade do navegador.
 - A [referência de criação de assinatura](https://docs.asaas.com/reference/criar-nova-assinatura) orienta o formato proposto. A aceitação pelo provedor de um único pagamento e a confirmação de Pix Automático desligado continuam pendentes. Se o limite não puder ser garantido, parar. Nunca substituir por recorrência ilimitada nem usar outra forma de pagamento automaticamente.
 - No [ensaio SQL](../../../ops/independent/review/pix-pilot-rehearsal.sql) em QA, 12 tentativas resultaram em uma reserva temporária e 11 recusas, incluindo a repetição. A transação foi revertida. O teste foi sequencial, sem dados de produção ou migração persistente. Um teste real ainda exigirá controle durável de consumo único e conciliação de qualquer resposta ambígua antes de nova tentativa.
-- Próximos controles abrangem identificação segregada, situação bancária, rastreio de entrega, autorização específica de emissão e reconciliação do ciclo. Um Pix único não comprova renovação. O agendamento definitivo depende da separação comprovada dos processadores e do tratamento dos eventos do legado.
+- Próximos controles abrangem identificação segregada, rastreio de entrega, autorização específica de emissão e reconciliação do ciclo. Um Pix único não comprova renovação. O agendamento definitivo depende da separação comprovada dos processadores e do tratamento dos eventos do legado.
 
 A reversão do pacote de revisão é feita por reversão do commit de integração na branch independente. Nenhum código de checkout, regra de banco, agendamento ou serviço hospedado foi alterado por este pacote.

@@ -136,7 +136,7 @@ const p0Titles=Object.freeze({
  "owner-authorized-paid-pilot":"Sua autorização final de lançamento",
 });
 const upcoming=Object.freeze({
- "5":"Confirmar cadastro bancário e empresa exclusiva, conferir a primeira entrega e obter autorização antes de emitir qualquer cobrança.",
+ "5":"Verificar o vínculo da empresa exclusiva, acompanhar a primeira entrega e obter autorização antes de emitir qualquer cobrança.",
  "6":"Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado.",
  "7":"Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos.",
  "8":"Conferir oito requisitos, autorizar e publicar o beta por convite.",
@@ -184,6 +184,9 @@ function reviewedFacts(step) {
    if(r.commercial_registration_accepted===true && r.commercial_webhook_enabled===true &&
       r.legacy_retained===true && r.both_hooks_unpenalized===true && r.authenticated_delivery_confirmed===false)
      facts.push("Arcovya e DentalFlow ativos no Asaas, sem eventos penalizados na consulta. Falta comprovar a primeira entrega autenticada ao Arcovya.");
+   if(r.bank_account_review==="APPROVED" && r.invoice_links_distinct===4 &&
+      r.bank_review_at==="2026-12-15T19:33:00-04:00" && r.contract_identity_rechecked_in_bank_review===false)
+     facts.push("Cadastro bancário aprovado e quatro links distintos na auditoria de 15/12. A identidade do contrato foi conferida em uma consulta anterior.");
    if(r.production_worker_manual_cycle_ok===true && r.production_worker_scheduled===false)
      facts.push("O processador comercial concluiu um ciclo manual. O agendamento permanece desligado.");
    const trial=r.qa_temporary_reservation;

@@ -378,7 +378,7 @@
           "queue_open_at_review": 0,
           "real_activation_authorized": false,
           "outstanding": [
-            "Confirmar dados bancários, oferta, empresa segregada e vínculo exclusivo antes de solicitar autorização de emissão",
+            "Confirmar oferta, empresa segregada e vínculo exclusivo antes de solicitar autorização de emissão",
             "Conciliar a primeira entrega autenticada e persistida com o provedor e testar o ciclo financeiro autorizado",
             "Validar agendamento exclusivo, continuidade do legado e aceite financeiro final"
           ],
@@ -405,7 +405,11 @@
             "refused": 11,
             "retry_blocked": true,
             "rolled_back": true
-          }
+          },
+          "bank_account_review": "APPROVED",
+          "invoice_links_distinct": 4,
+          "bank_review_at": "2026-12-15T19:33:00-04:00",
+          "contract_identity_rechecked_in_bank_review": false
         },
         "verified_substeps": [
           {

@@ -200,6 +200,7 @@ test("active hooks and a simulated reservation prove neither receipt nor a sale"
  const facts=a.stages[4].verification.join(" ");
  assert.match(facts,/Falta comprovar a primeira entrega/);
  assert.match(facts,/ciclo manual/);
+ assert.match(facts,/Cadastro bancário aprovado/);
  assert.match(facts,/11 tentativas/);
  assert.doesNotMatch(facts,/cadastrado e desativado/);
  assert.equal(a.stages[4].status,"pending");
@@ -212,6 +213,8 @@ test("active hooks and a simulated reservation prove neither receipt nor a sale"
    delete incomplete.plan.steps[4].checkpoint.independent_review.qa_temporary_reservation[key];
    assert.ok(!buildMasterDashboard(incomplete).stages[4].verification.join(" ").includes("11 tentativas"));
  }
+ review.bank_account_review="PENDING";
+ assert.doesNotMatch(buildMasterDashboard(d).stages[4].verification.join(" "),/Cadastro bancário aprovado/);
  review.production_worker_manual_cycle_ok=false;
  review.commercial_webhook_enabled=false;
  review.pilot_issued=true;
