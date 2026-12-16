@@ -21,18 +21,26 @@ function sample() {
   const proposed = { customer:ids.customer, externalReference:"dentalflow:subscription:" + ids.subscription,
     billingType:"PIX", value:5, cycle:"MONTHLY", nextDueDate:policy.dueDate, maxPayments:1,
     pixAutomaticAuthorizationMode:"DISABLED" };
-  const binding = { environment:"production", customer:ids.customer, subscription:ids.subscription,
+  const binding = { ...ids, environment:"production",
     invoice:"pay_fixture", contract:"sub_fixture", dueDate:policy.dueDate };
   const payment = { id:binding.invoice, customer:ids.customer, subscription:binding.contract,
+    externalReference:proposed.externalReference, invoiceUrl:"https://www.asaas.com/i/fixture",
     value:5, dueDate:policy.dueDate, status:"RECEIVED", deleted:false, billingType:"PIX" };
-  const readback = { environment:"production", complete:true, subscription:{ ...proposed,id:binding.contract },
-    payments:[payment] };
-  const event = { environment:"production", authenticated:true, persisted:true,
-    event:"PAYMENT_RECEIVED", distinctLedgerEntries:1, payment:{...payment} };
-  return { policy,inventory,clock,proposed,binding,readback,event };
+  const readback = { environment:"production", complete:true, hasMore:false, totalCount:1,
+    customer:{id:ids.customer, externalReference:inventory.candidate.companyReference, deleted:false},
+    subscription:{ ...proposed,id:binding.contract,deleted:false },
+    payments:[payment], payment:{...payment} };
+  const event = { environment:"production", authenticated:true, persisted:true, provider:"asaas",
+    source:"webhook", provider_event_id:"evt_fixture",deliveryId:"evt_fixture", status:"processed",
+    event_type:"PAYMENT_RECEIVED", distinctLedgerEntries:1, ledgerPaymentId:binding.invoice,
+    payload:{paymentId:binding.invoice,subscriptionId:binding.contract,
+      customerId:ids.customer,externalReference:proposed.externalReference} };
+  const reservation = structuredClone({policy,inventory,clock,proposed,issueApproved:true,
+    committed:true,consumedAt:clock.now});
+  return { policy,inventory,clock,proposed,binding,readback,event,reservation };
 }
 const preview = x=>reviewPixPilot(x.policy,x.inventory,x.clock,x.proposed);
-const receipt = x=>reviewPixReceipt(x.binding,x.readback,x.event);
+const receipt = x=>reviewPixReceipt(x.binding,x.readback,x.event,x.reservation);
 const locked = { issue:false,grantAccess:false,openSales:false };
 function denyEach(operation, select, mutations) {
   for (const [key,values] of Object.entries(mutations)) {
@@ -80,17 +88,41 @@ test("reject cents drift, automatic enrollment, second installment and any extra
   }
 });
 test("a second charge, incomplete provider inventory or foreign subscription blocks confirmation",()=>{
-  denyEach(receipt,x=>x.readback,{environment:["sandbox"],complete:[false],payments:[[],Array(2).fill(sample().event.payment)]});
+  denyEach(receipt,x=>x.readback,{environment:["sandbox"],complete:[false],totalCount:[0,2,"1"],hasMore:[true],
+    payments:[[],Array(2).fill(sample().readback.payment)]});
   denyEach(receipt,x=>x.readback.subscription,{id:["sub_previous"],customer:["cus_previous"],
-    billingType:["UNDEFINED"],externalReference:["other"],maxPayments:[2],cycle:["YEARLY"],
-    pixAutomaticAuthorizationMode:["ENABLED"],value:[5.01]});
-  denyEach(receipt,x=>x.event,{environment:["sandbox"],authenticated:[false],persisted:[false],
-    distinctLedgerEntries:[0,2],event:["PAYMENT_CONFIRMED","PAYMENT_CREATED"]});
-  for(const side of [x=>x.readback.payments[0],x=>x.event.payment]) {
+    billingType:["UNDEFINED"],externalReference:["other"],maxPayments:[2,null,"1"],cycle:["YEARLY"],
+    pixAutomaticAuthorizationMode:["ENABLED",null],value:[5.01],deleted:[true]});
+  denyEach(receipt,x=>x.readback.customer,{id:["cus_other"],externalReference:["other"],deleted:[true]});
+  for(const side of [x=>x.readback.payments[0],x=>x.readback.payment]) {
     denyEach(receipt,side,{id:["pay_other"],customer:["cus_previous"],subscription:["sub_previous"],
       value:[4.99,5.01],dueDate:["2030-05-18"],status:["PENDING","REFUNDED"],deleted:[true],
+      externalReference:["other"],invoiceUrl:["https://sandbox.asaas.com/i/fixture",
+        "https://www.asaas.com/i/other","https://www.asaas.com/i/fixture?extra=1"],
       billingType:["CREDIT_CARD"]});
   }
+});
+test("only a persisted webhook projection bound to its delivery and ledger matches",()=>{
+  denyEach(receipt,x=>x.event,{environment:["sandbox"],authenticated:[false],persisted:[false],
+    status:["ignored","received","failed"],provider:["other"],source:["recovery"],
+    provider_event_id:["evt_other"],deliveryId:["evt_other"],ledgerPaymentId:["pay_other"],
+    distinctLedgerEntries:[0,2],event_type:["PAYMENT_CONFIRMED","PAYMENT_CREATED"]});
+  denyEach(receipt,x=>x.event.payload,{paymentId:["pay_other"],customerId:["cus_other"],
+    subscriptionId:["sub_other"],externalReference:["other"]});
+  const x=sample();
+  x.event.deliveryId=x.event.provider_event_id="evt_reconcile_fixture";
+  assert.throws(()=>receipt(x),/RECEIPT/);
+});
+test("settlement remains bound to the independently reserved identities and original window",()=>{
+  denyEach(receipt,x=>x.reservation,{issueApproved:[false],committed:[false],consumedAt:[0,151]});
+  denyEach(receipt,x=>x.binding,{owner:[sample().policy.clinic],clinic:[sample().policy.owner],
+    customer:["cus_previous"],subscription:[sample().policy.owner],dueDate:["2030-05-18"]});
+  denyEach(receipt,x=>x.reservation.inventory.candidate,{master:[true],courtesy:[true],pilotOnly:[false]});
+  denyEach(receipt,x=>x.reservation.inventory,{excluded:[["sub_fixture"],["pay_fixture"]]});
+  denyEach(receipt,x=>x.reservation.policy,{expiresAt:[150],cents:[501]});
+  const x=sample();
+  delete x.reservation;
+  assert.throws(()=>receipt(x),/RESERVATION/);
 });
 test("the dry comparison has no transports and the database exercise writes only to temporary tables",()=>{
   const source=readFileSync(new URL("./pix-pilot.mjs",import.meta.url),"utf8");

@@ -58,6 +58,14 @@ O [retorno do cliente](https://docs.asaas.com/docs/redirecionamento-apos-o-pagam
 - Antes da ativação, validar banco e arquivos com recuperação isolada, credenciais e dados separados do QA, consentimentos, limites, contatos, alertas e interrupção de novas vendas. O cadastro bancário, a homologação real e a autorização para vender são verificações distintas.
 - Manter o serviço anterior processando o contrato até confirmar a transferência. Definir um único processador responsável por cada contrato, conferir referências, duplicidade e corte de filas. Não ativar o endereço de espera.
 
+## Conferência do Pix de homologação em 16/12
+
+O comparador de recibo recebe quatro fontes internas independentes. O vínculo identifica a empresa, o titular, o cliente, a assinatura e a fatura. A leitura do provedor reúne cliente, assinatura, listagem completa e consulta individual da fatura. O registro da caixa de entrada guarda os identificadores mínimos de entrega, cruzados com o lançamento e a origem autenticada. A reserva preserva a política e o inventário de antes do consumo, com prova independente da autorização e do instante de confirmação. Esses dados não devem vir de formulário nem ser impressos.
+
+Um evento de recuperação interna, uma lista parcial ou um link divergente impedem a confirmação. A ausência de `maxPayments` também impede a confirmação. Não inferir o limite pela contagem atual de faturas. Quatro consultas em assinaturas anteriores do Sandbox, de outros meios de pagamento, não retornaram esse campo. Elas não comprovam como o provedor responderia ao pedido de um único Pix. O destino financeiro do QA permaneceu ativo e esse diagnóstico não criou dados no provedor.
+
+O [ensaio simultâneo](../review/test_pix_claim.py) usa um PostgreSQL descartável, sem TCP, com diretório de dados e socket privados. As doze sessões devem aguardar o mesmo bloqueio antes da liberação. A verificação exige uma única reserva confirmada e recusa de repetição após reinicialização. O ensaio inicial de QA continua separado. O [modelo de teste](../review/pix-claim-fixture.sql) não integra migrações nem cria permissão de emissão. A aplicação comercial continua sem uma reserva habilitada para o piloto. Em caso de resposta ambígua do provedor, suspender qualquer nova tentativa e conciliar a referência original.
+
 ## Testes locais sem rede externa
 
 Na pasta deste documento, executar `node --test prelaunch.test.mjs` e `python3 -B -m unittest test_asaas test_https_prelaunch`. A suíte compara a lista de eventos ao contrato de pré-validação do servidor existente e usa apenas dados fictícios.

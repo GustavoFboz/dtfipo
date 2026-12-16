@@ -57,29 +57,54 @@ export function reviewPixPilot(policy, inventory, clock, proposed) {
   return Object.freeze({ ...closed, scopeMatches:true, cents:500, maxPayments:1, automatic:false });
 }
 
-// Compare one independently read invoice with an authenticated stored event.
-// Only aggregate evidence leaves this comparison. A second installment, payment
-// link, legacy contract, browser redirect or event alone cannot prove settlement.
-export function reviewPixReceipt(binding, readback, event) {
+// The reservation is a trusted audit snapshot from the time of the claim, not
+// the current inventory. This check never writes, consumes or issues a grant.
+// The inbox stores identifiers, not a copy of the provider's invoice.
+export function reviewPixReceipt(binding, readback, event, reservation) {
+  check(reservation?.issueApproved === true && reservation.committed === true &&
+        Number.isSafeInteger(reservation.consumedAt) &&
+        reservation.consumedAt === reservation.clock?.now, "RESERVATION");
+  const { policy, inventory, clock, proposed } = reservation;
+  reviewPixPilot(policy, inventory, clock, proposed);
+  const reference = "dentalflow:subscription:" + policy.subscription;
+  check(binding?.owner === policy.owner && binding.clinic === policy.clinic &&
+        binding.subscription === policy.subscription && binding.customer === policy.customer &&
+        binding.dueDate === policy.dueDate && !inventory.excluded.includes(binding.contract) &&
+        !inventory.excluded.includes(binding.invoice), "RESERVATION_LINK");
   check(binding?.environment === "production" && typeof binding.customer === "string" &&
         /^cus_[A-Za-z0-9]+$/.test(binding.customer) && typeof binding.contract === "string" &&
         /^sub_[A-Za-z0-9]+$/.test(binding.contract) && typeof binding.invoice === "string" &&
         /^pay_[A-Za-z0-9_]+$/.test(binding.invoice) && typeof binding.subscription === "string" &&
         uuid.test(binding.subscription), "BINDING");
   check(readback?.environment === "production" && readback.complete === true &&
+        readback.totalCount === 1 && readback.hasMore === false &&
+        readback.customer?.id === policy.customer && readback.customer.deleted === false &&
+        readback.customer.externalReference === inventory.candidate.companyReference &&
         readback.subscription?.id === binding.contract &&
+        readback.subscription.deleted === false &&
         readback.subscription.customer === binding.customer &&
-        readback.subscription.externalReference === "dentalflow:subscription:" + binding.subscription &&
+        readback.subscription.externalReference === reference &&
         readback.subscription.value === 5 && readback.subscription.billingType === "PIX" &&
         readback.subscription.cycle === "MONTHLY" && readback.subscription.maxPayments === 1 &&
         readback.subscription.pixAutomaticAuthorizationMode === "DISABLED" &&
         Array.isArray(readback.payments) && readback.payments.length === 1, "READBACK");
-  check(event?.environment === "production" && event.authenticated === true &&
-        event.persisted === true && event.event === "PAYMENT_RECEIVED" &&
-        event.distinctLedgerEntries === 1, "RECEIPT");
-  for (const p of [readback.payments[0],event.payment]) {
+  check(event?.environment === "production" && event.provider === "asaas" &&
+        event.authenticated === true && event.persisted === true && event.source === "webhook" &&
+        typeof event.provider_event_id === "string" && /^evt_[A-Za-z0-9&_-]{1,150}$/.test(event.provider_event_id) &&
+        !event.provider_event_id.startsWith("evt_reconcile_") &&
+        event.provider_event_id === event.deliveryId &&
+        event.event_type === "PAYMENT_RECEIVED" && event.status === "processed" &&
+        event.distinctLedgerEntries === 1 && event.ledgerPaymentId === binding.invoice &&
+        event.payload?.paymentId === binding.invoice && event.payload.subscriptionId === binding.contract &&
+        event.payload.customerId === policy.customer && event.payload.externalReference === reference, "RECEIPT");
+  // Compare the complete subscription list with a separate GET of the payment.
+  // Missing limits, unknown modes and links outside production stay unverified.
+  for (const p of [readback.payments[0],readback.payment]) {
     check(p?.id === binding.invoice && p.subscription === binding.contract &&
           p.customer === binding.customer && p.value === 5 && p.billingType === "PIX" &&
+          p.externalReference === reference && typeof p.invoiceUrl === "string" &&
+          /^https:\/\/www\.asaas\.com\/i\/[A-Za-z0-9_-]+\/?$/.test(p.invoiceUrl) &&
+          p.invoiceUrl === readback.payments[0].invoiceUrl &&
           p.dueDate === day(binding.dueDate) && p.status === "RECEIVED" && p.deleted === false, "MISMATCH");
   }
   return Object.freeze({ ...closed, receiptMatches:true });
