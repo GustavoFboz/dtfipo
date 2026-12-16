@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { checkRouterCache } from "./check-router-cache.mjs";
+
+checkRouterCache();
 
 const sourcePath = "scripts/check-desktop-offline-regressions.mjs";
 const tauriPath = "src-tauri/tauri.conf.json";
