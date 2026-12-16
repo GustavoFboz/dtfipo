@@ -3,13 +3,13 @@
   "target": "web-paid-invite-only",
   "branch": "hostinger/independent",
   "recorded_at": "2026-12-15",
-  "audited_code_sha": "3705add91b033b3ec99a77e68526fb51f66eab68",
+  "audited_code_sha": "4e8b8eaae82102b9b7727b3190dea80859cd5644",
   "release_state": "not_published",
   "release_url": null,
   "beta_approval_status": "pending",
   "historical_formal_accepted": "13/23",
   "historical_technical_progress_percent": 94.06,
-  "note": "Acesso comercial restrito. O SHA de referência identifica a correção publicada. A conferência dos arquivos servidos e a reversão na hospedagem permanecem pendentes. As provas de QA e os controles técnicos de admissão não autorizam vendas.",
+  "note": "Etapa 7 aceita no escopo de publicação restrita, reversão isolada na VPS e recuperação lógica com conferência de anexos. Sem aprovação de vendas ou recuperação integral dos serviços gerenciados.",
   "steps": [
     {
       "id": 1,
@@ -636,8 +636,8 @@
       "id": 7,
       "code": "staging-deploy-rollback",
       "name": "Ensaiar publicação, comparação de SHA e reversão",
-      "status": "pending",
-      "owner_action": "Conferir os artefatos Web e servidor. Executar a reversão em hospedagem de testes e restaurar a base e os anexos em isolamento.",
+      "status": "done",
+      "owner_action": "Nenhuma para o aceite delimitado da hospedagem.",
       "definition_of_done": "Staging totalmente separado, sem secrets/copied cron de produção, com testes Web funcionais, SHA de frontend/backend provado, rollback real da hospedagem ensaiado; sem tocar dados de produção.",
       "evidence": [
         "https://github.com/GustavoFboz/dtfipo/pull/284",
@@ -648,7 +648,9 @@
         "https://github.com/GustavoFboz/dtfipo/pull/305",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/49615565509",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/49615565503",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/49624803987"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49624803987",
+        "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751154978",
+        "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751290210"
       ],
       "checkpoint": {
         "ephemeral_host_rollback": {
@@ -668,15 +670,11 @@
           "asaas_invoked": false,
           "clinical_data_used": false
         },
-        "remaining": [
-          "Comparar a revisão e a integridade dos arquivos de frontend e backend servidos",
-          "Reverter a versão em hospedagem de homologação e conferir Web, autenticação e API após a reversão",
-          "Comprovar restauração atual do banco e dos objetos com comparação do conteúdo"
-        ],
+        "remaining": [],
         "independent_review": {
           "date": "2026-12-15",
           "verified_release_baseline": true,
-          "host_parity_verified": false,
+          "host_parity_verified": true,
           "production_cutover": false,
           "restricted_commercial_host": true,
           "qa_isolated": true,
@@ -694,9 +692,10 @@
             "courtesy_checks_validated": 3,
             "isolated_copy_compared": false
           },
-          "hosted_rollback_verified": false,
+          "hosted_rollback_verified": true,
           "full_restore_verified": false,
-          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md"
+          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md",
+          "hosted_scoped_acceptance": true
         },
         "verified_substeps": [
           {
@@ -706,8 +705,41 @@
               "https://github.com/GustavoFboz/dtfipo/pull/305",
               "https://github.com/GustavoFboz/dtfipo/actions/runs/49624803987"
             ]
+          },
+          {
+            "id": "hosted-2",
+            "evidence": [
+              "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751154978",
+              "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751290210"
+            ]
+          },
+          {
+            "id": "hosted-3",
+            "evidence": [
+              "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751154978",
+              "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751290210"
+            ]
+          },
+          {
+            "id": "hosted-4",
+            "evidence": [
+              "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751154978",
+              "https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751290210"
+            ]
           }
-        ]
+        ],
+        "hosted_acceptance_scope": {
+          "source": "owner-provided terminal screenshots",
+          "revision": "4e8b8eaae82102b9b7727b3190dea80859cd5644",
+          "frontend_assets_checked": 241,
+          "isolated_rollback_checks": 723,
+          "logical_database_restore": true,
+          "object_hash_verification": true,
+          "managed_services_restore_verified": false,
+          "live_qa_pointer_changed": false,
+          "authenticated_rollback_verified": false,
+          "production_sales_authorized": false
+        }
       }
     },
     {
