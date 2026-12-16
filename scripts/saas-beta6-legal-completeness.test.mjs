@@ -40,7 +40,7 @@ test("legal phase6 documentation is comprehensive but does NOT silently authoriz
     assert.ok(read(gate.evidence).includes(msg)); assert.ok(rehearsal.includes(msg));
   }
   assert.equal(steps.steps.find(x=>x.id===6)?.status,"pending");
-  assert.equal(steps.steps.filter(x=>x.status==="done").length,4);
+  assert.deepEqual(steps.steps.filter(x=>x.status==="done").map(x=>x.id),[1,2,3,4,7]);
   assert.equal(steps.release_state,"not_published");
   assert.equal(readiness.production_changes_authorized,false);
   assert.equal(readiness.checks.filter(x=>x.status==="verified").length,0);
@@ -136,7 +136,7 @@ test("sole-person CPF provider is documented with minimal, secure collection and
   assert.match(checklist,/Decreto 7\.962\/2013/);
   assert.match(checklist,/NFS-e/);
   assert.equal(steps.steps.find(x=>x.id===6).status,"pending");
-  assert.equal(steps.steps.filter(x=>x.status==="done").length,4);
+  assert.deepEqual(steps.steps.filter(x=>x.status==="done").map(x=>x.id),[1,2,3,4,7]);
 });
 
 

@@ -64,6 +64,7 @@ test("individual real Sandbox/hosting substeps update each round without pretend
   {id:"provider-1",evidence:["https://github.com/GustavoFboz/dtfipo/actions/runs/123456"]},
  ];
  data.plan.steps[6].status="pending";
+ data.plan.steps[6].checkpoint.independent_review.hosted_scoped_acceptance=false;
  data.plan.steps[6].checkpoint.verified_substeps=[
   {id:"hosted-1",evidence:["https://github.com/GustavoFboz/dtfipo/issues/241#issuecomment-123"]},
  ];
@@ -72,7 +73,9 @@ test("individual real Sandbox/hosting substeps update each round without pretend
  assert.equal(updated.stages[6].substeps.find(x=>x.id==="hosted-1").status,"done");
  assert.equal(updated.stages[4].status,"pending");
  assert.equal(updated.stages[6].status,"pending");
- assert.equal(updated.primary.percent,sources.plan.steps.filter(x=>x.status==="done").length/8*100);
+ assert.equal(updated.primary.completed,4);
+ assert.equal(updated.primary.percent,50);
+ assert.equal(updated.stages[6].verification.some(t=>t.includes("recuperação lógica")),false);
  assert.equal(updated.primary.sales_authorized,false);
 });
 
@@ -163,4 +166,28 @@ test("a catalog baseline never certifies rollback, stored bytes or a release",()
     delete incomplete.plan.steps[6].checkpoint.independent_review.catalog_review[key];
     assert.equal(findFact(buildMasterDashboard(incomplete)),false);
  }
+});
+
+test("hosted evidence keeps the tested scope separate from final sales and managed recovery",()=>{
+ const data=copy();
+ const phase=data.plan.steps[6];
+ const scope=phase.checkpoint.hosted_acceptance_scope;
+ assert.equal(scope.revision,data.plan.audited_code_sha);
+ assert.equal(scope.logical_database_restore,true);
+ assert.equal(scope.object_hash_verification,true);
+ assert.equal(scope.isolated_rollback_checks,3*scope.frontend_assets_checked);
+ assert.ok(scope.frontend_assets_checked>0);
+ for(const flag of ["production_sales_authorized","managed_services_restore_verified",
+   "live_qa_pointer_changed","authenticated_rollback_verified"]) assert.equal(scope[flag],false);
+ assert.equal(phase.checkpoint.independent_review.full_restore_verified,false);
+ assert.deepEqual(phase.checkpoint.verified_substeps.map(x=>x.id),
+   ["hosted-1","hosted-2","hosted-3","hosted-4"]);
+ for(const item of phase.checkpoint.verified_substeps){
+   assert.ok(item.evidence.length>0 && item.evidence.every(e=>phase.evidence.includes(e)));
+ }
+ phase.status="pending";
+ const partial=buildMasterDashboard(data);
+ assert.equal(partial.stages[6].verification.some(x=>x.includes("recuperação lógica")),false);
+ assert.equal(partial.primary.percent,50);
+ assert.equal(partial.primary.sales_authorized,false);
 });
