@@ -1,5 +1,7 @@
 import "../ops/independent/production/pix-pilot.test.mjs";
-import {readFileSync} from "node:fs";
+import {readFileSync, readdirSync, existsSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 
@@ -7,6 +9,21 @@ const read = relative => readFileSync(new URL(relative, import.meta.url), "utf8"
 const sql = read("../docs/saas/sql/stage-05-lifecycle-rehearsal.sql");
 const checkout = read("../src/lib/billing/asaas-checkout.server.ts");
 const worker = read("../src/lib/billing/asaas-webhook.server.ts");
+
+const pgRoot = "/usr/lib/postgresql";
+const isolatedPg = process.platform === "linux" && process.getuid() !== 0 &&
+  existsSync(pgRoot) && readdirSync(pgRoot).some(dir => existsSync(pgRoot+"/"+dir+"/bin/initdb"));
+test("12 blocked PostgreSQL writers consume one Pix reservation and cannot replay after restart", {
+  skip: !isolatedPg && process.env.GITHUB_ACTIONS !== "true" ? "requires local non-root PostgreSQL tools" : false,
+}, () => {
+  assert.ok(isolatedPg, "CI requires an isolated PostgreSQL installation");
+  const filename = fileURLToPath(new URL("../ops/independent/review/test_pix_claim.py", import.meta.url));
+  const proof = execFileSync("python3", ["-I", "-B", filename], {
+    env: { PATH:"/usr/bin:/bin" }, timeout:90_000, encoding:"utf8",
+  }).trim();
+  assert.match(proof, /^PIX_CLAIM_OK PostgreSQL [0-9.]+ waiting=12 committed=1 denied=11 replay_after_restart=blocked$/);
+  console.log(proof);
+});
 
 test("financial stage5 negative controls run only in a rolled-back disposable transaction",()=>{
   assert.match(sql,/\nbegin;\s*do \${2}/i);
