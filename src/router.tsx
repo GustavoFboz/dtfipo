@@ -5,6 +5,7 @@ import { routeTree } from "./routeTree.gen";
 import { installTombstoneGuard } from "@/lib/optimistic";
 import { isDentalFlowDesktop } from "@/lib/desktop-local";
 import { installDesktopRuntimeOptimizations } from "@/lib/desktop-runtime-optimizations";
+import { routerQueryGcTime } from "@/lib/router-query-cache";
 
 function isStaleAssetError(error: Error) {
   return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|dynamically imported module|ChunkLoadError/i.test(
@@ -83,7 +84,7 @@ export const getRouter = () => {
         // de retorno de conexão. Deixar o React Query refazer tudo em paralelo no
         // reconnect criava uma tempestade de leituras exatamente após sleep/idle.
         staleTime: desktop ? 5 * 60_000 : 60_000,
-        gcTime: desktop ? 30 * 60_000 : 15 * 60_000,
+        gcTime: routerQueryGcTime(desktop),
         refetchOnMount: false,
         refetchOnReconnect: desktop ? false : "always",
         refetchOnWindowFocus: false,
