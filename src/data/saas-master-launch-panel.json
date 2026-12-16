@@ -34,7 +34,7 @@
     {
       "stage": 5,
       "title": "Validar cobrança, renovação, cancelamento e bloqueios",
-      "action": "Revisar preço de entrada e cadastro bancário. Validar o recebimento e o ciclo real somente após autorização."
+      "action": "Confirmar cadastro bancário e empresa exclusiva, conferir a primeira entrega e obter autorização antes de emitir qualquer cobrança."
     },
     {
       "stage": 6,
@@ -118,8 +118,10 @@
       "status": "pending",
       "brief": "Webhooks idempotentes, plano/valor, cobrança, renovação, cancelamento, atraso, reativação, bloqueio de acesso, worker e desligamento de novas vendas verificados sem cobrança indevida.",
       "verification": [
-        "Contrato anterior conciliado e preservado. O Lovable continua responsável pelos avisos.",
-        "Webhook comercial cadastrado e desativado. A entrega autenticada ainda precisa de confirmação."
+        "Contrato anterior conciliado e preservado. O Lovable segue responsável pelo contrato legado.",
+        "Arcovya e DentalFlow ativos no Asaas, sem eventos penalizados na consulta. Falta comprovar a primeira entrega autenticada ao Arcovya.",
+        "O processador comercial concluiu um ciclo manual. O agendamento permanece desligado.",
+        "Ensaio de um Pix manual de R$ 5,00 em QA. Uma reserva simulada passou e 11 tentativas foram recusadas. Empresa por vincular, sem emissão real."
       ],
       "substeps": [
         {
@@ -153,7 +155,7 @@
           "status": "pending"
         }
       ],
-      "next_action": "Revisar preço de entrada e cadastro bancário. Validar o recebimento e o ciclo real somente após autorização.",
+      "next_action": "Confirmar cadastro bancário e empresa exclusiva, conferir a primeira entrega e obter autorização antes de emitir qualquer cobrança.",
       "requires_owner": true
     },
     {

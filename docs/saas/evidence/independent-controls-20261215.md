@@ -19,7 +19,7 @@ Esta comprovação cobre o controle técnico L09. Os documentos continuam em min
 
 ## Cobrança e continuidade
 
-O provedor aceitou o novo cadastro após a correção de HTTPS. O cadastro anterior segue ativo. O novo está desligado e tem os mesmos 13 tipos de aviso. Conciliação do contrato e dos links concluída no escopo consultado. A produção independente não recebeu entrega comprovada.
+O provedor aceitou o novo cadastro após a correção de HTTPS. O cadastro anterior segue ativo. Na primeira conferência, o novo cadastro estava desligado e tinha os mesmos 13 tipos de aviso. A situação atual consta na atualização abaixo. Conciliação do contrato e dos links concluída no escopo consultado. A produção independente não recebeu entrega comprovada.
 
 O [CI do recebimento isolado](https://github.com/GustavoFboz/dtfipo/actions/runs/49626830293) aprovou a [PR 306](https://github.com/GustavoFboz/dtfipo/pull/306). A verificação sem rede simulou duas entregas por tipo. As 26 chamadas produziram 13 entradas em memória. O modo é optativo, bloqueia o cliente financeiro e exige uma resposta booleana da função de armazenamento. A função comercial tem chave única por provedor, ambiente e evento. A simulação não equivale a uma entrega real. Não transferir o contrato nem iniciar outro processador antes da conciliação da fila, da revisão da oferta e da autorização.
 
@@ -47,3 +47,17 @@ Os [testes do comparador](../../../ops/independent/review/check-restore.test.mjs
 ## Aceite delimitado da etapa 7 — 15/12/2026
 
 Capturas do responsável: [backup e reversão](https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751154978), [publicação consolidada](https://github.com/GustavoFboz/dtfipo/pull/308#issuecomment-7751290210). Revisão publicada `4e8b8eaae82102b9b7727b3190dea80859cd5644`, 241 artefatos comparados, 723 verificações durante reversão isolada QA, dois bancos restaurados em contêiner sem rede e quatro objetos recuperados com SHA-256. Cópias externas verificadas. HTTPS comercial e QA HTTP 200; webhook sem credenciais 503. Não se afirma recuperação integral dos serviços gerenciados, comparação completa do catálogo restaurado, reversão do ponteiro QA ativo, nem autenticação real durante o ensaio isolado. O aceite cobre o escopo da etapa 7 e não altera P0, aprovação jurídica ou autorização de venda.
+
+## Atualização financeira de 15/12/2026 · etapa 5 em andamento
+
+Na conferência do painel do Asaas, Arcovya e DentalFlow Produção apareciam ativos com zero eventos penalizados. A consulta de [inventário comercial](../../../ops/independent/review/pix-pilot-inventory.sql), somente leitura, confirmou a exigência de convite e a pausa do checkout, a cortesia sem vínculo externo e a ausência de operações, pagamentos, checkouts e eventos comerciais. O primeiro ciclo manual do processador foi registrado às 20h11 de Manaus. O comprovante operacional indica agendamento comercial desligado. Manter o legado sob seu processador atual. Não há comprovação de entrega autenticada nem aprovação de vendas.
+
+### Piloto isolado
+
+- Preparação limitada a um Pix manual de R$ 5,00 em empresa exclusiva ainda não vinculada. Sem mudança de preço, cadastro de cliente, autorização de débito, emissão ou liberação de acesso. A assinatura legada, a cortesia e o Master ficam excluídos.
+- O [comparador local](../../../ops/independent/production/pix-pilot.mjs) recebe uma política, um inventário independente e um relógio confiável. Confere a proposta inteira, a origem e o vínculo. O confronto de recibo exige uma leitura completa normalizada, um evento autenticado e persistido e um único lançamento. Falta de prova interrompe a comparação. Os retornos jamais autorizam emissão ou acesso. Não expor o comparador por uma rota nem aceitar declarações de autenticidade do navegador.
+- A [referência de criação de assinatura](https://docs.asaas.com/reference/criar-nova-assinatura) orienta o formato proposto. A aceitação pelo provedor de um único pagamento e a confirmação de Pix Automático desligado continuam pendentes. Se o limite não puder ser garantido, parar. Nunca substituir por recorrência ilimitada nem usar outra forma de pagamento automaticamente.
+- No [ensaio SQL](../../../ops/independent/review/pix-pilot-rehearsal.sql) em QA, 12 tentativas resultaram em uma reserva temporária e 11 recusas, incluindo a repetição. A transação foi revertida. O teste foi sequencial, sem dados de produção ou migração persistente. Um teste real ainda exigirá controle durável de consumo único e conciliação de qualquer resposta ambígua antes de nova tentativa.
+- Próximos controles abrangem identificação segregada, situação bancária, rastreio de entrega, autorização específica de emissão e reconciliação do ciclo. Um Pix único não comprova renovação. O agendamento definitivo depende da separação comprovada dos processadores e do tratamento dos eventos do legado.
+
+A reversão do pacote de revisão é feita por reversão do commit de integração na branch independente. Nenhum código de checkout, regra de banco, agendamento ou serviço hospedado foi alterado por este pacote.

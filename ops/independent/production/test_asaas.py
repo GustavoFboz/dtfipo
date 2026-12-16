@@ -75,6 +75,43 @@ class Safety(unittest.TestCase):
             with self.assertRaises(a.Stop):
                 f.run()
             self.assertEqual(f.writes,0)
+    def active_pair(self):
+        f=Fixture()
+        f.old['events']=list(a.EVENTS)
+        f.hooks.append(dict(id='current',url=a.TARGET,enabled=True,interrupted=False,
+                            apiVersion=3,sendType='SEQUENTIALLY',events=list(a.EVENTS)))
+        return f
+    def test_two_live_receivers_only_in_read_mode(self):
+        f=self.active_pair()
+        a.inspect(f,TOKEN,f.report,f.proof)
+        self.assertEqual((f.report['legacy'],f.report['target']),('ENABLED','ENABLED'))
+        self.assertEqual(f.report['target_events'],f.report['legacy_events'])
+        self.assertEqual(f.report['target_events']['matched'],13)
+        self.assertEqual(f.report['delivery'],'UNVERIFIED')
+        self.assertEqual(f.report['continuity']['identity'],'MATCH')
+        self.assertEqual(len(f.calls),4)
+        with self.assertRaisesRegex(a.Stop, 'TARGET_REVIEW'):
+            f.run()
+        self.assertEqual(f.writes,0)
+        for private in (a.TARGET,a.LEGACY,TOKEN,'sub_A','cus_B','pay_F'):
+            self.assertNotIn(private,json.dumps(f.report))
+    def test_active_target_is_exact_and_cannot_replace_legacy(self):
+        for changes in (dict(id='old'),dict(id=''),dict(interrupted=True),dict(events=list(a.EVENTS[:-1])),
+                        dict(events=[*a.EVENTS,a.EVENTS[0]]),dict(apiVersion=2),dict(sendType='NON_SEQUENTIALLY'),
+                        dict(url=a.TARGET+'/'),dict(url=a.TARGET.replace('://','://qa.')),dict(authToken='wrong')):
+            with self.subTest(changes=changes):
+                f=self.active_pair()
+                f.hooks[-1].update(changes)
+                with self.assertRaises(a.Stop):
+                    a.inspect(f,TOKEN,f.report,f.proof)
+                self.assertEqual(f.writes,0)
+        for change in (lambda f:f.old.update(enabled=False),lambda f:f.old.update(interrupted=True),
+                       lambda f:f.hooks[1].update(enabled=True),lambda f:f.hooks.append(dict(f.hooks[-1]))):
+            f=self.active_pair()
+            change(f)
+            with self.assertRaises(a.Stop):
+                a.inspect(f,TOKEN,f.report)
+            self.assertEqual(f.writes,0)
     def test_no_writes_by_default(self):
         f=Fixture()
         a.inspect(f,TOKEN,f.report)

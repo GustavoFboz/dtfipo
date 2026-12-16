@@ -191,3 +191,29 @@ test("hosted evidence keeps the tested scope separate from final sales and manag
  assert.equal(partial.primary.percent,50);
  assert.equal(partial.primary.sales_authorized,false);
 });
+
+test("active hooks and a simulated reservation prove neither receipt nor a sale",()=>{
+ const d=copy();
+ const stage=d.plan.steps[4];
+ const review=stage.checkpoint.independent_review;
+ const a=buildMasterDashboard(d);
+ const facts=a.stages[4].verification.join(" ");
+ assert.match(facts,/Falta comprovar a primeira entrega/);
+ assert.match(facts,/ciclo manual/);
+ assert.match(facts,/11 tentativas/);
+ assert.doesNotMatch(facts,/cadastrado e desativado/);
+ assert.equal(a.stages[4].status,"pending");
+ assert.equal(a.primary.sales_authorized,false);
+ assert.equal(a.primary.percent,62.5);
+ for(const id of ["provider-4","provider-5"])
+   assert.equal(a.stages[4].substeps.find(s=>s.id===id).status,"pending");
+ for(const key of Object.keys(review.qa_temporary_reservation)){
+   const incomplete=copy();
+   delete incomplete.plan.steps[4].checkpoint.independent_review.qa_temporary_reservation[key];
+   assert.ok(!buildMasterDashboard(incomplete).stages[4].verification.join(" ").includes("11 tentativas"));
+ }
+ review.production_worker_manual_cycle_ok=false;
+ review.commercial_webhook_enabled=false;
+ review.pilot_issued=true;
+ assert.doesNotMatch(buildMasterDashboard(d).stages[4].verification.join(" "),/11 tentativas|ciclo manual|Arcovya e DentalFlow ativos/);
+});

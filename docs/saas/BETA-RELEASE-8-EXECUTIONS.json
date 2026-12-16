@@ -299,7 +299,7 @@
       "code": "asaas-critical-lifecycle",
       "name": "Validar cobrança, renovação, cancelamento e bloqueios",
       "status": "pending",
-      "owner_action": "Aprovar a oferta e autorizar separadamente o ensaio financeiro real depois da validação do banco, do receptor e da estratégia de continuidade.",
+      "owner_action": "Preparação isolada permitida. Autorizar separadamente qualquer emissão real após revisão da empresa exclusiva, do cadastro bancário, da entrega e da continuidade.",
       "definition_of_done": "Webhooks idempotentes, plano/valor, cobrança, renovação, cancelamento, atraso, reativação, bloqueio de acesso, worker e desligamento de novas vendas verificados sem cobrança indevida.",
       "evidence": [
         "https://github.com/GustavoFboz/dtfipo/pull/282",
@@ -378,17 +378,34 @@
           "queue_open_at_review": 0,
           "real_activation_authorized": false,
           "outstanding": [
-            "Conferir a oferta comercial e o cadastro bancário",
-            "Validar a versão servida e a guarda financeira depois da publicação",
-            "Comprovar a entrega autenticada, processamento único, ciclo financeiro real e continuidade após autorização"
+            "Confirmar dados bancários, oferta, empresa segregada e vínculo exclusivo antes de solicitar autorização de emissão",
+            "Conciliar a primeira entrega autenticada e persistida com o provedor e testar o ciclo financeiro autorizado",
+            "Validar agendamento exclusivo, continuidade do legado e aceite financeiro final"
           ],
           "legacy_reconciled": true,
           "legacy_retained": true,
           "commercial_registration_accepted": true,
-          "commercial_webhook_enabled": false,
+          "commercial_webhook_enabled": true,
           "authenticated_delivery_confirmed": false,
           "sale_authorized": false,
-          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md"
+          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md",
+          "both_hooks_unpenalized": true,
+          "production_worker_manual_cycle_ok": true,
+          "production_worker_scheduled": false,
+          "commercial_checkout_paused": true,
+          "pilot_scope": "offline_only",
+          "pilot_amount_cents": 500,
+          "pilot_max_payments": 1,
+          "pilot_automatic": false,
+          "pilot_company_bound": false,
+          "pilot_issued": false,
+          "qa_temporary_reservation": {
+            "attempts": 12,
+            "matched": 1,
+            "refused": 11,
+            "retry_blocked": true,
+            "rolled_back": true
+          }
         },
         "verified_substeps": [
           {

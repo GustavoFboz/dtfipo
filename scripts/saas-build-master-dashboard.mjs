@@ -136,7 +136,7 @@ const p0Titles=Object.freeze({
  "owner-authorized-paid-pilot":"Sua autorização final de lançamento",
 });
 const upcoming=Object.freeze({
- "5":"Revisar preço de entrada e cadastro bancário. Validar o recebimento e o ciclo real somente após autorização.",
+ "5":"Confirmar cadastro bancário e empresa exclusiva, conferir a primeira entrega e obter autorização antes de emitir qualquer cobrança.",
  "6":"Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado.",
  "7":"Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos.",
  "8":"Conferir oito requisitos, autorizar e publicar o beta por convite.",
@@ -177,10 +177,22 @@ function reviewedFacts(step) {
  const facts=[];
  if(step.id===5) {
    if(r.legacy_reconciled===true && r.legacy_retained===true)
-     facts.push("Contrato anterior conciliado e preservado. O Lovable continua responsável pelos avisos.");
+     facts.push("Contrato anterior conciliado e preservado. O Lovable segue responsável pelo contrato legado.");
    if(r.commercial_registration_accepted===true && r.commercial_webhook_enabled===false &&
       r.authenticated_delivery_confirmed===false)
      facts.push("Webhook comercial cadastrado e desativado. A entrega autenticada ainda precisa de confirmação.");
+   if(r.commercial_registration_accepted===true && r.commercial_webhook_enabled===true &&
+      r.legacy_retained===true && r.both_hooks_unpenalized===true && r.authenticated_delivery_confirmed===false)
+     facts.push("Arcovya e DentalFlow ativos no Asaas, sem eventos penalizados na consulta. Falta comprovar a primeira entrega autenticada ao Arcovya.");
+   if(r.production_worker_manual_cycle_ok===true && r.production_worker_scheduled===false)
+     facts.push("O processador comercial concluiu um ciclo manual. O agendamento permanece desligado.");
+   const trial=r.qa_temporary_reservation;
+   if(r.pilot_scope==="offline_only" && r.pilot_amount_cents===500 && r.pilot_max_payments===1 &&
+      r.pilot_automatic===false && r.pilot_issued===false && r.pilot_company_bound===false &&
+      r.real_activation_authorized===false && r.sale_authorized===false && r.commercial_checkout_paused===true &&
+      trial?.attempts===12 && trial.matched===1 && trial.refused===11 && trial.retry_blocked===true &&
+      trial.rolled_back===true)
+     facts.push("Ensaio de um Pix manual de R$ 5,00 em QA. Uma reserva simulada passou e 11 tentativas foram recusadas. Empresa por vincular, sem emissão real.");
  }
  if(step.id===6){
    if(r.invite_and_pause_verified===true)
