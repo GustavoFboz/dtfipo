@@ -140,7 +140,12 @@ describe("Master dashboard UI across accounts and sessions", () => {
     expect(text()).toContain("0/8");
     expect(text()).toContain("1/13");
     expect(text()).toContain("Controles jurídicos e operacionais verificados");
-    expect(text()).toContain("Webhook comercial cadastrado e desativado");
+    expect(text()).not.toContain("Webhook comercial cadastrado e desativado");
+    expect(text()).toContain("Arcovya e DentalFlow ativos no Asaas");
+    expect(text()).toContain("Falta comprovar a primeira entrega autenticada");
+    expect(text()).toContain("Cadastro bancário aprovado");
+    expect(text()).toContain("O agendamento permanece desligado");
+    expect(text()).toContain("sem emissão real");
     expect(text()).toContain("O servidor recusou a entrada sem convite");
     expect(text()).toContain("homologação separada e conta Master com MFA");
     expect(text()).toContain("Beta não publicado");

@@ -1,6 +1,12 @@
 # Pré-lançamento isolado
 
-Este pacote serve para validar o domínio e conferir o cadastro do webhook desativado. Não contém instalador de cobrança. O servidor temporário não lê banco, dados de pacientes, tokens ou ambientes do serviço de homologação. O aplicativo comercial e seus agendadores continuam fechados.
+O domínio comercial já serve a aplicação restrita. As instruções de espera e registro abaixo são históricas. Não reinstalar a página de espera nem tentar recadastrar o webhook ativo.
+
+## Conferência durante a coexistência
+
+A inspeção sem argumentos de `asaas.py` aceita os dois destinos ativos somente em leitura. A conferência exige o destino comercial exato, os 13 eventos sem repetição, envio sequencial, versão 3, filas sem interrupção, identificadores distintos e ausência de um terceiro destino ativo. O resumo indica a cobertura de cada cadastro. `UNVERIFIED` permanece até comprovar entrega e persistência por via independente. O pré-requisito de um único contrato ativo vale antes do piloto e deve ser revisto antes de qualquer emissão. Interromper em caso de divergência. O modo de cadastro continua recusando o par ativo.
+
+O ensaio local em [pix-pilot.mjs](pix-pilot.mjs) não possui cliente HTTP nem acesso ao banco. A [reserva temporária](../review/pix-pilot-rehearsal.sql) testa o consumo único com registros sintéticos em transação revertida. Ver [escopo e limites](../../../docs/saas/evidence/independent-controls-20261215.md). Nenhum desses recursos permite emitir cobrança.
 
 ## Instalação de espera diretamente no Nginx
 

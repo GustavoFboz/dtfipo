@@ -162,22 +162,34 @@ def listed(result):
           and all(isinstance(x,dict) for x in rows), 'INCOMPLETE_LIST')
     return rows
 
-def valid_disabled(row):
+def valid_target(row, *, enabled):
     events = row.get('events')
-    return (row.get('url') == TARGET and row.get('enabled') is False
+    return (row.get('url') == TARGET and row.get('enabled') is enabled
             and row.get('interrupted') is False and row.get('apiVersion') == 3
             and row.get('sendType') == 'SEQUENTIALLY' and isinstance(events, list)
             and all(isinstance(x,str) for x in events) and sorted(events) == sorted(EVENTS))
 
-def split_hooks(rows):
+def valid_disabled(row):
+    return valid_target(row, enabled=False)
+
+def split_hooks(rows, *, audit_only=False):
     check(all(isinstance(x.get('url'),str) and isinstance(x.get('enabled'),bool) for x in rows), 'HOOK_FORMAT')
     old = [h for h in rows if h['url'] == LEGACY]
     check(len(old)==1 and old[0]['enabled'] and old[0].get('interrupted') is False
           and old[0].get('id'), 'LEGACY_REVIEW')
     targets = [h for h in rows if (urlsplit(h['url']).hostname or '').rstrip('.').lower()
                in (DOMAIN,'www.'+DOMAIN,'qa.'+DOMAIN)]
-    check(len(targets)<=1 and (not targets or valid_disabled(targets[0])), 'TARGET_REVIEW')
-    check(sum(x['enabled'] for x in rows)==1, 'OTHER_ACTIVE_WEBHOOK')
+    check(len(targets)<=1, 'TARGET_REVIEW')
+    active_target = bool(targets and targets[0]['enabled'])
+    if active_target:
+        # Only the read-only inventory supports coexistence. Never relax the write preflight.
+        target = targets[0]
+        check(audit_only is True and valid_target(target, enabled=True), 'TARGET_REVIEW')
+        check(isinstance(target.get('id'), str) and target['id'].strip()
+              and target['id'] != old[0]['id'], 'TARGET_ID_REVIEW')
+    elif targets:
+        check(valid_disabled(targets[0]), 'TARGET_REVIEW')
+    check(sum(x['enabled'] for x in rows)==1+int(active_target), 'OTHER_ACTIVE_WEBHOOK')
     return old[0], targets
 
 def event_coverage(row):
@@ -290,8 +302,10 @@ def inspect(api, token, report, proof=None, register=False, ready=None):
     report['account'] = {k: account.get(k) if account.get(k) in ('APPROVED','PENDING','REJECTED',
         'AWAITING_APPROVAL','EXPIRED') else 'UNKNOWN' for k in ('general','commercialInfo','documentation','bankAccountInfo')}
     hooks = listed(api(LIST))
-    old, targets = split_hooks(hooks)
-    report.update(legacy='ENABLED', target='DISABLED' if targets else 'ABSENT', token_rule_warning=token_warning(token))
+    old, targets = split_hooks(hooks, audit_only=register is False)
+    state = ('ENABLED' if targets[0]['enabled'] else 'DISABLED') if targets else 'ABSENT'
+    report.update(legacy='ENABLED', target=state, token_rule_warning=token_warning(token))
+    report['target_events'] = event_coverage(targets[0]) if targets else None
     report['legacy_events'] = event_coverage(old)
     contracts = listed(api(SUBS))
     report['active_count'] = len(contracts)
@@ -336,7 +350,8 @@ def inspect(api, token, report, proof=None, register=False, ready=None):
     current, targets = split_hooks(after)
     check(current.get('id')==old['id'] and len(targets)==1 and targets[0].get('id')==created['id']
           and len(after)==len(hooks)+1 and all(item in after for item in hooks), 'POSTCHECK_REVIEW')
-    report.update(target='DISABLED',registration='CONFIRMED_DISABLED',delivery='UNVERIFIED')
+    report.update(target='DISABLED',registration='CONFIRMED_DISABLED',delivery='UNVERIFIED',
+                  target_events=event_coverage(targets[0]))
 
 def main():
     parser = argparse.ArgumentParser()
