@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   reset: vi.fn(), session: vi.fn(), finalize: vi.fn(), redirect: vi.fn(() => new Error("REDIRECT")), child: false,
   assurance: vi.fn(), factors: vi.fn(), verify: vi.fn(),
   error: vi.fn(), success: vi.fn(),
+  papers: { isSuccess:false,isError:false,isFetching:false,isPending:false,data:[] as Record<string,unknown>[], refetch:vi.fn() },
   plans: { data: [] as Record<string, unknown>[], isPending: false },
 }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -23,7 +24,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
   useChildMatches: () => mocks.child, Outlet: () => createElement("div", null, "Recovery child"),
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement("a", { href: to }, children),
 }));
-vi.mock("@tanstack/react-query", () => ({ useQuery: () => mocks.plans }));
+vi.mock("@tanstack/react-query", () => ({ useQuery: ({queryKey}:{queryKey:string[]}) => queryKey[0] === "public-effective-legal-documents" ? mocks.papers : mocks.plans }));
 vi.mock("@/lib/subscriptions", () => ({
   fetchBillingPlans: vi.fn(), finalizePendingOnboarding: mocks.finalize, validateCompanyInviteCode: vi.fn(),
 }));
@@ -34,6 +35,7 @@ let host: HTMLDivElement; let root: Root;
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.child = false;
+  Object.assign(mocks.papers,{isSuccess:false,isError:false,isFetching:false,isPending:false,data:[]});
   mocks.finalize.mockResolvedValue(undefined);
   mocks.reset.mockResolvedValue({ error: null });
   mocks.session.mockResolvedValue({ data: { session: { user: { id: "fixture" } } } });
@@ -234,5 +236,59 @@ describe("MFA password recovery", () => {
     await fill(host.querySelector("input")!, "new-password-123");
     await submit();
     expect(mocks.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("documents before signup",()=>{
+  const files=["saas_terms","privacy_notice","dpa"].map((document_kind,index)=>({
+    document_kind,id:"74200000-0000-4000-8000-00000000004"+index,version_label:"2026-12-17-v1",
+    body_markdown:"Texto fictício de homologação. ".repeat(5),body_sha256:"a".repeat(64),published_at:"2026-12-17T00:00:00Z",
+  }));
+  beforeEach(()=>{vi.stubEnv("VITE_SAAS_LEGAL_ACCEPTANCE_ENABLED","true");});
+  afterEach(()=>{vi.unstubAllEnvs();vi.restoreAllMocks();});
+  it("shows all documents before personal fields, without checkboxes or implicit registration",async()=>{
+    Object.assign(mocks.papers,{isSuccess:true,data:files});
+    const create=vi.fn(()=>"blob:synthetic");
+    const revoke=vi.fn();
+    const OriginalURL=globalThis.URL;
+    class DownloadURL extends OriginalURL {}
+    Object.defineProperties(DownloadURL,{createObjectURL:{value:create},revokeObjectURL:{value:revoke}});
+    vi.stubGlobal("URL",DownloadURL);
+    try{
+      await render(AuthRoute);
+      expect(host.querySelector("details")).toBeNull();
+      await signupTab();
+      const form=host.querySelector("form")!;
+      expect(form.querySelectorAll("details")).toHaveLength(3);
+      expect(form.querySelectorAll("input[type=checkbox]")).toHaveLength(0);
+      expect(form.innerHTML.indexOf("Documentos vigentes")).toBeLessThan(form.innerHTML.indexOf("Nome completo"));
+      const links=[...form.querySelectorAll<HTMLAnchorElement>("a[download]")];
+      expect(links.map(link=>link.download)).toEqual(files.map(f=>"Arcovya-"+f.document_kind+"-"+f.version_label+".txt"));
+      expect(create).toHaveBeenCalledTimes(3);
+      const blobs=create.mock.calls as unknown as [Blob][];
+      expect(await blobs[0][0].text()).toBe(files[0].body_markdown);
+      expect(mocks.signup).not.toHaveBeenCalled();
+      await act(async()=>root.render(null));
+      expect(revoke).toHaveBeenCalledTimes(3);
+    }finally{vi.unstubAllGlobals();}
+  });
+  it("stops signup on changed versions, even when form submission is triggered directly",async()=>{
+    Object.assign(mocks.papers,{isSuccess:true,data:files});
+    mocks.papers.refetch.mockResolvedValue({isSuccess:true,data:[{...files[0],body_sha256:"b".repeat(64)},...files.slice(1)]});
+    await render(AuthRoute);await signupTab();
+    await fill(host.querySelector<HTMLInputElement>('input[autocomplete="name"]')!,"Fixture User");
+    await fill(host.querySelector<HTMLInputElement>('input[autocomplete="new-password"]')!,"Synthetic123456");
+    await submit();
+    expect(mocks.signup).not.toHaveBeenCalled();
+    expect(mocks.error).toHaveBeenCalledWith("Os documentos mudaram. Confira as novas versões antes de continuar.");
+  });
+  it("offers a retry for unavailable documents without starting a registration",async()=>{
+    mocks.papers.isError=true;
+    await render(AuthRoute); await signupTab();
+    const retry=host.querySelector<HTMLButtonElement>('[role="alert"] button')!;
+    expect(retry.type).toBe("button");
+    await act(async()=>retry.click());
+    expect(mocks.papers.refetch).toHaveBeenCalledTimes(1);
+    expect(mocks.signup).not.toHaveBeenCalled();
   });
 });

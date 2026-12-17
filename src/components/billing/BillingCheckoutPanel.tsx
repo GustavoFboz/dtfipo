@@ -102,7 +102,7 @@ export function BillingCheckoutPanel({
   const [review,setReview]=useState<{clinicId:string;keys:string[]}>({clinicId,keys:[]});
   const reviewed=review.clinicId===clinicId?review.keys:[];
   let legalReady=!legalEnabled;
-  if(legalEnabled&&legal.isSuccess){
+  if(legalEnabled&&legal.isSuccess&&!legal.isFetching){
     try{legalReady=requiredCheckoutDocuments(legal.data).every(d=>reviewed.includes(legalDocumentSelectionKey(d)));}catch{legalReady=false;}
   }
 
@@ -132,7 +132,8 @@ export function BillingCheckoutPanel({
 
   useEffect(() => {
     setCheckout(null);
-  }, [selectionKey]);
+    setReview({clinicId,keys:[]});
+  }, [selectionKey,clinicId]);
 
   const update = (field: keyof CompanyBillingProfileInput, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -160,7 +161,16 @@ export function BillingCheckoutPanel({
       if (!profile.data?.configured) {
         throw new Error("Salve os dados de cobrança antes de continuar.");
       }
-      if(legalEnabled) await recordReviewedCheckoutDocuments(clinicId,reviewed,true);
+      if(legalEnabled){
+        try{
+          if(!legalReady)throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
+          await recordReviewedCheckoutDocuments(clinicId,reviewed,true);
+        }catch{
+          setReview({clinicId,keys:[]});
+          await legal.refetch();
+          throw new Error("Confira novamente os documentos vigentes antes de contratar.");
+        }
+      }
       const intent = await createCheckoutIntent(plan.code, clinicId, sessions);
       return createAsaasCheckout(intent.checkout_intent_id);
     },
@@ -443,7 +453,7 @@ export function BillingCheckoutPanel({
 
       {legalEnabled && !checkout ? (
         legal.isPending ? <p className="mt-4 text-xs">Consultando documentos vigentes…</p> :
-        legal.isError ? <p role="alert" className="mt-4 text-xs">Documentos indisponíveis. Tente novamente antes de contratar.</p> :
+        legal.isError ? <p role="alert" className="mt-4 text-xs">Documentos indisponíveis. <button className="underline" type="button" disabled={legal.isFetching} onClick={()=>void legal.refetch()}>Tentar novamente</button></p> :
         <div className="mt-5"><LegalDocumentReview documents={legal.data??[]} selected={reviewed} onSelect={(key,checked)=>setReview(previous=>{
           const keys=previous.clinicId===clinicId?previous.keys:[];
           return {clinicId,keys:checked?[...new Set([...keys,key])]:keys.filter(x=>x!==key)};

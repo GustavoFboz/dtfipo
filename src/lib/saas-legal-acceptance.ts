@@ -17,12 +17,23 @@ export type LegalAcceptanceReceipt={
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const digest=/^[a-f0-9]{64}$/;
 export function requireApprovedDocument(doc:ApprovedLegalDocument){
-  if(!doc || !uuid.test(doc.id) || !digest.test(doc.body_sha256) ||
+  if(!doc || typeof doc.id!=="string" || !uuid.test(doc.id) ||
+    typeof doc.body_sha256!=="string" || !digest.test(doc.body_sha256) ||
+    typeof doc.version_label!=="string" || typeof doc.published_at!=="string" ||
     !["saas_terms","privacy_notice","dpa"].includes(doc.document_kind) ||
     !/^\d{4}-\d{2}-\d{2}-v\d+$/.test(doc.version_label) ||
     typeof doc.body_markdown!=="string" || doc.body_markdown.length<80 ||
-    !Number.isFinite(Date.parse(doc.published_at)))
+    !Number.isFinite(Date.parse(doc.published_at)) || Date.parse(doc.published_at)>Date.now())
     throw new Error("SAAS_LEGAL_DOCUMENT_INVALID");
+}
+/** Match PostgreSQL sha256(convert_to(body_markdown,'UTF8')) byte for byte. */
+export async function verifyLegalContent(doc:ApprovedLegalDocument){
+  requireApprovedDocument(doc);
+  if (!globalThis.crypto?.subtle) throw new Error("SAAS_LEGAL_DIGEST_UNAVAILABLE");
+  const bytes=new TextEncoder().encode(doc.body_markdown);
+  const hash=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+  const actual=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,"0")).join("");
+  if(actual!==doc.body_sha256)throw new Error("SAAS_LEGAL_CONTENT_MISMATCH");
 }
 export async function listPublishedLegalDocuments(
   enabled:boolean=legalAcceptanceEnabled()
@@ -33,7 +44,7 @@ export async function listPublishedLegalDocuments(
     .eq("status","published").order("published_at",{ascending:false});
   if(error)throw new Error("SAAS_LEGAL_DOCUMENTS_UNAVAILABLE");
   const docs=(data??[]) as unknown as ApprovedLegalDocument[];
-  for(const doc of docs)requireApprovedDocument(doc);
+  for(const doc of docs)await verifyLegalContent(doc);
   return docs;
 }
 export async function acceptPublishedLegalDocument(
@@ -43,6 +54,8 @@ export async function acceptPublishedLegalDocument(
   if(!enabled)throw new Error("SAAS_LEGAL_NOT_APPROVED_FOR_USE");
   requireApprovedDocument(document);
   if(!uuid.test(clinicId))throw new Error("SAAS_LEGAL_CLINIC_INVALID");
+  if(document.document_kind==="privacy_notice")throw new Error("SAAS_LEGAL_INFORMATION_ONLY");
+  await verifyLegalContent(document);
   // The actual published document and actor/owner are independently checked
   // by the definer RPC. Client inputs can never select another clinic's owner.
   const {data,error}=await supabase.rpc("record_saas_legal_acceptance" as never,{
@@ -65,14 +78,20 @@ export async function listEffectiveLegalDocuments(enabled=legalAcceptanceEnabled
   const {data,error}=await supabase.rpc("list_effective_saas_legal_documents" as never,{} as never);
   if(error || !Array.isArray(data))throw new Error("SAAS_LEGAL_DOCUMENTS_UNAVAILABLE");
   const docs=data as unknown as ApprovedLegalDocument[];
+  if(data.length!==3)throw new Error("SAAS_LEGAL_DOCUMENTS_UNAVAILABLE");
   const kinds=new Set<string>();
+  const ids=new Set<string>();
   for(const doc of docs){
-    requireApprovedDocument(doc);
-    if(Date.parse(doc.published_at)>Date.now() || kinds.has(doc.document_kind))
+    await verifyLegalContent(doc);
+    if(ids.has(doc.id) || kinds.has(doc.document_kind))
       throw new Error("SAAS_LEGAL_DOCUMENT_INVALID");
     kinds.add(doc.document_kind);
+    ids.add(doc.id);
   }
   return docs;
+}
+export function legalVersionSet(docs:readonly ApprovedLegalDocument[]){
+  return docs.map(doc=>doc.document_kind+":"+legalDocumentSelectionKey(doc)).sort().join("|");
 }
 export function requiredCheckoutDocuments(docs:ApprovedLegalDocument[]):ApprovedLegalDocument[]{
   const required=["saas_terms","dpa"] as const;
