@@ -1,3 +1,4 @@
+import { companyOffer } from "@/lib/company-offer";
 import {PublicLegalDocuments} from "@/components/billing/LegalDocumentReview";
 // @ts-nocheck
 import { createFileRoute, Link, Outlet, redirect, useChildMatches, useNavigate, useSearch } from "@tanstack/react-router";
@@ -89,10 +90,13 @@ function AuthPage() {
   const plans = useQuery({
     queryKey: ["billing_plans", "company"],
     queryFn: fetchBillingPlans,
-    staleTime: 5 * 60_000,
+    enabled: tab === "signup" && signupMode === "company",
+    staleTime: 60_000,
+    refetchOnMount: "always",
     retry: 0,
   });
-  const selectedPlan = useMemo(() => plans.data?.find((p) => p.code === companyPlan), [plans.data, companyPlan]);
+  const catalog = plans.isError ? undefined : plans.data;
+  const selectedPlan = useMemo(() => companyOffer(catalog, companyPlan), [catalog, companyPlan]);
   const maxSessions = selectedPlan?.max_sessions ?? (companyPlan === "company_advanced" ? 3 : companyPlan === "company_growth" ? 2 : 1);
 
   useEffect(() => {
@@ -132,7 +136,7 @@ function AuthPage() {
       if (validation.reason === "seat_limit") throw new Error("Esta empresa atingiu o limite de membros do plano.");
       throw new Error("Código de empresa inválido.");
     }
-    setValidatedCompany(validation.clinic_name ?? "Empresa DentalFlow");
+    setValidatedCompany(validation.clinic_name ?? "Empresa Arcovya");
     return validation;
   }
 
@@ -182,6 +186,7 @@ function AuthPage() {
         return;
       }
 
+      if (!selectedPlan || plans.isFetching) throw new Error("Aguarde um plano válido antes de criar a empresa.");
       if (companyName.trim().length < 2) throw new Error("Informe o nome da empresa.");
       if (!companySessions.length || companySessions.length > maxSessions) throw new Error("Selecione os ambientes compatíveis com o plano.");
 
@@ -194,7 +199,7 @@ function AuthPage() {
       if (!ok) return;
       const finalized = await finalizePendingOnboarding();
       if ((finalized as any)?.success === false) throw new Error((finalized as any)?.error ?? "Não foi possível criar a empresa.");
-      toast.success("Empresa criada. Conclua o pagamento para liberar a operação.");
+      toast.success("Empresa cadastrada. Consulte a situação do plano na sua conta.");
       navigate({ to: "/", replace: true });
     } catch (error: any) {
       toast.error(error?.message ?? "Não foi possível concluir o cadastro.");
@@ -215,7 +220,7 @@ function AuthPage() {
     <div className="min-h-[100dvh] bg-[#f4f8f7] text-slate-950 lg:grid lg:grid-cols-[.92fr_1.08fr]">
       <aside className="relative hidden overflow-hidden bg-[#0b5bd3] p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(112,236,220,.32),transparent_27%),radial-gradient(circle_at_90%_75%,rgba(83,122,255,.22),transparent_32%),linear-gradient(145deg,#0b4fb8,#2D7FF9_58%,#174aa1)]" />
-        <div className="relative z-10 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.2em]"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/12">D</span> DentalFlow</div>
+        <div className="relative z-10 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.2em]"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/12">A</span> Arcovya</div>
         <div className="relative z-10 max-w-xl">
           <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/55">Hub empresarial odontológico</div>
           <h1 className="mt-5 text-[48px] font-light leading-[1.02] tracking-[-0.045em]">Uma empresa. Até três operações conectadas.</h1>
@@ -226,7 +231,7 @@ function AuthPage() {
             <Benefit text="Pagamento mensal controla o acesso operacional" />
           </div>
         </div>
-        <div className="relative z-10 text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">DentalFlow 0.3.2</div>
+        <div className="relative z-10 text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Acesso por convite</div>
       </aside>
 
       <main className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-white px-5 py-8 sm:px-8 lg:px-12 dark:bg-[#080b10] dark:text-white">
@@ -234,15 +239,15 @@ function AuthPage() {
         <div className="relative w-full max-w-[620px] py-6">
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#2D7FF9] text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(45,127,249,.65)]">D</span>
+              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#2D7FF9] text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(45,127,249,.65)]">A</span>
               <div>
-                <div className="text-[13px] tracking-[-0.01em] text-slate-800 dark:text-white"><span className="font-light">DENTAL</span><span className="font-bold">FLOW</span></div>
+                <div className="text-[13px] tracking-[-0.01em] text-slate-800 dark:text-white"><span className="font-semibold tracking-[0.08em]">ARCOVYA</span></div>
                 <div className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.16em] text-slate-400">Acesso seguro</div>
               </div>
             </div>
             <span className="grid h-9 w-9 place-items-center rounded-full border border-slate-200/80 bg-white/80 text-[#2D7FF9] shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[.04]"><ShieldCheck className="h-4 w-4" /></span>
           </div>
-          <div className="mb-8"><div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2D7FF9]">{tab === "login" ? "Acesso" : "Cadastro"}</div><h2 className="mt-3 text-[32px] font-light leading-[1.06] tracking-[-0.045em] sm:text-[46px]">{tab === "login" ? "Bem-vindo de volta." : "Como você participa do DentalFlow?"}</h2></div>
+          <div className="mb-8"><div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2D7FF9]">{tab === "login" ? "Acesso" : "Cadastro"}</div><h2 className="mt-3 text-[32px] font-light leading-[1.06] tracking-[-0.045em] sm:text-[46px]">{tab === "login" ? "Bem-vindo de volta." : "Como você vai usar o Arcovya?"}</h2></div>
 
           <div className="mb-7 grid grid-cols-2 rounded-[18px] border border-slate-200/70 bg-slate-100/80 p-1.5 shadow-[0_12px_35px_-28px_rgba(15,23,42,.55)] dark:border-white/[0.06] dark:bg-white/[0.05]">
             <button type="button" onClick={() => setTab("login")} className={`h-10 rounded-xl text-[12px] font-medium ${tab === "login" ? "bg-white shadow-sm dark:bg-white/10" : "text-slate-400"}`}>Entrar</button>
@@ -262,18 +267,20 @@ function AuthPage() {
 
               {signupMode === "company" ? (
                 <div className="space-y-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.025]">
+                  <p className="text-xs leading-5 text-slate-600 dark:text-slate-300">Cadastro empresarial por convite. Use o e-mail que recebeu o convite e confirme o endereço para concluir o vínculo.</p>
                   <Field label="Nome da empresa"><Input value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Nome da operação" required /></Field>
                   <div><div className="mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">Plano</div><div className="grid gap-2 sm:grid-cols-3">{[
                     { code: "company_initial", name: "Inicial" },
                     { code: "company_growth", name: "Crescimento" },
                     { code: "company_advanced", name: "Avançado" },
                   ].map((plan) => {
-                    const current = plans.data?.find((p) => p.code === plan.code);
-                    const amount = current && Number.isSafeInteger(current.monthly_price_cents) && current.monthly_price_cents >= 0
+                    const current = companyOffer(catalog, plan.code);
+                    const amount = current && Number.isSafeInteger(current.monthly_price_cents) && current.monthly_price_cents > 0
                       ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(current.monthly_price_cents / 100)
                       : null;
-                    return <button key={plan.code} type="button" onClick={() => setCompanyPlan(plan.code)} className={`rounded-xl border p-3 text-left ${companyPlan === plan.code ? "border-[#2D7FF9]/50 bg-[#2D7FF9]/[0.05]" : "border-slate-200 bg-white dark:border-white/[0.06] dark:bg-white/[0.02]"}`}><div className="text-[11px] font-semibold">{current?.name ?? plan.name}</div><div className="mt-1 text-[10px] text-slate-400">{amount ? `${amount}/mês` : plans.isPending ? "Consultando valor…" : "Valor indisponível"}{current ? ` · ${current.max_sessions} ${current.max_sessions === 1 ? "sessão" : "sessões"}` : ""}</div></button>;
+                    return <button key={plan.code} type="button" disabled={!current} aria-pressed={!!current && companyPlan === plan.code} onClick={() => setCompanyPlan(plan.code)} className={`rounded-xl border p-3 text-left ${companyPlan === plan.code ? "border-[#2D7FF9]/50 bg-[#2D7FF9]/[0.05]" : "border-slate-200 bg-white dark:border-white/[0.06] dark:bg-white/[0.02]"}`}><div className="text-[11px] font-semibold">{current?.name ?? plan.name}</div><div className="mt-1 text-[10px] text-slate-400">{amount ? `${amount}/mês` : plans.isPending ? "Consultando valor…" : "Valor indisponível"}{current ? ` · ${current.max_sessions} ${current.max_sessions === 1 ? "sessão" : "sessões"}` : ""}</div></button>;
                   })}</div></div>
+                  {!selectedPlan && !plans.isPending ? <p role="alert" className="text-xs text-slate-600 dark:text-slate-300">Selecione um plano disponível. <button type="button" className="underline" disabled={plans.isFetching} onClick={() => void plans.refetch()}>Atualizar planos</button></p> : null}
                   <div><div className="mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">Ambientes ({companySessions.length}/{maxSessions})</div><div className="grid grid-cols-3 gap-2"><SessionCard active={companySessions.includes("laboratory")} onClick={() => toggleSession("laboratory")} icon={<FlaskConical className="h-4 w-4" />} label="Laboratório" /><SessionCard active={companySessions.includes("clinic")} onClick={() => toggleSession("clinic")} icon={<Stethoscope className="h-4 w-4" />} label="Clínica" /><SessionCard active={companySessions.includes("radiology")} onClick={() => toggleSession("radiology")} icon={<RadioTower className="h-4 w-4" />} label="Radiologia" /></div></div>
                 </div>
               ) : (
@@ -290,8 +297,8 @@ function AuthPage() {
               <PasswordField label="Senha" value={signupPassword} onChange={setSignupPassword} visible={showSignupPassword} onToggle={() => setShowSignupPassword((v) => !v)} autoComplete="new-password" />
 
               <PublicLegalDocuments/>
-              <Button disabled={loadingSignup} className="h-13 w-full rounded-2xl bg-[#2D7FF9] text-white shadow-[0_14px_28px_-14px_rgba(45,127,249,.62)] hover:bg-[#226fe1]">{loadingSignup ? "Criando…" : signupMode === "professional" ? "Criar conta na empresa" : "Criar empresa e continuar"}<ArrowRight className="ml-2 h-4 w-4" /></Button>
-              <p className="text-center text-[10px] font-light leading-5 text-slate-400">Somente contas de empresa possuem assinatura. O pagamento nunca é confirmado pelo navegador; a ativação depende do backend.</p>
+              <Button disabled={loadingSignup || (signupMode === "company" && (!selectedPlan || plans.isFetching))} className="h-13 w-full rounded-2xl bg-[#2D7FF9] text-white shadow-[0_14px_28px_-14px_rgba(45,127,249,.62)] hover:bg-[#226fe1]">{loadingSignup ? "Criando…" : signupMode === "professional" ? "Criar conta na empresa" : "Criar empresa e continuar"}<ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <p className="text-center text-[10px] font-light leading-5 text-slate-400">A assinatura pertence à empresa. O cadastro por convite não gera uma cobrança.</p>
             </form>
           )}
         </div>

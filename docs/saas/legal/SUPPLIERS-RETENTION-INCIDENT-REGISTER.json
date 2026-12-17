@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-privacy-governance-source-register-v1",
-  "reviewed_at": "2026-12-16",
+  "reviewed_at": "2026-12-17",
   "status": "INTERNAL_UNAPPROVED",
   "legal_approval": false,
   "subprocessor_contracts_verified": false,
@@ -68,8 +68,10 @@
     },
     {
       "id": "google_fonts",
-      "service": "Folha de estilos e pré-conexões de fontes no HTML da Web restrita",
-      "observed_in": "src/routes/__root.tsx",
+      "service": "Histórico da Web restrita 76fc20c, folha externa e pré-conexões de fontes",
+      "observed_in": "docs/saas/evidence/web-privacy-20261216.md",
+      "source_removed": true,
+      "removal_verified_on_host": false,
       "integration_verified": true,
       "contract_verified": false,
       "processing_region_verified": false,

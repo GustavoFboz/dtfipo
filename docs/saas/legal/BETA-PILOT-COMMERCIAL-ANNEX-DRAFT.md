@@ -29,7 +29,7 @@ Na verificação de 15/12, o banco recusou uma empresa sem convite e a passagem 
 
 Beta restrito a empresas convidadas, com capacidade limitada e funcionalidades específicas apresentadas antes do cadastro. Convidado deve ser pessoa com autoridade para contratar; profissionais convidados para equipe **não podem aceitar contratos em nome da empresa** sem poderes próprios.
 
-**Bloqueio importante:** a página pública do código atualmente oferece `Criar minha empresa` e `Escolher plano`. A existência de códigos empresariais para profissionais **não prova controle de adesão da empresa ao beta**. Antes de publicar, o **servidor** deverá exigir lista de convites/autorização de cadastro empresarial e impedir self-signup público; esconder botão na página não é controle suficiente. Prova exigida de tentativas não convidadas bloqueadas em endpoint backend e de empresas convidadas autorizadas.
+A página candidata explica o convite empresarial por e-mail e o código de equipe. O banco confere o endereço confirmado antes de vincular a empresa. O bloqueio de novos checkouts continua ativo. Validar a versão publicada, o cadastro autorizado e a recusa sem convite antes de convidar empresas.
 
 ## 3. Limites e expectativas
 

@@ -1,7 +1,7 @@
 {
-  "name": "DentalFlow — Lab System",
-  "short_name": "DentalFlow",
-  "description": "Sistema de gestão de casos para laboratórios odontológicos.",
+  "name": "Arcovya — Gestão odontológica",
+  "short_name": "Arcovya",
+  "description": "Gestão de laboratórios, clínicas odontológicas e radiologia.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

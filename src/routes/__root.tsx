@@ -40,29 +40,25 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { name: "referrer", content: "no-referrer" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#2D7FF9" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "DentalFlow" },
+      { name: "apple-mobile-web-app-title", content: "Arcovya" },
       { name: "mobile-web-app-capable", content: "yes" },
-      { title: "DentalFlowPro" },
-      { name: "description", content: "[DESENVOLVIMENTO] Sistema de Gestão e Controle para Clinicas e Laboratórios Odontológicos" },
-      { property: "og:title", content: "DentalFlowPro" },
-      { name: "twitter:title", content: "DentalFlowPro" },
-      { property: "og:description", content: "[DESENVOLVIMENTO] Sistema de Gestão e Controle para Clinicas e Laboratórios Odontológicos" },
-      { name: "twitter:description", content: "[DESENVOLVIMENTO] Sistema de Gestão e Controle para Clinicas e Laboratórios Odontológicos" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/44a66a7b-2487-4c3d-a7c7-38bf992aaaef" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/44a66a7b-2487-4c3d-a7c7-38bf992aaaef" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { title: "Arcovya" },
+      { name: "description", content: "Gestão integrada de laboratórios, clínicas odontológicas e radiologia." },
+      { property: "og:title", content: "Arcovya" },
+      { name: "twitter:title", content: "Arcovya" },
+      { property: "og:description", content: "Gestão integrada de laboratórios, clínicas odontológicas e radiologia." },
+      { name: "twitter:description", content: "Gestão integrada de laboratórios, clínicas odontológicas e radiologia." },
+      { name: "twitter:card", content: "summary" },
       { property: "og:type", content: "website" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: mobileCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Google+Sans+Display:wght@300;400;500;700&family=Google+Sans+Text:wght@400;500;700&display=swap" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/icon-512.png" },
       { rel: "icon", type: "image/png", href: "/icon-512.png" },
@@ -137,7 +133,7 @@ function RootComponent() {
       {/* The packaged shell has no authenticated route at build time. Wait for
           hydration before native redirects and plugins replace its fallback. */}
       {import.meta.env.VITE_DENTALFLOW_MOBILE_SHELL ? (
-        <ClientOnly fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-background text-foreground">Abrindo DentalFlow…</div>}>
+        <ClientOnly fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-background text-foreground">Abrindo Arcovya…</div>}>
           {application}
         </ClientOnly>
       ) : application}

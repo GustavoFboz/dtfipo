@@ -1,6 +1,6 @@
-# DentalFlow — Aviso de Cookies, Sessões e Telemetria
+# Arcovya — Aviso de Cookies, Sessões e Telemetria
 
-**MINUTA NÃO APROVADA/NÃO PUBLICADA, v0.1.** A [inspeção parcial de 16/12/2026](../evidence/web-privacy-20261216.md) cobre duas respostas HTTP e os arquivos públicos da versão restrita. Faltam a observação de rede, a navegação após login e a análise dos aplicativos instalados. A publicação do aviso depende da revisão desses fluxos.
+**MINUTA NÃO APROVADA/NÃO PUBLICADA, v0.1.** A [inspeção parcial de 16/12/2026](../evidence/web-privacy-20261216.md) cobre duas respostas HTTP e os arquivos públicos da versão restrita. A próxima versão dispensa as fontes e os metadados de imagem externos da raiz. Faltam a publicação, a observação de rede, a navegação após login e a análise dos aplicativos instalados. A publicação do aviso depende da revisão desses fluxos.
 
 ## 1. Finalidades necessárias
 

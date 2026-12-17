@@ -1,6 +1,6 @@
 # DentalFlow — inventário técnico de fornecedores, retenção e incidente
 
-**Revisão técnica de 16/12/2026. Uso interno. Aprovação jurídica pendente.**
+**Revisão técnica de 17/12/2026. Uso interno. Aprovação jurídica pendente.**
 
 O arquivo [`SUPPLIERS-RETENTION-INCIDENT-REGISTER.json`](SUPPLIERS-RETENTION-INCIDENT-REGISTER.json) é uma matriz de comprovação **do que o código efetivamente usa**. Os testes automatizados leem o código-fonte e falham caso esses fatos técnicos mudem sem atualizar o registro. Isso NÃO substitui DPA assinado, contrato de subprocessamento, avaliação de transferência internacional, inventário de operações/fluxos pessoais ou decisão do responsável.
 
@@ -14,9 +14,9 @@ O arquivo [`SUPPLIERS-RETENTION-INCIDENT-REGISTER.json`](SUPPLIERS-RETENTION-INC
 | **Hostinger** · hospedagem e cópias | VPS da instalação independente | Conferir retenção, recuperação, contrato, suboperadores e acesso administrativo |
 | **Resend** · e-mail transacional | Configuração de SMTP informada na publicação | Conferir minimização de conteúdo, entrega, retenção e países envolvidos |
 | **Registro.br** · domínio e DNS | Registro e resolução do domínio comercial | Conferir contatos administrativos e informações públicas do titular |
-| **Google Fonts** · recursos Web | Referências no HTML de entrada e na página de apresentação da versão restrita | Conferir solicitações do navegador, dados transmitidos, localização, retenção e eventual hospedagem local |
+| **Google Fonts** · recursos Web | Referências no HTML da versão 76fc20c, removidas da próxima versão | Conferir solicitações do navegador, dados transmitidos, localização, retenção e eventual hospedagem local |
 
-O [levantamento de 16/12](../evidence/web-privacy-20261216.md) separa referências HTML de requisições efetivamente observadas. As imagens para compartilhamento também apontam para um endereço externo. A avaliação de uso e dos papéis dos fornecedores continua pendente.
+O [levantamento de 16/12](../evidence/web-privacy-20261216.md) separa referências HTML de requisições efetivamente observadas. A raiz candidata usa as fontes do sistema, omite as imagens sociais externas e define uma política de referência restritiva. A revisão de 16/12 continua como histórico até uma nova medição na hospedagem. A avaliação de uso e dos papéis dos fornecedores continua pendente.
 
 A [conferência de implantação](../evidence/independent-controls-20261215.md) mantém as referências privadas fora deste documento. O Portal de [transferências internacionais da ANPD](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados) orienta a revisão dos fluxos, países, fornecedores e instrumentos aplicáveis. A localização configurada no projeto não demonstra a residência de todos os dados. Analítica, logs, suporte e comprovantes de cada fornecedor ainda exigem revisão. O uso de provedores não autoriza, por si só, repasse de dados clínicos.
 
