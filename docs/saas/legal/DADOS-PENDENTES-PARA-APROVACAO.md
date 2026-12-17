@@ -21,6 +21,6 @@
 
 ## Critérios da etapa 6
 
-Documentação e campos PF estruturados **não** são autorização de venda nem publicação. Etapa 6 continua `pending` até identidade/contatos, análise fiscal, textos aprovados, fornecedores/retenção e verificação de aceites e segurança real. Manter 4/8 sem liberação automática.
+A etapa 6 continua `pending` até a verificação de identidade, contatos, requisitos fiscais, textos aprovados, fornecedores, retenção, aceites e segurança. O [controle de lançamento](../BETA-RELEASE-8-EXECUTIONS.json) registra o progresso consolidado. O preenchimento da ficha não autoriza vendas nem publicação.
 
 Fontes para conferência: [Decreto 7.962/2013](https://www2.camara.leg.br/legin/fed/decret/2013/decreto-7962-15-marco-2013-775557-publicacaooriginal-139266-pe.html), [ANPD Resolução 2/2022](https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022), [NFS-e autônomos](https://www.gov.br/pt-br/servicos/emitir-nota-fiscal-de-servico-eletronica), [Asaas PF](https://central.ajuda.asaas.com/hc/pt-br/articles/52773852638875-Quais-documentos-s%C3%A3o-aceitos-para-validar-minha-conta-como-Pessoa-F%C3%ADsica).

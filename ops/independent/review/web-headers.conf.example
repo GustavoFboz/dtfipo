@@ -1,0 +1,5 @@
+# Candidate only for the restricted HTTPS server, alongside existing add_header rules.
+# Keep the dedicated callback location and its own response headers separate.
+add_header Referrer-Policy "no-referrer" always;
+add_header Content-Security-Policy "frame-ancestors 'self'" always;
+add_header X-Frame-Options "SAMEORIGIN" always;

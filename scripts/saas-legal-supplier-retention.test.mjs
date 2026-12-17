@@ -11,7 +11,8 @@ test('supplier entries must match source integrations and never invent a signed 
  assert.equal(d.subprocessor_contracts_verified,false);
  assert.equal(d.customer_publication_allowed,false);
  const suppliers=new Map(d.suppliers.map(s=>[s.id,s]));
- assert.deepEqual([...suppliers.keys()].sort(),['asaas','hostinger','lovable','registro_br','resend','supabase']);
+ assert.deepEqual([...suppliers.keys()].sort(),['asaas','google_fonts','hostinger','lovable','registro_br','resend','supabase']);
+ assert.equal(suppliers.size,d.suppliers.length);
  for(const s of suppliers.values()){
    assert.equal(s.integration_verified,true);
    assert.equal(s.contract_verified,false);
@@ -26,6 +27,26 @@ test('supplier entries must match source integrations and never invent a signed 
  for(const [id,service] of [['hostinger','Hostinger'],['registro_br','Registro.br'],['resend','Resend']]){
     assert.ok(read(suppliers.get(id).observed_in).includes(service));
  }
+});
+test('external Web references and session storage remain part of the privacy review',()=>{
+ const fonts=d.suppliers.find(entry=>entry.id==='google_fonts');
+ assert.equal(fonts.verification_scope,'html_reference_only');
+ assert.equal(fonts.request_capture_verified,false);
+ const shell=read(fonts.observed_in);
+ assert.ok(shell.includes('https://fonts.googleapis.com/css2'));
+ assert.ok(shell.includes('https://fonts.gstatic.com'));
+ assert.ok(shell.includes('https://storage.googleapis.com/'));
+ for (const key of ['df-theme','df-arcada-style']) assert.ok(shell.includes(key));
+ assert.match(read('src/integrations/supabase/client.ts'),/persistSession:\s*true/);
+ assert.ok(read('src/integrations/supabase/previewAuthStorage.ts').includes('return localStorage'));
+ assert.ok(read('src/lib/audit.ts').includes('user_agent'));
+ assert.ok(read('docs/saas/evidence/web-privacy-20261216.md').includes('L10 permanece pendente'));
+ const rules=read('ops/independent/review/web-headers.conf.example').split('\n').filter(s=>s&&!s.startsWith('#'));
+ assert.deepEqual(rules,[
+   'add_header Referrer-Policy "no-referrer" always;',
+   'add_header Content-Security-Policy "frame-ancestors \'self\'" always;',
+   'add_header X-Frame-Options "SAMEORIGIN" always;',
+ ]);
 });
 test('retention facts are exact source constants, not fabricated erasure promises',()=>{
  const m=new Map(d.retention.map(x=>[x.id,x]));
