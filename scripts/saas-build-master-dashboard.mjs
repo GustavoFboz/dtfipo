@@ -179,10 +179,26 @@ function validQaAcceptance(r){
    a.rollback_verified===true && a.retained_fixtures===0 && a.production_read_only===true &&
    a.evidence_file==="docs/saas/evidence/acceptance-and-restrictions-20261217.md";
 }
+function hostedQaFacts(step){
+ const q=step.checkpoint?.hosted_qa_transaction;
+ if(q?.date!=="2026-12-17" || q.evidence_file!=="docs/saas/evidence/qa-cycle-20261217.md" ||
+    q.fixtures_kept!==0 || q.rollback_verified!==true || q.provider_contacted!==false ||
+    q.commercial_database_read_only!==true || q.hosted_browser_tested!==false) return [];
+ if(step.id===4 && q.cases_created_opened_edited===2 && q.idempotent_retries===4 &&
+    q.foreign_operations_denied===10)
+   return ["Banco de QA em 17/12. Duas empresas criaram, abriram e editaram casos. Dez acessos cruzados foram negados. Falta repetir nas telas hospedadas."];
+ if(step.id===5 && q.simulated_contracts===4 && q.events_processed===28 &&
+    q.duplicate_events_denied===28 && q.invalid_requests_denied===32)
+   return ["Banco de QA em 17/12. Quatro contratos simulados e 28 eventos processados. O sistema recusou 28 repetições e 32 solicitações inválidas, sem chamar o Asaas."];
+ if(step.id===6 && q.documents_visible===3 && q.invitation_redeemed===1 && q.receipt_checks===6 &&
+    q.allowed_with_current_receipts===2 && q.total_denied===7)
+   return ["Banco de QA em 17/12. O convite válido permitiu o cadastro. A mudança dos termos exigiu novo aceite e a pausa impediu o envio ao provedor. Os documentos eram fictícios."];
+ return [];
+}
 function reviewedFacts(step) {
+ const facts=hostedQaFacts(step);
  const r=step.checkpoint?.independent_review;
- if(!r || r.evidence_file!=="docs/saas/evidence/independent-controls-20261215.md") return [];
- const facts=[];
+ if(!r || r.evidence_file!=="docs/saas/evidence/independent-controls-20261215.md") return facts;
  if(step.id===5) {
    if(r.legacy_reconciled===true && r.legacy_retained===true)
      facts.push("Contrato anterior conciliado e preservado. O Lovable segue responsável pelo contrato legado.");
