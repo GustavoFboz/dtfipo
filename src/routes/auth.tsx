@@ -1,5 +1,5 @@
 import { companyOffer } from "@/lib/company-offer";
-import {PublicLegalDocuments} from "@/components/billing/LegalDocumentReview";
+import {PublicLegalDocuments,usePublicLegalDocuments} from "@/components/billing/LegalDocumentReview";
 // @ts-nocheck
 import { createFileRoute, Link, Outlet, redirect, useChildMatches, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -71,6 +71,7 @@ function AuthPage() {
   const search = useSearch({ from: "/auth" });
   const [tab, setTab] = useState<"login" | "signup">(search.invite || search.mode ? "signup" : "login");
   const [signupMode, setSignupMode] = useState<SignupMode>(search.mode ?? (search.invite ? "professional" : "company"));
+  const legal = usePublicLegalDocuments(tab === "signup");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
@@ -169,8 +170,10 @@ function AuthPage() {
     const passwordError = newPasswordError(signupPassword);
     if (passwordError) return toast.error(passwordError);
 
+    if (loadingSignup) return;
     setLoadingSignup(true);
     try {
+      await legal.confirmDisplayedVersions();
       if (signupMode === "professional") {
         await validateProfessionalInvite();
         const ok = await signUpAndSignIn({
@@ -292,12 +295,12 @@ function AuthPage() {
                 </div>
               )}
 
+              <PublicLegalDocuments state={legal}/>
               <Field label="Nome completo"><Input value={signupName} onChange={(e) => setSignupName(e.target.value)} autoComplete="name" required /></Field>
               <Field label="E-mail"><Input type="email" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} autoComplete="email" required /></Field>
               <PasswordField label="Senha" value={signupPassword} onChange={setSignupPassword} visible={showSignupPassword} onToggle={() => setShowSignupPassword((v) => !v)} autoComplete="new-password" />
 
-              <PublicLegalDocuments/>
-              <Button disabled={loadingSignup || (signupMode === "company" && (!selectedPlan || plans.isFetching))} className="h-13 w-full rounded-2xl bg-[#2D7FF9] text-white shadow-[0_14px_28px_-14px_rgba(45,127,249,.62)] hover:bg-[#226fe1]">{loadingSignup ? "Criando…" : signupMode === "professional" ? "Criar conta na empresa" : "Criar empresa e continuar"}<ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <Button disabled={loadingSignup || !legal.ready || (signupMode === "company" && (!selectedPlan || plans.isFetching))} className="h-13 w-full rounded-2xl bg-[#2D7FF9] text-white shadow-[0_14px_28px_-14px_rgba(45,127,249,.62)] hover:bg-[#226fe1]">{loadingSignup ? "Criando…" : signupMode === "professional" ? "Criar conta na empresa" : "Criar empresa e continuar"}<ArrowRight className="ml-2 h-4 w-4" /></Button>
               <p className="text-center text-[10px] font-light leading-5 text-slate-400">A assinatura pertence à empresa. O cadastro por convite não gera uma cobrança.</p>
             </form>
           )}

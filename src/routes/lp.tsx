@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { PublicLegalDocuments, usePublicLegalDocuments } from "@/components/billing/LegalDocumentReview";
 import { companyOffer, displayStorage } from "@/lib/company-offer";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Bell, Building2, Check, Database, FlaskConical, Layers3, RadioTower, ShieldCheck, Stethoscope, Users } from "lucide-react";
@@ -41,6 +42,7 @@ const COMPANY_PLANS = [
 ];
 
 function LandingPage() {
+  const legal = usePublicLegalDocuments();
   const plans = useQuery({
     queryKey: ["billing_plans", "company"],
     queryFn: fetchBillingPlans,
@@ -137,6 +139,7 @@ function LandingPage() {
           </div>
         </section>
 
+        {legal.enabled ? <section className="mx-auto max-w-7xl px-5 pt-12 sm:px-8" aria-label="Documentos do Arcovya"><PublicLegalDocuments state={legal}/></section> : null}
         <section id="seguranca" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-28">
           <div className="grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
             <div><span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#15988f]">Arquitetura de assinatura</span><h2 className="mt-4 text-[38px] font-extralight leading-[1.04] tracking-[-0.045em] sm:text-[50px]">Como funciona o acesso da equipe</h2></div>
