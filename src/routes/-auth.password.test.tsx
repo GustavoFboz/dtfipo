@@ -42,7 +42,7 @@ beforeEach(() => {
   mocks.factors.mockReset().mockResolvedValue({ data: { totp: [{ id: "factor-fixture", status: "verified" }] }, error: null });
   mocks.verify.mockReset().mockResolvedValue({ error: null });
   mocks.signin.mockResolvedValue({ error: { message: "Login refused by fixture" } });
-  mocks.plans.data = [{ code: "company_initial", name: "Inicial", monthly_price_cents: 100, max_sessions: 1 }];
+  mocks.plans.data = [{ code: "company_initial", name: "Inicial", monthly_price_cents: 100, max_sessions: 1, max_members: 8, storage_bytes: 25 * 2 ** 30, currency: "BRL", account_scope: "company" }];
   mocks.plans.isPending = false;
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
 });
@@ -111,6 +111,20 @@ describe("authoritative signup plan amounts", () => {
     await render(AuthRoute); await signupTab();
     const expected = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(amount / 100) + "/mês";
     expect(host.textContent).toContain(expected); expect(host.textContent).not.toContain("249/mês");
+  });
+  it.each(["missing", "duplicate", "zero", "scope", "currency"])("rejects %s company offers before sending a signup", async reason => {
+    const rows = mocks.plans.data;
+    if (reason === "missing") rows.length = 0;
+    if (reason === "duplicate") rows.push({ ...rows[0] });
+    if (reason === "zero") rows[0].monthly_price_cents = 0;
+    if (reason === "scope") rows[0].account_scope = "staff";
+    if (reason === "currency") rows[0].currency = "USD";
+    await render(AuthRoute); await signupTab();
+    await fill(host.querySelector<HTMLInputElement>('input[autocomplete="name"]')!, "Fixture User");
+    await fill(host.querySelector<HTMLInputElement>('input[autocomplete="new-password"]')!, "Synthetic123456");
+    await submit();
+    expect(mocks.error).toHaveBeenCalledWith("Aguarde um plano válido antes de criar a empresa.");
+    expect(mocks.signup).not.toHaveBeenCalled();
   });
   it("does not invent a price while the plan catalogue is unavailable", async () => {
     mocks.plans.data = []; await render(AuthRoute); await signupTab();

@@ -99,8 +99,12 @@ test("operational controls, decision matrix and high-risk inventory are present 
   assert.match(docs[4],/cookies/i);
   assert.match(docs[5],/NÃO PUBLICAR COMO TERMOS VIGENTES/i);
   const landing=read("src/routes/lp.tsx");
-  assert.match(landing,/Criar minha empresa/); // explicitly a P0 for invite-only beta
-  assert.match(docs[3],/Criar minha empresa/);
+  assert.doesNotMatch(landing,/Criar minha empresa|Escolher plano|Criar conta de empresa/);
+  assert.match(landing,/Acesso por convite/);
+  assert.match(landing,/As vendas estão pausadas/);
+  assert.match(landing,/Usar convite neste plano/);
+  assert.match(read("src/routes/auth.tsx"),/Cadastro empresarial por convite/);
+  assert.match(docs[3],/convite empresarial por e-mail/);
 });
 
 test("all real approvers and subprocessor transfer information remain explicit dependencies",()=>{

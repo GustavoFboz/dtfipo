@@ -16,10 +16,11 @@ vi.mock("@tanstack/react-router", async (original) => ({
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement; let root: Root; let client: QueryClient;
+const limits = { account_scope: "company", max_sessions: 1, max_members: 8, storage_bytes: 25 * 2 ** 30 };
 const catalog = (amount = 100) => [
-  { code: "company_initial", monthly_price_cents: amount, currency: "BRL" },
-  { code: "company_growth", monthly_price_cents: 44900, currency: "BRL" },
-  { code: "company_advanced", monthly_price_cents: 74900, currency: "BRL" },
+  { ...limits, code: "company_initial", monthly_price_cents: amount, currency: "BRL" },
+  { ...limits, code: "company_growth", monthly_price_cents: 44900, currency: "BRL" },
+  { ...limits, code: "company_advanced", monthly_price_cents: 74900, currency: "BRL" },
 ];
 const money = (amount: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(amount / 100);
 const cards = () => [...host.querySelectorAll<HTMLDivElement>("#planos .grid > div")];
@@ -56,7 +57,32 @@ describe("landing plan catalog", () => {
     expect(cards()[0].querySelector("a")).toBeNull();
     expect(cards()[0].querySelector("button")?.disabled).toBe(true);
   });
-  it.each([-100, 100.5])("does not advertise an invalid amount %s", async amount => {
+  it("shows current limits and keeps company invitations distinct from team codes", async () => {
+    const data = catalog();
+    Object.assign(data[0], { max_members: 12, max_sessions: 2, storage_bytes: 40 * 2 ** 30 });
+    mocks.plans.mockResolvedValue(data);
+    await render(); await until(() => !!cards()[0]?.textContent?.includes("40 GB"));
+    expect(cards()[0].textContent).toContain("Até 12 membros");
+    expect(cards()[0].textContent).toContain("2 sessões");
+    expect(cards()[0].textContent).not.toContain("25 GB");
+    expect(cards()[0].textContent).toContain("Usar convite");
+    expect(host.textContent).toContain("As vendas estão pausadas");
+    expect(host.querySelector('a[href="/auth?mode=professional"]')).not.toBeNull();
+  });
+  it.each([{currency:"USD"}, {currency:"?"}, {max_members:0}, {max_sessions:4}, {storage_bytes:null}, {account_scope:"personal"}])("withholds invalid catalog information %o", async invalid => {
+    const data = catalog();
+    Object.assign(data[0], invalid);
+    mocks.plans.mockResolvedValue(data);
+    await render(); await until(() => !!cards()[0]?.textContent?.includes("Valor indisponível"));
+    expect(cards()[0].querySelector("a")).toBeNull();
+    expect(cards()[0].textContent).not.toContain("25 GB");
+  });
+  it("withholds an ambiguous duplicate offer", async () => {
+    mocks.plans.mockResolvedValue([...catalog(), catalog(999)[0]]);
+    await render(); await until(() => !!cards()[0]?.textContent?.includes("Valor indisponível"));
+    expect(cards()[0].querySelector("a")).toBeNull();
+  });
+  it.each([0, -100, 100.5])("does not advertise an invalid amount %s", async amount => {
     mocks.plans.mockResolvedValue(catalog(amount)); await render();
     await until(() => !!cards()[0]?.textContent?.includes("Valor indisponível"));
     expect(cards()[0].querySelector("a")).toBeNull();

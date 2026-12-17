@@ -32,10 +32,22 @@ test('external Web references and session storage remain part of the privacy rev
  const fonts=d.suppliers.find(entry=>entry.id==='google_fonts');
  assert.equal(fonts.verification_scope,'html_reference_only');
  assert.equal(fonts.request_capture_verified,false);
- const shell=read(fonts.observed_in);
- assert.ok(shell.includes('https://fonts.googleapis.com/css2'));
- assert.ok(shell.includes('https://fonts.gstatic.com'));
- assert.ok(shell.includes('https://storage.googleapis.com/'));
+ assert.equal(fonts.source_removed,true);
+ assert.equal(fonts.removal_verified_on_host,false);
+ assert.match(read(fonts.observed_in),/fonts\.googleapis\.com/);
+ const shell=read('src/routes/__root.tsx');
+ for(const path of ['src/routes/__root.tsx','src/routes/lp.tsx','src/routes/auth.tsx','src/styles.css','src/mobile-app.css','public/manifest.webmanifest']){
+   assert.doesNotMatch(read(path),/(?:fonts\.(?:googleapis|gstatic)|storage\.googleapis)\.com/i,path);
+ }
+ assert.doesNotMatch(shell,/\b(?:href|src|content):\s*["'](?:https?:)?\/\//i);
+ assert.match(shell,/name: "referrer", content: "no-referrer"/);
+ assert.match(read('src/styles.css'),/font-family:.*system-ui/);
+ const server=read('src/server.ts');
+ assert.deepEqual(server.match(/console\.error\(.*\);/g),[
+  'console.error("[Arcovya] SSR_UNHANDLED_RESPONSE");',
+  'console.error("[Arcovya] SSR_REQUEST_FAILED");',
+ ]);
+ assert.doesNotMatch(server,/consumeLastCapturedError/);
  for (const key of ['df-theme','df-arcada-style']) assert.ok(shell.includes(key));
  assert.match(read('src/integrations/supabase/client.ts'),/persistSession:\s*true/);
  assert.ok(read('src/integrations/supabase/previewAuthStorage.ts').includes('return localStorage'));
