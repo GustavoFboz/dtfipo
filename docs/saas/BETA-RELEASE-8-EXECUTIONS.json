@@ -296,7 +296,19 @@
           "Abertura de preview 3D e upload/exclusão de anexos pela interface visual ainda exigem smoke hospedado e não são afirmados pelo ensaio; controle de acesso/upload real via API foi aprovado.",
           "O paciente histórico vinculado a agendamento e todos os dados reais não foram escritos ou modificados; recuperação e integridade permanecem objeto dos gates independentes.",
           "A etapa 7 e o gate P0 clinical-case-and-tenant-safety continuam bloqueando publicação sem staging/produção equivalentes."
-        ]
+        ],
+        "hosted_qa_transaction": {
+          "date": "2026-12-17",
+          "evidence_file": "docs/saas/evidence/qa-cycle-20261217.md",
+          "cases_created_opened_edited": 2,
+          "idempotent_retries": 4,
+          "foreign_operations_denied": 10,
+          "fixtures_kept": 0,
+          "rollback_verified": true,
+          "provider_contacted": false,
+          "commercial_database_read_only": true,
+          "hosted_browser_tested": false
+        }
       }
     },
     {
@@ -312,7 +324,9 @@
         "https://github.com/GustavoFboz/dtfipo/actions/runs/42810806563",
         "https://github.com/GustavoFboz/dtfipo/pull/304",
         "https://github.com/GustavoFboz/dtfipo/pull/306",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/49626830293"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49626830293",
+        "https://github.com/GustavoFboz/dtfipo/pull/317",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/50101994995"
       ],
       "checkpoint": {
         "technical_disposable_finance_verified": {
@@ -447,7 +461,20 @@
               "https://github.com/GustavoFboz/dtfipo/pull/304"
             ]
           }
-        ]
+        ],
+        "hosted_qa_transaction": {
+          "date": "2026-12-17",
+          "evidence_file": "docs/saas/evidence/qa-cycle-20261217.md",
+          "simulated_contracts": 4,
+          "events_processed": 28,
+          "duplicate_events_denied": 28,
+          "invalid_requests_denied": 32,
+          "fixtures_kept": 0,
+          "rollback_verified": true,
+          "provider_contacted": false,
+          "commercial_database_read_only": true,
+          "hosted_browser_tested": false
+        }
       }
     },
     {
@@ -682,6 +709,20 @@
             "production_read_only": true,
             "evidence_file": "docs/saas/evidence/acceptance-and-restrictions-20261217.md"
           }
+        },
+        "hosted_qa_transaction": {
+          "date": "2026-12-17",
+          "evidence_file": "docs/saas/evidence/qa-cycle-20261217.md",
+          "documents_visible": 3,
+          "invitation_redeemed": 1,
+          "receipt_checks": 6,
+          "allowed_with_current_receipts": 2,
+          "total_denied": 7,
+          "fixtures_kept": 0,
+          "rollback_verified": true,
+          "provider_contacted": false,
+          "commercial_database_read_only": true,
+          "hosted_browser_tested": false
         }
       }
     },

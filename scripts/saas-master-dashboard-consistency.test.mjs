@@ -236,3 +236,36 @@ test("QA versioned receipt requires the complete test, rollback and evidence",()
  assert.equal(release.primary.sales_authorized,false);
  assert.equal(release.other_controls.p0.completed,0);
 });
+
+test("transactional hosted QA receipts never authorize sales or stand in for deployed UI",()=>{
+ const data=copy();
+ const ui=buildMasterDashboard(data);
+ for(const i of [3,4,5]){
+   assert.match(ui.stages[i].verification.join(" "),/Banco de QA em 17\/12/);
+   for(const field of Object.keys(data.plan.steps[i].checkpoint.hosted_qa_transaction)){
+     const missing=copy();
+     delete missing.plan.steps[i].checkpoint.hosted_qa_transaction[field];
+     const partial=buildMasterDashboard(missing);
+     assert.doesNotMatch(partial.stages[i].verification.join(" "),/Banco de QA em 17\/12/);
+     assert.deepEqual(partial.primary,ui.primary);
+     assert.deepEqual(partial.other_controls,ui.other_controls);
+   }
+ }
+ assert.equal(ui.primary.sales_authorized,false);
+ assert.equal(ui.stages[4].status,"pending");
+ assert.equal(ui.stages[5].status,"pending");
+});
+
+test("hosted QA receipt lists exact checksums of the manual rollback scripts",async()=>{
+ const {createHash}=await import("node:crypto");
+ const proof=readFileSync("docs/saas/evidence/qa-cycle-20261217.md","utf8");
+ for(const file of ["qa-financial-cycle.sql","qa-clinical-boundary.sql","qa-invited-checkout.sql"]){
+   const sql=readFileSync("ops/independent/review/"+file,"utf8").replace(/\r\n/g,"\n");
+   const digest=createHash("sha256").update(sql).digest("hex");
+   assert.ok(proof.includes("| "+file+" | `"+digest+"` |"));
+   assert.match(sql,/df_qa_onboarding_backup/);
+   assert.match(sql,/exception when sqlstate 'ZQ0/);
+   assert.match(sql,/rollback;\s*$/);
+   assert.doesNotMatch(sql,/\b(commit|truncate|drop)\b|net\.http/i);
+ }
+});
