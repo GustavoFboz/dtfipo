@@ -23,7 +23,7 @@ describe("Asaas checkout payment selection", () => {
         id: "pay_WRONGCUSTOMER",
         customer: "cus_OTHER",
         subscription: "sub_EXPECTED",
-        value: 199,
+        value: 199, status: "PENDING",
         dueDate: "2026-09-22",
         invoiceUrl: "https://sandbox.asaas.com/i/wrong-customer",
       },
@@ -31,7 +31,7 @@ describe("Asaas checkout payment selection", () => {
         id: "pay_WRONGVALUE",
         customer: "cus_EXPECTED",
         subscription: "sub_EXPECTED",
-        value: 299,
+        value: 299, status: "PENDING",
         dueDate: "2026-09-22",
         invoiceUrl: "https://sandbox.asaas.com/i/wrong-value",
       },
@@ -39,7 +39,7 @@ describe("Asaas checkout payment selection", () => {
         id: "pay_EXPECTED",
         customer: "cus_EXPECTED",
         subscription: "sub_EXPECTED",
-        value: 199,
+        value: 199, status: "PENDING",
         dueDate: "2026-09-22",
         invoiceUrl: "https://sandbox.asaas.com/i/expected",
       },
@@ -63,7 +63,7 @@ describe("Asaas checkout payment selection", () => {
   it("recupera a cobrança no novo formato sem dispensar a validação do vínculo", () => {
     const id="pay_1_a1B2c3D4e5F6g7";
     expect(selectInitialSubscriptionPayment({
-      payments:[{id,customer:"cus_EXPECTED",subscription:"sub_EXPECTED",value:5,dueDate:"2026-12-08",invoiceUrl:"https://sandbox.asaas.com/i/expected"}],
+      payments:[{id,customer:"cus_EXPECTED",subscription:"sub_EXPECTED",value:5,status:"PENDING",dueDate:"2026-12-08",invoiceUrl:"https://sandbox.asaas.com/i/expected"}],
       client,subscriptionId:"sub_EXPECTED",customerId:"cus_EXPECTED",amountCents:500,
     })).toEqual({paymentId:id,paymentUrl:"https://sandbox.asaas.com/i/expected",dueDate:"2026-12-08"});
   });
@@ -76,7 +76,7 @@ describe("Asaas checkout payment selection", () => {
             id: "pay_EXPECTED",
             customer: "cus_EXPECTED",
             subscription: "sub_EXPECTED",
-            value: 199,
+            value: 199, status: "PENDING",
             dueDate: "2026-09-22",
             invoiceUrl: "https://example.test/i/fake",
           },
@@ -87,6 +87,37 @@ describe("Asaas checkout payment selection", () => {
         amountCents: 19_900,
       }),
     ).toThrow(/invalid payment url/i);
+  });
+
+  const initial: AsaasPayment = {
+    id: "pay_1_initial", customer: "cus_EXPECTED", subscription: "sub_EXPECTED",
+    value: 279, status: "PENDING", dueDate: "2026-12-18",
+    invoiceUrl: "https://sandbox.asaas.com/i/initial",
+  };
+  const choose = (...payments: AsaasPayment[]) => selectInitialSubscriptionPayment({
+    payments, client, subscriptionId: "sub_EXPECTED", customerId: "cus_EXPECTED", amountCents: 27900,
+  });
+  const later = { ...initial, id: "pay_next", dueDate: "2027-01-18" };
+
+  it.each(["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH", "REFUNDED", "CHARGEBACK_REQUESTED", undefined])(
+    "does not offer a closed or unverified first period (%s), or advance to the next",
+    status => {
+      expect(() => choose(later, { ...initial, status })).toThrow();
+    },
+  );
+  it("blocks conflicting and duplicate invoices including an incomplete link", () => {
+    expect(() => choose(initial, { ...initial, id: "pay_other" })).toThrow();
+    expect(() => choose(initial, { ...initial, id: "pay_other", invoiceUrl: undefined })).toThrow();
+    expect(() => choose(initial, { ...later, id: initial.id })).toThrow();
+    expect(() => choose({ ...initial, value: 449 }, later)).toThrow();
+    expect(choose({ ...initial, invoiceUrl: undefined }, later)).toBeNull();
+  });
+  it("rejects invalid calendar dates, deleted records, coerced and fractional amounts", () => {
+    for (const patch of [{ dueDate: "2026-02-30" }, { deleted: true },
+      { value: 279.004 }, { value: "279" as unknown as number }]) {
+      expect(() => choose({ ...initial, ...patch })).toThrow();
+    }
+    expect(choose(later, { ...initial, status: "OVERDUE" })?.paymentId).toBe(initial.id);
   });
 
   it("retorna vazio enquanto a cobrança inicial ainda não existe", () => {

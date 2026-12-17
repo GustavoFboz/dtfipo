@@ -275,6 +275,7 @@ describe("AsaasClient", () => {
         "https://api-sandbox.asaas.com/v3/subscriptions/sub_SAFE123/payments",
       );
       return Response.json({
+        hasMore: false, totalCount: 2, offset: 0,
         data: [
           {
             id: "pay_FIRST123",
@@ -300,7 +301,7 @@ describe("AsaasClient", () => {
   it("aceita identificadores de pagamento antigos e novos, sem aceitar caminhos", async () => {
     const legacy = "pay_a1B2c3D4e5F6g7H8";
     const modern = "pay_1_a1B2c3D4e5F6g7";
-    const mock = vi.fn(async () => Response.json({data:[legacy,modern].map(id=>({id,customer:"cus_SAFE123",subscription:"sub_SAFE123"}))}));
+    const mock = vi.fn(async () => Response.json({hasMore:false,data:[legacy,modern].map(id=>({id,customer:"cus_SAFE123",subscription:"sub_SAFE123"}))}));
     const client = new AsaasClient(config(), {fetch:mock as typeof fetch});
     await expect(client.listSubscriptionPayments("sub_SAFE123")).resolves.toEqual([
       expect.objectContaining({id:legacy}),expect.objectContaining({id:modern}),
@@ -310,6 +311,19 @@ describe("AsaasClient", () => {
     await expect(getClient.getPayment(modern)).resolves.toMatchObject({id:modern});
     await expect(getClient.getPayment("pay_1_/../evil")).rejects.toThrow();
     expect(getMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("never issues a checkout URL from partial or inconsistent pages", async () => {
+    for (const page of [{}, { hasMore: true }, { hasMore: false, offset: 10 },
+      { hasMore: false, totalCount: 2 }]) {
+      const fetchMock = vi.fn(async () => Response.json({ ...page, data: [
+        { id: "pay_FIRST123", customer: "cus_SAFE123", subscription: "sub_SAFE123" },
+      ] }));
+      const client = new AsaasClient(config(), { fetch: fetchMock as typeof fetch });
+      await expect(client.listSubscriptionPayments("sub_SAFE123")).rejects
+        .toMatchObject({ code: "ASAAS_INITIAL_PAGE_REVIEW_REQUIRED" });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
   });
 
   it("limita a conciliação a uma página recente da assinatura correta", async () => {

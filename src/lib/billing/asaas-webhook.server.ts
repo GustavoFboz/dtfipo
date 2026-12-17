@@ -1,3 +1,4 @@
+import { paymentAmountCents, validInvoiceDate } from "./asaas-invoice-guards.server";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { assertInboxReceipt, receiptOnlyConfig } from "./asaas-receipt-only.server";
 import {
@@ -16,7 +17,6 @@ const EVENT_ID = /^evt_[A-Za-z0-9&_-]{1,150}$/;
 const EVENT_TYPE = /^[A-Z_]{3,100}$/;
 const PAYMENT_ID = /^pay_[A-Za-z0-9_]+$/;
 const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]+$/;
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CONFIRMATION_EVENTS = new Set(["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"]);
 const LIFECYCLE_PAYMENT_EVENTS = new Set([
   "PAYMENT_CONFIRMED",
@@ -316,16 +316,6 @@ export async function receiveAsaasWebhook(
   }
 }
 
-function paymentAmountCents(payment: { value?: number }): number | null {
-  if (typeof payment.value !== "number" || !Number.isFinite(payment.value)) return null;
-  const cents = Math.round(payment.value * 100);
-  return cents > 0 &&
-    Number.isSafeInteger(cents) &&
-    Math.abs(payment.value * 100 - cents) < 0.000001
-    ? cents
-    : null;
-}
-
 // Store fixed diagnostic codes, never provider response text, SQL detail or PII.
 // A successful provider GET followed by a rejected ledger write is a different
 // failure from an unavailable Asaas API and must remain distinguishable.
@@ -449,7 +439,7 @@ async function processEvent(
       payment.deleted ||
       !/^cus_[A-Za-z0-9]+$/.test(payment.customer) ||
       !SUBSCRIPTION_ID.test(payment.subscription ?? "") ||
-      !ISO_DATE.test(payment.dueDate ?? "")
+      !validInvoiceDate(payment.dueDate)
   ) {
     await deps.finish(event, "failed", "PAYMENT_NOT_CONFIRMED_OR_INVALID");
     return "failed";
@@ -458,17 +448,19 @@ async function processEvent(
   // Sandbox due-date simulations can be reversed by the provider. Retire only
   // a verified obsolete overdue notification; do not change any entitlement,
   // grace period, payment ledger or provider state. Production stays in review.
-  const dueDate = payment.dueDate ?? "";
-  const parsedDueDate = new Date(dueDate + "T00:00:00.000Z");
-  const hasValidFutureDueDate = Number.isFinite(parsedDueDate.getTime()) &&
-    parsedDueDate.toISOString().slice(0, 10) === dueDate &&
-    dueDate > new Date().toISOString().slice(0, 10);
+  const hasValidFutureDueDate = payment.dueDate > new Date().toISOString().slice(0, 10);
   const matchesSnapshot =
     (!event.payload.subscriptionId || event.payload.subscriptionId === payment.subscription) &&
     (!event.payload.customerId || event.payload.customerId === payment.customer) &&
     (!event.payload.externalReference || event.payload.externalReference === payment.externalReference);
+  // Reconciliation may supply only the payment ID. When a delivery contains
+  // more information, never transfer its effect to a different contract.
+  if (!matchesSnapshot) {
+    await deps.finish(event, "failed", "PAYMENT_SNAPSHOT_MISMATCH");
+    return "failed";
+  }
   if (deps.environment === "sandbox" && event.event_type === "PAYMENT_OVERDUE" &&
-      payment.status === "PENDING" && hasValidFutureDueDate && matchesSnapshot &&
+      payment.status === "PENDING" && hasValidFutureDueDate &&
       typeof payment.externalReference === "string" &&
       /^dentalflow:subscription:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payment.externalReference)) {
     await deps.finish(event, "ignored", "SUPERSEDED_SANDBOX_OVERDUE");
@@ -527,7 +519,7 @@ async function reconcileExpiredGrace(
         payment.deleted || !PAYMENT_ID.test(payment.id) ||
         !SUBSCRIPTION_ID.test(payment.subscription ?? "") ||
         !/^cus_[A-Za-z0-9]+$/.test(payment.customer) ||
-        !paymentAmountCents(payment) || !ISO_DATE.test(payment.dueDate ?? "")
+        !paymentAmountCents(payment) || !validInvoiceDate(payment.dueDate)
       ) {
         throw new Error("GRACE_PAYMENT_NOT_VERIFIED");
       }
@@ -584,7 +576,7 @@ async function reconcileMissingWebhooks(
         if (
           !PAYMENT_ID.test(payment.id) || payment.customer !== candidate.customer_id ||
           payment.subscription !== subscription.id || !paymentAmountCents(payment) ||
-          !ISO_DATE.test(payment.dueDate ?? "")
+          !validInvoiceDate(payment.dueDate)
         ) throw new Error("RECONCILIATION_PAYMENT_REVIEW_REQUIRED");
         const type = recoveryPaymentEvent(payment.status);
         if (!type && payment.status !== "PENDING") {

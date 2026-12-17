@@ -1,3 +1,4 @@
+import { paymentAmountCents } from "./asaas-invoice-guards.server";
 import { AsaasClient, loadAsaasConfig, type AsaasPayment } from "./asaas.server";
 import { loadAuthenticatedUserId, readCheckoutBody, requestOriginAllowed } from "./asaas-checkout.server";
 
@@ -16,7 +17,7 @@ export function selectHostedDocument(payment: AsaasPayment, context: DocumentCon
   if (!PAYMENT.test(context.payment_id) || payment.id !== context.payment_id ||
     payment.customer !== context.customer_id || payment.subscription !== context.subscription_id ||
     !Number.isSafeInteger(context.amount_cents) || context.amount_cents <= 0 ||
-    Math.round(Number(payment.value) * 100) !== context.amount_cents ||
+    paymentAmountCents(payment) !== context.amount_cents ||
     payment.deleted || !payment.invoiceUrl) {
     throw new Error("BILLING_DOCUMENT_PROVIDER_MISMATCH");
   }

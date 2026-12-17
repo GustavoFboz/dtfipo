@@ -1,3 +1,4 @@
+import { paymentAmountCents, validInvoiceDate } from "./asaas-invoice-guards.server";
 import {
   AsaasProvisioningError,
   createSupabaseAsaasProvisioningStore,
@@ -204,6 +205,9 @@ function publicCheckoutErrorMessage(code: string): string {
   if (code === "PROVIDER_OPERATION_BUSY") {
     return "Outra tentativa ainda está sendo processada. Aguarde alguns segundos e tente novamente.";
   }
+  if (code === "BILLING_CHECKOUT_REVIEW_REQUIRED" || code === "ASAAS_INITIAL_PAGE_REVIEW_REQUIRED") {
+    return "Não foi possível confirmar uma única cobrança em aberto. Confira o histórico antes de tentar novamente.";
+  }
   if (code === "ASAAS_PAYMENT_NOT_READY") {
     return "A assinatura foi criada e o Asaas ainda está preparando a cobrança. Tente novamente em instantes.";
   }
@@ -315,20 +319,29 @@ export function selectInitialSubscriptionPayment(input: {
   customerId: string;
   amountCents: number;
 }): CheckoutPaymentSelection | null {
-  const candidates = input.payments
-    .filter(
-      (payment) =>
-        payment.subscription === input.subscriptionId &&
-        payment.customer === input.customerId &&
-        PAYMENT_ID_PATTERN.test(payment.id) &&
-        typeof payment.invoiceUrl === "string" &&
-        typeof payment.dueDate === "string" &&
-        Math.round(Number(payment.value) * 100) === input.amountCents,
-    )
-    .sort((left, right) => String(left.dueDate).localeCompare(String(right.dueDate)));
-
+  const review = () => new AsaasProvisioningError(
+    "BILLING_CHECKOUT_REVIEW_REQUIRED",
+    "Confira a cobrança inicial antes de continuar.",
+  );
+  // Resolve the first period before checking payability. A paid, disputed or
+  // incomplete first invoice must never shift checkout to the next month.
+  const linked = input.payments.filter(payment =>
+    payment.subscription === input.subscriptionId && payment.customer === input.customerId,
+  );
+  if (!linked.length) return null;
+  if (linked.some(payment => !validInvoiceDate(payment.dueDate))) throw review();
+  const first = linked.reduce((a,b) => a.dueDate! <= b.dueDate! ? a : b);
+  const candidates = linked.filter(payment =>
+    payment.dueDate === first.dueDate && paymentAmountCents(payment) === input.amountCents,
+  );
+  if (candidates.length !== 1) throw review();
   const payment = candidates[0];
-  if (!payment?.invoiceUrl || !payment.dueDate) return null;
+  if (typeof payment.id !== "string" || !PAYMENT_ID_PATTERN.test(payment.id) ||
+      !payment.dueDate || payment.deleted ||
+      (payment.status !== "PENDING" && payment.status !== "OVERDUE") ||
+      linked.some(other => other !== payment && other.id === payment.id)) throw review();
+  if (!payment.invoiceUrl) return null;
+  if (typeof payment.invoiceUrl !== "string") throw review();
   return {
     paymentId: payment.id,
     paymentUrl: input.client.validatePaymentUrl(payment.invoiceUrl),
@@ -505,7 +518,8 @@ async function provisionCheckout(
       customerId: checkout.provider_customer_id,
       amountCents: checkout.amount_cents,
     });
-    if (payment.paymentId !== checkout.provider_payment_id) {
+    if (payment.paymentId !== checkout.provider_payment_id ||
+        payment.paymentUrl !== client.validatePaymentUrl(checkout.provider_payment_url)) {
       throw new AsaasProvisioningError(
         "BILLING_CHECKOUT_PROVIDER_CONFLICT",
         "A cobrança do checkout diverge do registro interno.",
@@ -515,7 +529,7 @@ async function provisionCheckout(
       checkoutIntentId: checkout.checkout_intent_id,
       subscriptionId: checkout.provider_subscription_id,
       paymentId: checkout.provider_payment_id,
-      paymentUrl: client.validatePaymentUrl(checkout.provider_payment_url),
+      paymentUrl: payment.paymentUrl,
       dueDate: payment.dueDate,
       amountCents: checkout.amount_cents,
       currency: "BRL",
