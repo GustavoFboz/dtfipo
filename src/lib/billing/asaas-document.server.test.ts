@@ -11,6 +11,12 @@ const payment = {
 };
 
 describe("hosted billing document", () => {
+  it("rejects an apparent match obtained through coercion or rounding", () => {
+    for (const value of [1.004, "1" as unknown as number, Number.NaN]) {
+      expect(() => selectHostedDocument({ ...payment, value }, context, url => url)).toThrow(/MISMATCH/);
+    }
+  });
+
   it("accepts only the linked Asaas charge and validated hosted URL", () => {
     expect(selectHostedDocument(payment, context, (url) => url)).toBe(payment.invoiceUrl);
     expect(() => selectHostedDocument({ ...payment, customer: "cus_Other" }, context, (url) => url))

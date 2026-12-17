@@ -673,6 +673,16 @@ export class AsaasClient {
         message: "Lista de cobranças inválida.",
       });
     }
+    // Checkout uses this list only to resolve the very first invoice. A
+    // truncated/newest-first response cannot identify it safely.
+    if (response.hasMore !== false ||
+        (response.offset !== undefined && response.offset !== 0) ||
+        (response.totalCount !== undefined && response.totalCount !== response.data.length)) {
+      throw new AsaasApiError({
+        code: "ASAAS_INITIAL_PAGE_REVIEW_REQUIRED",
+        message: "A primeira cobrança requer uma lista completa.",
+      });
+    }
     return response.data
       .map(validatePayment)
       .filter((payment) => !payment.deleted && payment.subscription === subscriptionId);

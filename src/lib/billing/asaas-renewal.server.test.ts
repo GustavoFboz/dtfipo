@@ -106,6 +106,16 @@ describe("Asaas renewal invoice handoff", () => {
     expect(selectRenewalInvoice({context:january,validateUrl,now,payments:[{...invoice,dueDate:"2027-01-14"}]})).toBeNull();
   });
 
+  it("does not replace an already settled renewal in the same period", () => {
+    const paid = { ...validPayment, id: "pay_Settled", status: "RECEIVED" };
+    expect(() => selectRenewalInvoice({ context, validateUrl, payments: [paid,validPayment] }))
+      .toThrow(/AMBIGUOUS/);
+    expect(selectRenewalInvoice({ context, validateUrl, now: Date.parse("2026-10-30T00:00:00Z"),
+      payments: [paid, { ...validPayment, dueDate: "2026-11-29" }] })).toBeNull();
+    expect(() => selectRenewalInvoice({ context, validateUrl,
+      payments: [{ ...validPayment, value: 249.004 }] })).toThrow(/MISMATCH/);
+  });
+
   it("blocks duplicate invoices, wrong amounts and payment URLs outside Asaas", () => {
     expect(() => selectRenewalInvoice({
       context, validateUrl, payments: [validPayment, { ...validPayment, id: "pay_DUPLICATE" }],

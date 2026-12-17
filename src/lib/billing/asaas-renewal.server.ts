@@ -1,3 +1,4 @@
+import { paymentAmountCents } from "./asaas-invoice-guards.server";
 import { AsaasClient, loadAsaasConfig, type AsaasPayment } from "./asaas.server";
 import { AsaasProvisioningError } from "./asaas-provisioning.server";
 import { z } from "zod";
@@ -89,18 +90,16 @@ export function selectRenewalInvoice(input: {
   now?: number;
 }): RenewalInvoice | null {
   const { context } = input;
-  const upcoming = upcomingMonthlyInvoices(input.payments, context.current_period_end, input.now)
-    .filter(payment => ["PENDING", "OVERDUE"].includes(payment.status ?? ""));
-  const due = upcoming[0]?.dueDate;
-  const candidates = upcoming.filter(payment => payment.dueDate === due);
+  const upcoming = upcomingMonthlyInvoices(input.payments, context.current_period_end, input.now);
+  const candidates = upcoming.filter(payment => payment.dueDate === upcoming[0]?.dueDate);
   if (candidates.length === 0) return null;
   if (candidates.length !== 1) throw new Error("BILLING_RENEWAL_AMBIGUOUS_INVOICE");
   const payment = candidates[0];
+  if (payment.status !== "PENDING" && payment.status !== "OVERDUE") return null;
   const expectedAmount = expectedInvoiceAmount(context, payment.dueDate!);
   if (!PAYMENT.test(payment.id) || payment.customer !== context.external_customer_id ||
     payment.subscription !== context.external_subscription_id ||
-    !Number.isFinite(payment.value) ||
-    Math.round(Number(payment.value) * 100) !== expectedAmount ||
+    paymentAmountCents(payment) !== expectedAmount ||
     payment.deleted || !payment.invoiceUrl) {
     throw new Error("BILLING_RENEWAL_INVOICE_MISMATCH");
   }
@@ -157,7 +156,7 @@ export async function executeAsaasRenewalRequest(request: Request, subscriptionI
       subscription.cycle !== "MONTHLY" || subscription.status !== "ACTIVE" ||
       subscription.deleted ||
       subscription.externalReference !== `dentalflow:subscription:${context.subscription_id}` ||
-      Math.round(Number(subscription.value) * 100) !== (context.provider_price_cents ?? context.monthly_price_cents)) {
+      paymentAmountCents(subscription) !== (context.provider_price_cents ?? context.monthly_price_cents)) {
       throw new Error("BILLING_RENEWAL_SUBSCRIPTION_MISMATCH");
     }
     const payments = await client.listPaymentsForReconciliation(

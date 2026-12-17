@@ -305,6 +305,40 @@ describe("Asaas inbox worker", () => {
     expect(dependencies.finish).toHaveBeenCalledWith(received, "failed", "PAYMENT_SUBSCRIPTION_MISSING");
   });
 
+  it("holds an unlinked overdue Sandbox charge without altering a subscription", async () => {
+    const d = deps();
+    const event = { ...received, event_type: "PAYMENT_OVERDUE", payload: { paymentId, customerId: confirmed.customer } };
+    d.claim.mockResolvedValue([event]);
+    d.getPayment.mockResolvedValue({ ...confirmed, status: "OVERDUE", subscription: null });
+    await processAsaasInbox(worker(), d);
+    expect(d.finish).toHaveBeenCalledWith(event, "failed", "PAYMENT_SUBSCRIPTION_MISSING");
+    expect(d.applyPayment).not.toHaveBeenCalled();
+    expect(d.enqueueRecovery).not.toHaveBeenCalled();
+  });
+
+  it("rejects contradictory delivery details before a payment or recovery is applied", async () => {
+    for (const event_type of ["PAYMENT_CONFIRMED", "PAYMENT_OVERDUE"]) {
+      for (const fields of [{ customerId: "cus_wrong" }, { subscriptionId: "sub_wrong" }, { externalReference: "other" }]) {
+        const d = deps();
+        const event = { ...received, event_type, payload: { paymentId, ...fields } };
+        d.claim.mockResolvedValue([event]);
+        d.getPayment.mockResolvedValue({ ...confirmed, externalReference: "expected" });
+        await processAsaasInbox(worker(), d);
+        expect(d.finish).toHaveBeenCalledWith(event, "failed", "PAYMENT_SNAPSHOT_MISMATCH");
+        expect(d.applyPayment).not.toHaveBeenCalled();
+        expect(d.enqueueRecovery).not.toHaveBeenCalled();
+      }
+    }
+  });
+
+  it("refuses an impossible payment date before reaching the ledger", async () => {
+    const d = deps();
+    d.getPayment.mockResolvedValue({ ...confirmed, dueDate: "2026-02-30" });
+    await processAsaasInbox(worker(), d);
+    expect(d.finish).toHaveBeenCalledWith(received, "failed", "PAYMENT_NOT_CONFIRMED_OR_INVALID");
+    expect(d.applyPayment).not.toHaveBeenCalled();
+  });
+
   it("separates a rejected contract amount from an Asaas lookup failure", async () => {
     const dependencies = deps();
     dependencies.applyPayment.mockRejectedValue({ message: "BILLING_LIFECYCLE_PLAN_MISMATCH", details: "private" });
