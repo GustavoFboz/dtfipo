@@ -26,8 +26,8 @@ test("legal phase6 documentation is comprehensive but does NOT silently authoriz
   assert(control.blocking_decisions.length>=12);
   const decisions=control.blocking_decisions;
   assert.equal(decisions.length,13);
-  assert.deepEqual(decisions.filter(x=>x.state==="verified").map(x=>x.id),["L09"]);
-  assert(decisions.filter(x=>x.id!=="L09").every(x=>x.state==="pending"&&x.evidence===null));
+  assert.deepEqual(decisions.filter(x=>x.state==="verified").map(x=>x.id),["L09","L11"]);
+  assert(decisions.filter(x=>!["L09","L11"].includes(x.id)).every(x=>x.state==="pending"&&x.evidence===null));
   assert.equal(control.beta_invite_gate_server_enforced,true);
   assert.equal(control.new_sales_emergency_stop_tested,true);
   const gate=decisions.find(x=>x.id==="L09");
@@ -169,4 +169,28 @@ test("public GitHub must never receive real sole-person identity or unapproved p
   assert.match(policy,/histórico público/);
   assert.equal(steps.steps.find(x=>x.id===6).status,"pending");
   assert.equal(steps.release_state,"not_published");
+});
+
+test("L11 is backed by a rollback-only QA run with no production enablement",()=>{
+ const item=control.blocking_decisions.find(x=>x.id==="L11");
+ const evidence=steps.steps[5].checkpoint.independent_review.qa_acceptance;
+ assert.equal(item.evidence,evidence.evidence_file);
+ assert.match(read(item.evidence),/Controle L11 do banco/);
+ assert.equal(item.owner_role,"engineering_legal");
+ assert.equal(evidence.rollback_verified,true);
+ assert.equal(evidence.automatic_receipts,0);
+ assert.equal(evidence.retained_fixtures,0);
+ assert.equal(evidence.production_read_only,true);
+ const testSql=read("ops/independent/review/qa-legal-versions.sql");
+ assert.match(testSql,/QA_PRECONDITION_FAILED/);
+ assert.match(testSql,/ROLLBACK_QA_FIXTURES/);
+ assert.match(testSql,/QA_ROLLBACK_FAILED/);
+ assert.match(testSql,/VERSION_ROLLOVER_INHERITED_ACCEPTANCE/);
+ assert.match(testSql,/rollback;\s*$/i);
+ assert.equal((testSql.match(/when insufficient_privilege/g)||[]).length,8);
+ assert.doesNotMatch(testSql,/\b(delete|truncate|commit|drop|grant|revoke)\b/i);
+ const check=read("ops/independent/review/launch-check.sql");
+ assert.match(check,/begin read only;/i);
+ assert.match(check,/rollback;\s*$/i);
+ assert.doesNotMatch(check,/\b(insert|update|delete|alter|truncate|drop|commit|grant|revoke)\b/i);
 });

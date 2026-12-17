@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-saas-unified-master-dashboard-v2",
-  "recorded_at": "2026-12-15",
+  "recorded_at": "2026-12-17",
   "primary": {
     "percent": 62.5,
     "completed": 5,
@@ -26,7 +26,7 @@
       "total": 8
     },
     "legal": {
-      "completed": 1,
+      "completed": 2,
       "total": 13
     }
   },
@@ -39,7 +39,7 @@
     {
       "stage": 6,
       "title": "Termos, LGPD, suporte e convites controlados",
-      "action": "Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado."
+      "action": "Validar fornecedores e canais de suporte, aprovar os documentos e conferir as telas na Web hospedada."
     },
     {
       "stage": 8,
@@ -122,6 +122,7 @@
         "Arcovya e DentalFlow ativos no Asaas, sem eventos penalizados na consulta. Falta comprovar a primeira entrega autenticada ao Arcovya.",
         "Cadastro bancário aprovado e quatro links distintos na auditoria de 15/12. A identidade do contrato foi conferida em uma consulta anterior.",
         "O processador comercial concluiu um ciclo manual. O agendamento permanece desligado.",
+        "Em 17/12, o Sandbox tinha um aviso de atraso sem assinatura para revisão. Nenhum vínculo foi encontrado no QA. O banco comercial seguia sem eventos ou pagamentos.",
         "Ensaio de um Pix manual de R$ 5,00 em QA. Uma reserva simulada passou e 11 tentativas foram recusadas. Empresa por vincular, sem emissão real."
       ],
       "substeps": [
@@ -165,6 +166,7 @@
       "status": "pending",
       "brief": "Documentos legais efetivos aprovados, publicados e aceitos por versão; registros protegidos, telemetria sem dados clínicos, convites restritos e interruptor para novas adesões.",
       "verification": [
+        "Duas empresas fictícias em QA. Cada versão exigiu um novo aceite. Oito operações foram recusadas e a reversão foi confirmada.",
         "O servidor recusou a entrada sem convite e a abertura de novos checkouts.",
         "A proteção do recibo está instalada. Nenhuma versão jurídica foi publicada."
       ],
@@ -176,7 +178,7 @@
         },
         {
           "id": "security-review",
-          "title": "Proteção de recibos instalada. Aceite por versão ainda pendente",
+          "title": "Verificação da interface e dos controles na versão hospedada",
           "status": "prepared"
         },
         {
@@ -231,8 +233,8 @@
         },
         {
           "id": "L11",
-          "title": "Aceite de documentos por versão",
-          "status": "pending"
+          "title": "Registro de aceite por versão verificado em QA",
+          "status": "done"
         },
         {
           "id": "L12",
@@ -245,7 +247,7 @@
           "status": "pending"
         }
       ],
-      "next_action": "Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado.",
+      "next_action": "Validar fornecedores e canais de suporte, aprovar os documentos e conferir as telas na Web hospedada.",
       "requires_owner": true
     },
     {

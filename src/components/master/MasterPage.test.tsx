@@ -138,7 +138,9 @@ describe("Master dashboard UI across accounts and sessions", () => {
     expect(text()).toContain("13/23");
     expect(text()).toContain("18/23");
     expect(text()).toContain("0/8");
-    expect(text()).toContain("1/13");
+    expect(text()).toContain("2/13");
+    expect(text()).toContain("Duas empresas fictícias em QA");
+    expect(text()).toContain("um aviso de atraso sem assinatura para revisão");
     expect(text()).toContain("Controles jurídicos e operacionais verificados");
     expect(text()).not.toContain("Webhook comercial cadastrado e desativado");
     expect(text()).toContain("Arcovya e DentalFlow ativos no Asaas");

@@ -25,4 +25,4 @@
 
 **Nunca habilitar em produção antes de advogado/privacidade revisarem**, validar CNPJ, contatos e contrato de fornecedores, publicar documentos aprovados com hash, permitir leitura antes do cadastro, exigir aceite autêntico de representante e aplicar gate de convites/novos checkouts no backend. A existência de minutas no GitHub não satisfaz a etapa 6 do beta.
 
-Status técnico: pacote documental preparado em branch/PR, publicação ainda bloqueada; nenhum cliente aceitou estes textos. O progressivo 4/8 fica inalterado até aceites reais e QA.
+Status técnico: pacote documental preparado em branch/PR, publicação ainda bloqueada; nenhum cliente aceitou estes textos. O [painel de lançamento](../BETA-RELEASE-8-EXECUTIONS.json) distingue os ensaios em QA dos aceites comerciais.

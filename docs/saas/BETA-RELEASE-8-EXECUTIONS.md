@@ -1,8 +1,8 @@
-# DentalFlow — 8 execuções até a publicação do beta Web pago
+# Arcovya — lançamento da Web por convite
 
-## Posição de 15/12/2026
+## Posição de 17/12/2026
 
-A [fonte das oito etapas](./BETA-RELEASE-8-EXECUTIONS.json) mantém as etapas 1 a 4 concluídas. A [conferência da instalação independente](./evidence/independent-controls-20261215.md) registra o ambiente comercial restrito, a homologação, o controle de convites e a pausa dos checkouts. A prioridade é comprovar a reversão da aplicação na hospedagem e recuperar a cópia atual do banco e dos objetos. O novo receptor financeiro permanece desativado. A oferta, a homologação real, os documentos válidos e a autorização de venda continuam pendentes.
+**5 de 8 etapas concluídas, 62,5%.** A [fonte das oito etapas](./BETA-RELEASE-8-EXECUTIONS.json) registra as etapas 1 a 4 e 7 concluídas no escopo conferido. A hospedagem continua restrita. As vendas estão pausadas. A última publicação documentada da Web foi 76fc20c. O [ensaio de aceite por versão](./evidence/acceptance-and-restrictions-20261217.md) confirmou o controle técnico L11. O ciclo financeiro comercial, as aprovações e a abertura por convite seguem pendentes.
 
 As tabelas datadas abaixo documentam as fases antigas do projeto. O painel Master lê o arquivo de oito etapas e mantém as decisões de produção em separado.
 

@@ -2,8 +2,13 @@
   "schema": "dentalflow-beta-eight-executions-v1",
   "target": "web-paid-invite-only",
   "branch": "hostinger/independent",
-  "recorded_at": "2026-12-15",
+  "recorded_at": "2026-12-17",
   "audited_code_sha": "4e8b8eaae82102b9b7727b3190dea80859cd5644",
+  "web_revision_review": {
+    "last_documented_restricted_deployment": "76fc20cb5bb1272ad74710488d66198e1ccf4745",
+    "tested_source_after_pr315": "54f5fc89968d258bd034e07ba1c4118d6582c95a",
+    "deployment_of_tested_source_confirmed": false
+  },
   "release_state": "not_published",
   "release_url": null,
   "beta_approval_status": "pending",
@@ -409,7 +414,19 @@
           "bank_account_review": "APPROVED",
           "invoice_links_distinct": 4,
           "bank_review_at": "2026-12-15T19:33:00-04:00",
-          "contract_identity_rechecked_in_bank_review": false
+          "contract_identity_rechecked_in_bank_review": false,
+          "queue_check": {
+            "date": "2026-12-17",
+            "qa_events": 24,
+            "processed": 14,
+            "ignored": 9,
+            "dead_letter": 1,
+            "possible_local_matches": 0,
+            "production_events": 0,
+            "production_payments": 0,
+            "review_closed": false,
+            "evidence_file": "docs/saas/evidence/acceptance-and-restrictions-20261217.md"
+          }
         },
         "verified_substeps": [
           {
@@ -451,7 +468,9 @@
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48048476381",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941034",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
-        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941204"
+        "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941204",
+        "https://github.com/GustavoFboz/dtfipo/pull/315",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49975560767"
       ],
       "checkpoint": {
         "legal_lgpd_internal_drafts": {
@@ -649,7 +668,20 @@
           "receipt_guard_installed": true,
           "legal_documents_published": false,
           "acceptance_required": false,
-          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md"
+          "evidence_file": "docs/saas/evidence/independent-controls-20261215.md",
+          "qa_acceptance": {
+            "date": "2026-12-17",
+            "synthetic_companies": 2,
+            "versions_accepted": 2,
+            "receipts": 2,
+            "denials": 8,
+            "duplicate_idempotent": true,
+            "automatic_receipts": 0,
+            "rollback_verified": true,
+            "retained_fixtures": 0,
+            "production_read_only": true,
+            "evidence_file": "docs/saas/evidence/acceptance-and-restrictions-20261217.md"
+          }
         }
       }
     },

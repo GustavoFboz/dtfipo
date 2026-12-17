@@ -51,10 +51,15 @@ export function assessPaidBetaPilot(document) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const input = JSON.parse(readFileSync(process.argv[2] || "docs/saas/PAID-BETA-READINESS.json", "utf8"));
-    process.stdout.write(JSON.stringify(assessPaidBetaPilot(input), null, 2) + "\n");
-    if (process.argv.includes("--require-review-eligible") &&
-        assessPaidBetaPilot(input).status !== "eligible_for_manual_review") process.exitCode = 2;
+    const args = process.argv.slice(2);
+    const required = args.includes("--require-review-eligible");
+    const paths = args.filter(arg => arg !== "--require-review-eligible");
+    if (paths.length > 1 || paths.some(path => !path || path.startsWith("-")) ||
+        args.length !== paths.length + Number(required)) throw new Error("BETA_READINESS_INVALID_ARGS");
+    const input = JSON.parse(readFileSync(paths[0] ?? "docs/saas/PAID-BETA-READINESS.json", "utf8"));
+    const decision = assessPaidBetaPilot(input);
+    process.stdout.write(JSON.stringify(decision, null, 2) + "\n");
+    if (required && decision.status !== "eligible_for_manual_review") process.exitCode = 2;
   } catch {
     console.error("BETA_READINESS_INVALID");
     process.exitCode = 1;
