@@ -121,7 +121,7 @@ const legalTitles=Object.freeze({
  L08:"Canal de suporte e resposta a incidentes",
  L09:"Convites e bloqueio de novas vendas",
  L10:"Telemetria e cookies sem dados clínicos",
- L11:"Aceite de documentos por versão",
+ L11:"Registro de aceite por versão verificado em QA",
  L12:"Telas de cadastro e reaceite dos termos",
  L13:"Operação de incidentes e direitos validada",
 });
@@ -137,7 +137,7 @@ const p0Titles=Object.freeze({
 });
 const upcoming=Object.freeze({
  "5":"Verificar o vínculo da empresa exclusiva, acompanhar a primeira entrega e obter autorização antes de emitir qualquer cobrança.",
- "6":"Validar fornecedores e suporte, aprovar documentos e ensaiar o aceite versionado.",
+ "6":"Validar fornecedores e canais de suporte, aprovar os documentos e conferir as telas na Web hospedada.",
  "7":"Comparar os arquivos publicados, reverter a aplicação em homologação e conferir a restauração do banco e dos anexos.",
  "8":"Conferir oito requisitos, autorizar e publicar o beta por convite.",
 });
@@ -171,6 +171,14 @@ function verifiedSubstep(step,id){
 }
 // Only fixed labels and trusted source links can reach the shared Web/native UI.
 // Never copy database payloads, public issue text, invoice URLs or private receipts.
+function validQaAcceptance(r){
+ const a=r?.qa_acceptance;
+ return r?.receipt_guard_installed===true && a?.date==="2026-12-17" &&
+   a.synthetic_companies===2 && a.versions_accepted===2 && a.receipts===2 &&
+   a.denials===8 && a.duplicate_idempotent===true && a.automatic_receipts===0 &&
+   a.rollback_verified===true && a.retained_fixtures===0 && a.production_read_only===true &&
+   a.evidence_file==="docs/saas/evidence/acceptance-and-restrictions-20261217.md";
+}
 function reviewedFacts(step) {
  const r=step.checkpoint?.independent_review;
  if(!r || r.evidence_file!=="docs/saas/evidence/independent-controls-20261215.md") return [];
@@ -189,6 +197,11 @@ function reviewedFacts(step) {
      facts.push("Cadastro bancário aprovado e quatro links distintos na auditoria de 15/12. A identidade do contrato foi conferida em uma consulta anterior.");
    if(r.production_worker_manual_cycle_ok===true && r.production_worker_scheduled===false)
      facts.push("O processador comercial concluiu um ciclo manual. O agendamento permanece desligado.");
+   const queue=r.queue_check;
+   if(queue?.date==="2026-12-17" && queue.qa_events===24 && queue.processed===14 &&
+      queue.ignored===9 && queue.dead_letter===1 && queue.possible_local_matches===0 &&
+      queue.production_payments===0 && queue.production_events===0 && queue.review_closed===false)
+     facts.push("Em 17/12, o Sandbox tinha um aviso de atraso sem assinatura para revisão. Nenhum vínculo foi encontrado no QA. O banco comercial seguia sem eventos ou pagamentos.");
    const trial=r.qa_temporary_reservation;
    if(r.pilot_scope==="offline_only" && r.pilot_amount_cents===500 && r.pilot_max_payments===1 &&
       r.pilot_automatic===false && r.pilot_issued===false && r.pilot_company_bound===false &&
@@ -198,6 +211,8 @@ function reviewedFacts(step) {
      facts.push("Ensaio de um Pix manual de R$ 5,00 em QA. Uma reserva simulada passou e 11 tentativas foram recusadas. Empresa por vincular, sem emissão real.");
  }
  if(step.id===6){
+   if(validQaAcceptance(r))
+     facts.push("Duas empresas fictícias em QA. Cada versão exigiu um novo aceite. Oito operações foram recusadas e a reversão foi confirmada.");
    if(r.invite_and_pause_verified===true)
      facts.push("O servidor recusou a entrada sem convite e a abertura de novos checkouts.");
    if(r.receipt_guard_installed===true && r.legal_documents_published===false)
@@ -240,7 +255,7 @@ function aggregateSteps(step,legal,p0){
  if(step.id===6){
   return [
    {id:"legal-drafts",title:"Minutas internas de Termos, Privacidade e DPA",status:step.checkpoint?.legal_lgpd_internal_drafts?"done":"pending"},
-   {id:"security-review",title:"Proteção de recibos instalada. Aceite por versão ainda pendente",status:verifiedSubstep(step,"security-review")==="done"?"done":"prepared"},
+   {id:"security-review",title:"Verificação da interface e dos controles na versão hospedada",status:verifiedSubstep(step,"security-review")==="done"?"done":"prepared"},
    ...legal.blocking_decisions.map(x=>({id:x.id,title:legalTitles[x.id],status:x.state==="verified"?"done":"pending"}))
   ];
  }
@@ -302,6 +317,14 @@ export function buildMasterDashboard({plan,implementation,technical,p0,legal}){
     plan.steps[5].checkpoint?.independent_review?.invite_and_pause_verified===true &&
     plan.steps[5].checkpoint?.independent_review?.evidence_file===admission.evidence,
     "ADMISSION_RECEIPT_REQUIRED");
+ }
+ const versions=legal.blocking_decisions.find(x=>x.id==="L11");
+ if(versions?.state==="verified"){
+   const review=plan.steps[5].checkpoint?.independent_review;
+   requireValid(versions.owner_role==="engineering_legal" && validQaAcceptance(review) &&
+    versions.evidence===review.qa_acceptance.evidence_file &&
+    plan.steps[5].evidence.includes("https://github.com/GustavoFboz/dtfipo/pull/315"),
+    "VERSIONED_RECEIPT_PROOF_REQUIRED");
  }
  const legalVerified=legal.blocking_decisions.filter(x=>x.state==="verified").length;
  if(plan.steps[7].status==="done" || plan.release_state==="published"){

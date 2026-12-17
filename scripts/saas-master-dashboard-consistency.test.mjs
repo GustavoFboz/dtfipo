@@ -98,7 +98,7 @@ test("false completed stage or unaudited 100% are rejected",()=>{
  missing.plan.steps[4].evidence=[];
  assert.throws(()=>buildMasterDashboard(missing),/UNEVIDENCED_COMPLETE/);
  const unapproved=copy();
- for(const stage of unapproved.plan.steps){stage.status="done";stage.evidence=["https://github.com/example/evidence"];}
+ for(const stage of unapproved.plan.steps){stage.status="done";stage.evidence.push("https://github.com/example/evidence");}
  assert.throws(()=>buildMasterDashboard(unapproved),/UNAUTHORIZED_PUBLICATION/);
 });
 
@@ -139,7 +139,7 @@ test("operational proof is scoped and cannot count as approval or disclose paylo
  assert.equal(dash.stages[6].status,"done");
  assert.equal(dash.primary.percent,62.5);
  assert.equal(dash.stages[6].substeps[0].id,"accepted-scope");
- assert.equal(dash.other_controls.legal.completed,1);
+ assert.equal(dash.other_controls.legal.completed,2);
  assert.equal(dash.primary.sales_authorized,false);
  assert.equal(dash.primary.approval_status,"pending");
  assert.equal(dash.next_advances[0].stage,5);
@@ -219,4 +219,20 @@ test("active hooks and a simulated reservation prove neither receipt nor a sale"
  review.commercial_webhook_enabled=false;
  review.pilot_issued=true;
  assert.doesNotMatch(buildMasterDashboard(d).stages[4].verification.join(" "),/11 tentativas|ciclo manual|Arcovya e DentalFlow ativos/);
+});
+
+test("QA versioned receipt requires the complete test, rollback and evidence",()=>{
+ const data=copy();
+ for(const field of Object.keys(data.plan.steps[5].checkpoint.independent_review.qa_acceptance)){
+   const incomplete=copy();
+   delete incomplete.plan.steps[5].checkpoint.independent_review.qa_acceptance[field];
+   assert.throws(()=>buildMasterDashboard(incomplete),/VERSIONED_RECEIPT_PROOF_REQUIRED/);
+ }
+ data.legal.blocking_decisions.find(x=>x.id==="L11").evidence=null;
+ assert.throws(()=>buildMasterDashboard(data),/VERSIONED_RECEIPT_PROOF_REQUIRED/);
+ const release=buildMasterDashboard(copy());
+ assert.match(release.stages[5].verification.join(" "),/Oito operações/);
+ assert.equal(release.stages[5].status,"pending");
+ assert.equal(release.primary.sales_authorized,false);
+ assert.equal(release.other_controls.p0.completed,0);
 });

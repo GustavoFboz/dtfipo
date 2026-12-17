@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-beta6-legal-approval-register-v1",
-  "reviewed_at": "2026-12-15",
+  "reviewed_at": "2026-12-17",
   "status": "INTERNAL_DRAFT_NOT_FOR_USERS",
   "legal_review_approved": false,
   "privacy_review_approved": false,
@@ -134,8 +134,8 @@
       "id": "L11",
       "subject": "Implantação e ensaio do aceite por versão/hash, não retroativo",
       "owner_role": "engineering_legal",
-      "state": "pending",
-      "evidence": null
+      "state": "verified",
+      "evidence": "docs/saas/evidence/acceptance-and-restrictions-20261217.md"
     },
     {
       "id": "L12",

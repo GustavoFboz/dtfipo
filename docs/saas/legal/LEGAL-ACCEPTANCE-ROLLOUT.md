@@ -1,11 +1,11 @@
-# DentalFlow — Especificação de implementação dos Termos versionados
+# Arcovya — Aceite de documentos por versão
 
-**Plano técnico, NÃO publicado/ativado — 11/11/2026.** O Prestador será inicialmente pessoa física, com identidade civil/CPF validados fora do repositório e identificação na oferta segundo exigências legais. O contrato de banco versionado e a função `record_saas_legal_acceptance` já estão preparados para ensaio isolado. A flag `VITE_SAAS_LEGAL_ACCEPTANCE_ENABLED` está desativada por padrão. Aprovar esta documentação **não autoriza ativá-la em produção**, publicar minutas ou criar aceites retroativos.
+**Revisão técnica de 17/12/2026.** O [ensaio em QA](../evidence/acceptance-and-restrictions-20261217.md) confirmou a gravação individual por versão. A exigência de aceite permanece desativada. Os documentos de produção aguardam aprovação. Identificação e dados fiscais do prestador ficam fora do repositório.
 
 ## Fluxo obrigatório do cliente empresarial
 
-1. **Antes do cadastro ou checkout**, a página pública deve mostrar links legíveis para Termos, Aviso de Privacidade e proposta/planos reais. Versões aprovadas podem ser servidas por rota pública de leitura **somente de documentos publicados**, sem expor rascunhos. O SQL atual concede `SELECT` apenas a usuários autenticados; é preciso planejar com segurança como oferecer leitura antes do login (por exemplo, cópia estática pública da versão *aprovada* com SHA próprio, testada), e nunca abrir acesso a versões draft por RLS.
-2. O cadastro de empresa deve exigir **convite empresarial validado no backend** e identificar representante com poderes para contratar. O código atual exibe `Criar minha empresa` em `src/routes/lp.tsx`; isso **não é invite-only completo**. Gate de convite e botão de parada comercial exigem testes de endpoint.
+1. Antes do cadastro, mostrar os Termos, o Aviso de Privacidade e o DPA pela projeção pública list_effective_saas_legal_documents. A interface candidata verifica o SHA-256 de cada texto e permite baixar os bytes originais. A leitura do aviso de privacidade permanece separada do aceite dos contratos.
+2. Exigir o convite empresarial no servidor e identificar o representante com poderes para contratar. O código de equipe atende ao cadastro profissional. Conferir a interface e as proteções em conjunto depois da publicação restrita.
 3. Antes da contratação, apresentar em tela a proposta **com preço, moeda, plano, limite, vencimento, condições de renovação/cancelamento**, sem usar preço fictício ou informação escondida. Mostrar cópia dos documentos e permitir abertura e impressão; privacidade é ciência/transparência, não consentimento genérico de paciente.
 4. Solicitar concordância afirmativa **não pré-marcada** e específica com Termos e DPA por quem tem representação legítima; manter a leitura do Aviso separada. Não reunir consentimento de cookies opcionais, marketing ou dados sensíveis em um único “aceito tudo”.
 5. Enviar para o backend apenas ID de versão publicada e SHA esperado; o servidor confere o conteúdo e o ator proprietário legitimado (sem acreditar na clínica indicada pelo browser). O código/procedimento existente cobre parte disso. Registrar instante UTC, empresa, representante, IP/UA somente quando necessário e permitido, preço/versão de proposta, documento SHA, versão e recibo; **não registrar senha, payload clínico ou token**.
@@ -29,4 +29,4 @@
 
 Documento aprovado por advogado e Prestadora; responsabilidade clínica definida; contato de privacidade ativo; DPA/suprimentos e transferência internacional avaliados; anexo de plano e beta real; versão publicada, QA de backend e UI, recibo imutável por representante, convite restrito e parada de novas vendas testada; retenção, incidente, suporte e telemetria sem PHI aprovados.
 
-Se qualquer requisito material não for demonstrado, etapa 6 permanece `pending`, mesmo que a CI de minutas passe. **4/8 até as provas de conclusão.**
+A etapa 6 permanece em aberto até a comprovação dos requisitos. Consultar o [registro do lançamento](../BETA-RELEASE-8-EXECUTIONS.json).

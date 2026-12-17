@@ -38,3 +38,23 @@ test("missing, duplicated, unknown, malformed or unevidenced gates fail closed",
     assert.throws(() => assessPaidBetaPilot(fixture));
   }
 });
+
+import { spawnSync } from "node:child_process";
+
+test("CLI differentiates a legitimate block from a broken audit or missing file",()=>{
+ const flag="--require-review-eligible";
+ const path="docs/saas/PAID-BETA-READINESS.json";
+ const run=(...args)=>spawnSync(process.execPath,["scripts/saas-paid-beta-pilot-gate.mjs",...args],{encoding:"utf8"});
+ for(const args of [[flag],[path,flag],[flag,path]]){
+   const r=run(...args);
+   assert.equal(r.status,2);
+   assert.equal(r.stderr,"");
+   assert.deepEqual(JSON.parse(r.stdout),assessPaidBetaPilot(source));
+ }
+ for(const args of [[flag,flag],["--unknown"],[path,path],["does-not-exist.invalid",flag]]){
+   const r=run(...args);
+   assert.equal(r.status,1);
+   assert.equal(r.stdout,"");
+   assert.equal(r.stderr.trim(),"BETA_READINESS_INVALID");
+ }
+});
