@@ -205,7 +205,7 @@ describe("provisionAsaasResources", () => {
       findCustomersByExternalReference: findCustomers,
       createCustomer,
       findSubscriptionsByExternalReference: vi.fn(async (externalReference: string) => [
-        { id: "sub_EXISTING2", customer: "cus_RECOVERED1", externalReference },
+        { id: "sub_EXISTING2", customer: "cus_RECOVERED1", externalReference, value:199, cycle:"MONTHLY", status:"ACTIVE" },
       ]),
       createMonthlySubscription: vi.fn(),
     };
@@ -315,7 +315,7 @@ describe("provisionAsaasResources", () => {
 describe("conferência da resposta da assinatura antes do vínculo", () => {
   const correct = {id:"sub_CHECK",customer:"cus_EXISTING1",cycle:"MONTHLY",status:"ACTIVE",
     externalReference:"dentalflow:subscription:"+internalSubscriptionId,value:199,billingType:"PIX" as const};
-  const overrides = [{value:199.01},{value:198.999},{value:undefined},{cycle:"YEARLY"},
+  const overrides = [{value:199.01},{value:198.999},{value:undefined},{cycle:undefined},{cycle:"YEARLY"},
     {status:"INACTIVE"},{deleted:true},{externalReference:"outro"},{externalReference:null},
     {billingType:"BOLETO" as const}];
   for (const found of [false,true]) {
