@@ -33,9 +33,20 @@ function createSupabaseClient() {
   const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 
-  if (import.meta.env.VITE_DF_INDEPENDENT === "true" &&
+  // Independent builds bind exactly one database. A missing target retains
+  // the original QA-only contract and cannot fall back to the commercial host.
+  if (import.meta.env.VITE_DF_TARGET === "commercial") {
+    if (import.meta.env.VITE_DF_INDEPENDENT !== "true" ||
+        import.meta.env.VITE_DF_PUBLIC_ORIGIN !== "https://arcovya.com.br" ||
+        SUPABASE_URL !== "https://xasbsslwzwdqfswgdxoh.supabase.co" ||
+        !SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_") ||
+        (typeof window !== "undefined" && window.location.origin !== "https://arcovya.com.br")) {
+      throw new Error("Configuração comercial do Arcovya inválida.");
+    }
+  } else if (import.meta.env.VITE_DF_INDEPENDENT === "true" &&
       (!SUPABASE_PUBLISHABLE_KEY?.startsWith("sb_publishable_") ||
-       SUPABASE_URL !== "https://mylgxndzyojzvbitotal.supabase.co")) {
+       SUPABASE_URL !== "https://mylgxndzyojzvbitotal.supabase.co" ||
+       import.meta.env.VITE_DF_PUBLIC_ORIGIN === "https://arcovya.com.br")) {
     throw new Error("Configuração do projeto de homologação inválida.");
   }
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {

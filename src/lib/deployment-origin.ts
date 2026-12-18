@@ -11,6 +11,14 @@ export function validateDeploymentOrigin(value: string | undefined) {
 }
 
 export function deployedOrigin(): string {
+  if (import.meta.env.VITE_DF_TARGET === "commercial") {
+    const origin = import.meta.env.VITE_DF_PUBLIC_ORIGIN;
+    if (import.meta.env.VITE_DF_INDEPENDENT !== "true" || origin !== "https://arcovya.com.br" ||
+        (typeof window !== "undefined" ? window.location.origin !== origin : process.env.DF_PUBLIC_ORIGIN !== origin)) {
+      throw new Error("Origem comercial do Arcovya inválida.");
+    }
+    return origin;
+  }
   if (import.meta.env.VITE_DF_INDEPENDENT === "true") {
     const configured = import.meta.env.VITE_DF_PUBLIC_ORIGIN;
     if (configured) return validateDeploymentOrigin(configured);

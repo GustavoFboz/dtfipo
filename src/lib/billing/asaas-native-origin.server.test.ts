@@ -1,3 +1,4 @@
+import "../deployment-origin.test";
 import {describe,it,expect} from 'vitest';
 import {handleAsaasCheckoutOptions,handleAsaasCheckoutRequest} from './asaas-checkout.server';
 import {handleAsaasRenewalRequest} from './asaas-renewal.server';
