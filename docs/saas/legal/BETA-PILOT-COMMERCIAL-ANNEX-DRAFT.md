@@ -1,4 +1,4 @@
-# DentalFlow — Anexo Comercial, Operacional e Participação no Beta por Convite
+# Arcovya — Anexo Comercial, Operacional e Participação no Beta por Convite
 
 **MINUTA INTERNA NÃO APROVADA, NÃO PUBLICADA — v0.2 — 15/12/2026.** Nenhum convite, cobrança, mudança de preço ou obrigação de suporte é gerada por este arquivo. A Prestadora, sua oferta final e a operação do beta precisam ser comprovadas.
 
@@ -73,3 +73,7 @@ Para cada empresa: identificador e representante autorizado, conteúdo/hash da v
 **Estado final:** `PENDENTE`. Não vender, enviar convites externos nem alegar SLA/conformidade até aprovação jurídica e comercial, publicação versionada e prova dos gates de adesão e emergência.
 
 Vinculado a: [Termos](SAAS-TERMS-DRAFT.md), [DPA](DPA-DRAFT.md), [Aviso](PRIVACY-NOTICE-DRAFT.md), [Runbook](LGPD-OPERATIONS-RUNBOOK.md).
+
+## Complemento de revisão — 18/12/2026
+
+As decisões comerciais do proprietário constam de [OWNER-DECISIONS-20261218.md](OWNER-DECISIONS-20261218.md). A prestação inicial por pessoa física, a periodicidade mensal, a ausência de fidelidade mínima e o atendimento eletrônico em horário comercial de segunda a sexta foram confirmados. O canal indicado permanece sob guarda privada até validação e autorização de divulgação. As cláusulas propostas de cancelamento, reembolso, saída e aceite integram o pacote de revisão, sem substituir condições vigentes ou comprovar implementação. Permanecem todas as exigências de revisão profissional, identificação, validação técnica e autorização de publicação. Esta revisão não é versão vigente.
