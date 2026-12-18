@@ -1,3 +1,4 @@
+import "../ops/independent/review/checkout-browser.test.mjs";
 import "../ops/independent/review/qa-draft-rehearsal.test.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";

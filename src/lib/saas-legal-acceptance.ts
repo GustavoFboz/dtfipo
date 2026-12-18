@@ -49,7 +49,7 @@ export async function listPublishedLegalDocuments(
 }
 export async function acceptPublishedLegalDocument(
   document:ApprovedLegalDocument,clinicId:string,
-  enabled:boolean=legalAcceptanceEnabled()
+  enabled:boolean=legalAcceptanceEnabled(), isCurrent:()=>boolean=()=>true
 ):Promise<LegalAcceptanceReceipt>{
   if(!enabled)throw new Error("SAAS_LEGAL_NOT_APPROVED_FOR_USE");
   requireApprovedDocument(document);
@@ -58,6 +58,7 @@ export async function acceptPublishedLegalDocument(
   await verifyLegalContent(document);
   // The actual published document and actor/owner are independently checked
   // by the definer RPC. Client inputs can never select another clinic's owner.
+  if(!isCurrent()) throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
   const {data,error}=await supabase.rpc("record_saas_legal_acceptance" as never,{
     p_document_version_id:document.id,
     p_expected_sha256:document.body_sha256,
@@ -103,12 +104,21 @@ export function requiredCheckoutDocuments(docs:ApprovedLegalDocument[]):Approved
 }
 export function legalDocumentSelectionKey(doc:ApprovedLegalDocument){return doc.id+":"+doc.body_sha256;}
 /** Re-read current versions before any acceptance; no silent acceptance or stale version. */
-export async function recordReviewedCheckoutDocuments(clinicId:string,reviewed:readonly string[],enabled=legalAcceptanceEnabled()){
+export async function recordReviewedCheckoutDocuments(clinicId:string,reviewed:readonly string[],enabled=legalAcceptanceEnabled(),
+  isCurrent:()=>boolean=()=>true, displayedVersions?:string){
   if(!enabled)return [];
-  const docs=requiredCheckoutDocuments(await listEffectiveLegalDocuments(true));
+  const latest=await listEffectiveLegalDocuments(true);
+  if(!isCurrent() || (displayedVersions!==undefined && displayedVersions!==legalVersionSet(latest)))
+    throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
+  const docs=requiredCheckoutDocuments(latest);
   if(docs.some(d=>!reviewed.includes(legalDocumentSelectionKey(d))))
     throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
   const receipts:LegalAcceptanceReceipt[]=[];
-  for(const doc of docs)receipts.push(await acceptPublishedLegalDocument(doc,clinicId,true));
+  for(const doc of docs){
+    const receipt=await acceptPublishedLegalDocument(doc,clinicId,true,isCurrent);
+    if(!isCurrent() || (receipts.length && receipts[0].actor_id!==receipt.actor_id))
+      throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
+    receipts.push(receipt);
+  }
   return receipts;
 }

@@ -73,6 +73,7 @@ function store(claims: ProviderOperationClaim[]): AsaasProvisioningStore & {
 describe("provisionAsaasResources", () => {
   it.each([
     ["sandbox", 19_900], ["sandbox", 100], ["production", 500],
+    ["production", 27_900], ["production", 44_900], ["production", 74_900],
   ] as const)("cria uma assinatura mensal única em %s por %i centavos sem alterar o preço", async (environment, amountCents) => {
     const persistence = store([claimed(1), claimed(2)]);
     const client = {
@@ -100,7 +101,9 @@ describe("provisionAsaasResources", () => {
     };
 
     const result = await provisionAsaasResources(
-      context({ provider_environment: environment, monthly_price_cents: amountCents }),
+      context({ provider_environment: environment, monthly_price_cents: amountCents,
+        plan_code: amountCents===44900 ? "company_growth" : amountCents===74900 ? "company_advanced" : "company_initial",
+        plan_name: amountCents===44900 ? "Crescimento" : amountCents===74900 ? "Avançado" : "Inicial" }),
       { nextDueDate: "2026-10-10", billingType: "UNDEFINED" },
       { client, store: persistence },
     );
@@ -114,10 +117,12 @@ describe("provisionAsaasResources", () => {
       paymentConfirmed: false,
     });
     expect(client.createCustomer).toHaveBeenCalledTimes(1);
+    expect(client.createMonthlySubscription).toHaveBeenCalledTimes(1);
     expect(client.createMonthlySubscription).toHaveBeenCalledWith(
       expect.objectContaining({
         customer: "cus_CREATED1",
         cycle: "MONTHLY",
+        billingType: "UNDEFINED",
         value: amountCents / 100,
         externalReference: `dentalflow:subscription:${internalSubscriptionId}`,
       }),

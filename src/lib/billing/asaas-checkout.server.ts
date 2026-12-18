@@ -1,6 +1,7 @@
 import { paymentAmountCents, validInvoiceDate } from "./asaas-invoice-guards.server";
 import {
   AsaasProvisioningError,
+  type AsaasProvisioningContext,
   createSupabaseAsaasProvisioningStore,
   provisionAsaasResources,
 } from "./asaas-provisioning.server";
@@ -193,6 +194,9 @@ function nextDueDate(now = new Date()): string {
 }
 
 function publicCheckoutErrorMessage(code: string): string {
+  if (code === "BILLING_CHECKOUT_CONTRACT_MISMATCH" || code === "BILLING_OFFER_REVIEW_REQUIRED") {
+    return "Os dados da assinatura mudaram. Atualize o plano e confira o histórico antes de continuar.";
+  }
   if (code === "ASAAS_CHECKOUT_AMOUNT_BELOW_MINIMUM") {
     return "O Asaas aceita cobranças reais a partir de R$ 5,00. O responsável pelo DentalFlow precisa ajustar o valor do plano antes de continuar.";
   }
@@ -392,7 +396,11 @@ async function loadCheckoutContext(
     p_provider_environment: environment,
   });
   if (error) throw new Error(error.message);
-  return parseCheckoutContext(data);
+  const parsed = parseCheckoutContext(data);
+  if (parsed.checkout_intent_id !== checkoutIntentId || parsed.provider_environment !== environment) {
+    throw new AsaasProvisioningError("BILLING_OFFER_REVIEW_REQUIRED", "Pedido ou ambiente divergente.");
+  }
+  return parsed;
 }
 
 async function markCheckoutReady(input: {
@@ -494,6 +502,20 @@ export async function assertBetaAsaasCheckoutLegalAllowed(
   }
 }
 
+// The catalog can change between the intent RPC and the separate provisioning RPC.
+// Compare the trusted snapshots before any Asaas creation or idempotency claim.
+export function assertSameCheckoutOffer(
+  intent: Pick<CheckoutContext, "subscription_id" | "clinic_id" | "plan_code" | "amount_cents" | "currency" | "provider_environment">,
+  context: Pick<AsaasProvisioningContext, "subscription_id" | "clinic_id" | "plan_code" | "monthly_price_cents" | "currency" | "provider_environment">,
+) {
+  if (!context || !intent.plan_code || intent.subscription_id !== context.subscription_id ||
+      intent.clinic_id !== context.clinic_id || intent.plan_code !== context.plan_code ||
+      intent.amount_cents !== context.monthly_price_cents || intent.currency !== context.currency ||
+      intent.provider_environment !== context.provider_environment) {
+    throw new AsaasProvisioningError("BILLING_OFFER_REVIEW_REQUIRED", "Plano ou valor alterado.");
+  }
+}
+
 async function provisionCheckout(
   checkoutIntentId: string,
   actorUserId: string,
@@ -540,12 +562,19 @@ async function provisionCheckout(
     };
   }
 
+  // An existing invoice without all its original references cannot become a new subscription.
+  if (checkout.status !== "pending") {
+    throw new AsaasProvisioningError("BILLING_OFFER_REVIEW_REQUIRED", "Cobrança incompleta.");
+  }
   const store = createSupabaseAsaasProvisioningStore();
   const provisioningContext = await store.loadContext({
     subscriptionId: checkout.subscription_id,
     actorUserId,
     environment: config.environment,
   });
+  assertSameCheckoutOffer(checkout, provisioningContext);
+  await assertBetaAsaasCheckoutHandoffAllowed();
+  await assertBetaAsaasCheckoutLegalAllowed(checkoutIntentId, actorUserId);
   const provisioned = await provisionAsaasResources(
     provisioningContext,
     { nextDueDate: nextDueDate(), billingType: "UNDEFINED" },

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
@@ -28,8 +28,10 @@ import {
   type CompanySessionType,
 } from "@/lib/subscriptions";
 
+import {checkoutScope, validCheckoutOffer, confirmIntent, confirmPaymentLink} from "@/lib/checkout-offer";
+import {displayStorage} from "@/lib/company-offer";
 import {LegalDocumentReview} from "@/components/billing/LegalDocumentReview";
-import {legalAcceptanceEnabled,listEffectiveLegalDocuments,legalDocumentSelectionKey,recordReviewedCheckoutDocuments,requiredCheckoutDocuments} from "@/lib/saas-legal-acceptance";
+import {legalVersionSet, type ApprovedLegalDocument, legalAcceptanceEnabled,listEffectiveLegalDocuments,legalDocumentSelectionKey,recordReviewedCheckoutDocuments,requiredCheckoutDocuments} from "@/lib/saas-legal-acceptance";
 
 const EMPTY_PROFILE: CompanyBillingProfileInput = {
   legalName: "",
@@ -75,17 +77,29 @@ function formatDueDate(value: string): string {
   return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
 }
 
-export function BillingCheckoutPanel({
-  clinicId,
-  plan,
-  sessions,
-  onCheckoutReady,
-}: {
+type PanelProps = {
   clinicId: string;
   plan: BillingPlan;
   sessions: CompanySessionType[];
   onCheckoutReady?: () => void;
-}) {
+};
+
+export function BillingCheckoutPanel(props: PanelProps) {
+  const {clinicId, plan, sessions} = props;
+  if (!validCheckoutOffer(plan, sessions)) {
+    return <p role="alert">Confira o plano, o preço e os ambientes selecionados antes de continuar.</p>;
+  }
+  return <CheckoutSelection key={checkoutScope(clinicId, plan, sessions)} {...props}/>;
+}
+
+function CheckoutSelection({clinicId, plan, sessions, onCheckoutReady}: PanelProps) {
+  const current = useRef(true);
+  const busy = useRef(false);
+  useLayoutEffect(() => {
+    current.current = true;
+    return () => { current.current = false; };
+  }, []);
+  const [copies, setCopies] = useState<ApprovedLegalDocument[]>([]);
   const qc = useQueryClient();
   const profile = useQuery({
     queryKey: ["company_billing_profile", clinicId],
@@ -106,14 +120,9 @@ export function BillingCheckoutPanel({
     try{legalReady=requiredCheckoutDocuments(legal.data).every(d=>reviewed.includes(legalDocumentSelectionKey(d)));}catch{legalReady=false;}
   }
 
-  const selectionKey = useMemo(
-    () => `${plan.code}:${[...sessions].sort().join(",")}`,
-    [plan.code, sessions],
-  );
-
   useEffect(() => {
     const current = profile.data;
-    if (!current) return;
+    if (!current || current.clinic_id !== clinicId) return;
     setForm({
       legalName: current.legal_name ?? "",
       taxId: "",
@@ -128,12 +137,7 @@ export function BillingCheckoutPanel({
       state: current.state ?? "",
     });
     setEditingProfile(!current.configured);
-  }, [profile.data]);
-
-  useEffect(() => {
-    setCheckout(null);
-    setReview({clinicId,keys:[]});
-  }, [selectionKey,clinicId]);
+  }, [profile.data, clinicId]);
 
   const update = (field: keyof CompanyBillingProfileInput, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -143,46 +147,65 @@ export function BillingCheckoutPanel({
     mutationFn: async () => {
       const validationError = validateProfile(form);
       if (validationError) throw new Error(validationError);
-      return upsertCompanyBillingProfile(clinicId, form);
+      const saved = await upsertCompanyBillingProfile(clinicId, form);
+      if (saved?.clinic_id !== clinicId) throw new Error("Confira a empresa selecionada.");
+      return saved;
     },
     onSuccess: (saved) => {
+      if (!current.current) return;
       qc.setQueryData(["company_billing_profile", clinicId], saved);
       setForm((current) => ({ ...current, taxId: "" }));
       setEditingProfile(false);
       toast.success("Dados de cobrança salvos com segurança.");
     },
     onError: (error) => {
-      toast.error(friendlyBillingError(error, "Não foi possível salvar os dados de cobrança."));
+      if (current.current) toast.error(friendlyBillingError(error, "Não foi possível salvar os dados de cobrança."));
     },
   });
 
   const prepareCheckout = useMutation({
     mutationFn: async () => {
-      if (!profile.data?.configured) {
-        throw new Error("Salve os dados de cobrança antes de continuar.");
+      const isCurrent = () => current.current;
+      if (!isCurrent() || !profile.isSuccess || !profile.data?.configured || profile.data.clinic_id !== clinicId) {
+        throw new Error("Confira a empresa e os dados de cobrança antes de continuar.");
       }
-      if(legalEnabled){
-        try{
-          if(!legalReady)throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
-          await recordReviewedCheckoutDocuments(clinicId,reviewed,true);
-        }catch{
-          setReview({clinicId,keys:[]});
-          await legal.refetch();
+      const documents = legalEnabled ? legal.data ?? [] : [];
+      if (legalEnabled) {
+        try {
+          if (!legalReady) throw new Error("SAAS_LEGAL_REVIEW_REQUIRED");
+          await recordReviewedCheckoutDocuments(clinicId, reviewed, true, isCurrent, legalVersionSet(documents));
+        } catch {
+          if (isCurrent()) {
+            setReview({clinicId,keys:[]});
+            await legal.refetch();
+          }
           throw new Error("Confira novamente os documentos vigentes antes de contratar.");
         }
       }
+      if (!isCurrent()) throw new Error("A seleção mudou.");
       const intent = await createCheckoutIntent(plan.code, clinicId, sessions);
-      return createAsaasCheckout(intent.checkout_intent_id);
+      confirmIntent(plan, intent);
+      if (!isCurrent()) throw new Error("A seleção mudou.");
+      const result = await createAsaasCheckout(intent.checkout_intent_id);
+      confirmPaymentLink(intent, result);
+      return {result, documents};
     },
-    onSuccess: (result) => {
+    onSuccess: ({result, documents}) => {
+      if (!current.current) return;
+      setCopies(documents);
       setCheckout(result);
       onCheckoutReady?.();
       toast.success("Cobrança preparada no Asaas. O pagamento ainda está pendente.");
     },
     onError: (error) => {
-      toast.error(friendlyBillingError(error, "Não foi possível preparar o checkout do Asaas."));
+      if (current.current) toast.error(friendlyBillingError(error, "Não foi possível preparar o checkout do Asaas."));
     },
+    onSettled: () => { busy.current = false; },
   });
+
+  if (profile.data && profile.data.clinic_id !== clinicId) {
+    return <p role="alert">Confira a empresa selecionada e atualize os dados de cobrança.</p>;
+  }
 
   const openPayment = async () => {
     if (!checkout) return;
@@ -215,14 +238,13 @@ export function BillingCheckoutPanel({
           </div>
         </div>
         <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.13em] text-emerald-700 dark:bg-emerald-400/[0.08] dark:text-emerald-300">
-          <ShieldCheck className="h-3.5 w-3.5" /> Sem dados de cartão no DentalFlow
+          <ShieldCheck className="h-3.5 w-3.5" /> Sem dados de cartão no Arcovya
         </div>
       </div>
 
       <p className="mt-5 text-[12px] font-light leading-6 text-slate-500 dark:text-white/42">
-        O DentalFlow prepara a assinatura e abre a página segura do Asaas. Criar ou abrir a cobrança
-        não libera o sistema: a ativação só acontece depois da confirmação financeira recebida pelo
-        backend.
+        A assinatura é mensal. Escolha entre os meios de pagamento disponíveis na página do Asaas.
+        O Arcovya libera o acesso após receber e validar a confirmação do pagamento.
       </p>
 
       <div className="mt-6 rounded-2xl border border-slate-200/75 p-4 dark:border-white/[0.07]">
@@ -242,7 +264,7 @@ export function BillingCheckoutPanel({
               </div>
             </div>
           </div>
-          {profile.data?.configured && !editingProfile && !providerBound ? (
+          {profile.data?.configured && !editingProfile && !providerBound && !prepareCheckout.isPending && !checkout ? (
             <button
               type="button"
               onClick={() => setEditingProfile(true)}
@@ -444,6 +466,9 @@ export function BillingCheckoutPanel({
               {plan.name} · {formatPlanPrice(plan.monthly_price_cents, plan.currency)}/mês
             </div>
             <div className="mt-2 text-[10px] font-light text-slate-400">
+              Até {plan.max_sessions} {plan.max_sessions === 1 ? "ambiente" : "ambientes"} · {plan.max_members} membros · {displayStorage(plan.storage_bytes)}
+            </div>
+            <div className="mt-2 text-xs">
               {sessions.map((session) => COMPANY_SESSION_LABEL[session]).join(" · ")}
             </div>
           </div>
@@ -454,18 +479,19 @@ export function BillingCheckoutPanel({
       {legalEnabled && !checkout ? (
         legal.isPending ? <p className="mt-4 text-xs">Consultando documentos vigentes…</p> :
         legal.isError ? <p role="alert" className="mt-4 text-xs">Documentos indisponíveis. <button className="underline" type="button" disabled={legal.isFetching} onClick={()=>void legal.refetch()}>Tentar novamente</button></p> :
-        <div className="mt-5"><LegalDocumentReview documents={legal.data??[]} selected={reviewed} onSelect={(key,checked)=>setReview(previous=>{
+        <div className="mt-5"><LegalDocumentReview disabled={prepareCheckout.isPending} documents={legal.data??[]} selected={reviewed} onSelect={(key,checked)=>setReview(previous=>{
           const keys=previous.clinicId===clinicId?previous.keys:[];
           return {clinicId,keys:checked?[...new Set([...keys,key])]:keys.filter(x=>x!==key)};
         })}/></div>
       ) : null}
+      {checkout && copies.length > 0 && <div className="mt-5"><LegalDocumentReview title="Documentos deste pedido" documents={copies}/></div>}
       {checkout ? (
         <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-400/15 dark:bg-emerald-400/[0.06]">
           <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-300">
             <Check className="h-4 w-4" /> Cobrança criada · pagamento pendente
           </div>
           <div className="mt-3 text-[13px] font-light text-emerald-950 dark:text-emerald-100">
-            Vencimento em {formatDueDate(checkout.dueDate)} ·{" "}
+            {formatPlanPrice(checkout.amountCents, checkout.currency)} · Vencimento em {formatDueDate(checkout.dueDate)} ·{" "}
             {checkout.environment === "sandbox" ? "Ambiente de testes" : "Produção"}
           </div>
           <button
@@ -483,21 +509,25 @@ export function BillingCheckoutPanel({
           </button>
           <p className="mt-3 text-[9px] font-light leading-4 text-emerald-800/70 dark:text-emerald-200/60">
             Voltar da página do Asaas não confirma o pagamento. A assinatura permanece bloqueada até
-            o backend receber e validar a confirmação financeira.
+            o Arcovya confirmar o recebimento.
           </p>
         </div>
       ) : (
         <button
           type="button"
           disabled={
-            profile.isLoading ||
+            !profile.isSuccess || profile.isFetching ||
             !profile.data?.configured ||
             editingProfile ||
             prepareCheckout.isPending ||
             !legalReady ||
             sessions.length === 0
           }
-          onClick={() => prepareCheckout.mutate()}
+          onClick={() => {
+            if (busy.current || !current.current) return;
+            busy.current = true;
+            prepareCheckout.mutate();
+          }}
           className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#15988f] px-5 text-[12px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-45"
         >
           {prepareCheckout.isPending ? (
