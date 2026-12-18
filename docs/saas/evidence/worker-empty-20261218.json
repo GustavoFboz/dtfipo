@@ -1,0 +1,88 @@
+{
+  "scope": "single_authorized_empty_production_worker_cycle",
+  "date": "2026-12-18",
+  "revision": "ae058e0ceab8978fa1ab2650bafb1731e8c01828",
+  "service": {
+    "type": "oneshot",
+    "journal_start_utc": "2026-12-18T23:43:28Z",
+    "journal_finish_utc": "2026-12-18T23:43:36Z",
+    "journal_result": "Deactivated successfully / Finished",
+    "post_stop_condition_result": "no",
+    "post_stop_exec_timestamps_available": false,
+    "temporary_authorization_removed": true,
+    "timer_before": "disabled/inactive",
+    "timer_after": "disabled/inactive",
+    "service_after": "inactive"
+  },
+  "verification": {
+    "query": "ops/independent/review/worker-proof.sql",
+    "additional_fields": "Aggregate queue, subscription, plan and health counters only. No customer or event payloads.",
+    "command": "node ops/independent/review/worker-proof.mjs < docs/saas/evidence/worker-empty-20261218.json",
+    "verified": true,
+    "reason": "NEW_EMPTY_HEALTH_RECORD_ONLY"
+  },
+  "before": {
+    "observed_at": "2026-12-18 23:42:58.913858+00",
+    "rows": 1,
+    "started_at": "2026-12-16 00:11:45.61205+00",
+    "finished_at": "2026-12-16 00:11:48.845597+00",
+    "last_healthy_at": "2026-12-16 00:11:48.845597+00",
+    "ok": true,
+    "events": 0,
+    "payments": 0,
+    "restricted": true,
+    "checkouts": 0,
+    "operations": 0,
+    "customers": 0,
+    "linked": 0,
+    "asaas": 0,
+    "periods": 0,
+    "subscriptions": 1,
+    "counts": {
+      "failed": 0,
+      "ignored": 0,
+      "processed": 0,
+      "suspended": 0,
+      "graceReview": 0,
+      "workerReview": 0,
+      "recoveryQueued": 0,
+      "reconciliationQueued": 0,
+      "reconciliationReview": 0,
+      "reconciliationScanned": 0
+    }
+  },
+  "after": {
+    "observed_at": "2026-12-18 23:44:13.671258+00",
+    "rows": 1,
+    "started_at": "2026-12-18 23:43:32.222404+00",
+    "finished_at": "2026-12-18 23:43:35.452968+00",
+    "last_healthy_at": "2026-12-18 23:43:35.452968+00",
+    "ok": true,
+    "events": 0,
+    "payments": 0,
+    "restricted": true,
+    "checkouts": 0,
+    "operations": 0,
+    "customers": 0,
+    "linked": 0,
+    "asaas": 0,
+    "periods": 0,
+    "subscriptions": 1,
+    "counts": {
+      "failed": 0,
+      "ignored": 0,
+      "processed": 0,
+      "suspended": 0,
+      "graceReview": 0,
+      "workerReview": 0,
+      "recoveryQueued": 0,
+      "reconciliationQueued": 0,
+      "reconciliationReview": 0,
+      "reconciliationScanned": 0
+    }
+  },
+  "limits": [
+    "O estado consultado após a parada não conservou os horários de execução. O diário do serviço e a nova gravação independente no banco comprovam o ciclo.",
+    "Sem prova de agendamento recorrente, entrega autenticada do Asaas ou liquidação comercial. Nenhuma autorização de venda, cobrança ou novo ciclo."
+  ]
+}
