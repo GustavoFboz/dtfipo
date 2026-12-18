@@ -2,7 +2,7 @@
   "schema": "dentalflow-beta-eight-executions-v1",
   "target": "web-paid-invite-only",
   "branch": "hostinger/independent",
-  "recorded_at": "2026-12-17",
+  "recorded_at": "2026-12-18",
   "audited_code_sha": "4e8b8eaae82102b9b7727b3190dea80859cd5644",
   "web_revision_review": {
     "last_documented_restricted_deployment": "ae058e0ceab8978fa1ab2650bafb1731e8c01828",
@@ -15,7 +15,9 @@
     "worker_scheduled": false,
     "new_worker_cycle_confirmed": false,
     "public_sales_enabled": false,
-    "report": "docs/saas/evidence/restricted-operations-20261217.md"
+    "report": "docs/saas/evidence/restricted-operations-20261217.md",
+    "last_tested_checkout_merge": "a1343af22ae5194416de55c19eb6fb789e9a20d3",
+    "checkout_deployment_confirmed": false
   },
   "release_state": "not_published",
   "release_url": null,
@@ -334,7 +336,11 @@
         "https://github.com/GustavoFboz/dtfipo/pull/306",
         "https://github.com/GustavoFboz/dtfipo/actions/runs/49626830293",
         "https://github.com/GustavoFboz/dtfipo/pull/317",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/50101994995"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/50101994995",
+        "https://github.com/GustavoFboz/dtfipo/pull/320",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/50225654192",
+        "https://github.com/GustavoFboz/dtfipo/pull/321",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/50310942884"
       ],
       "checkpoint": {
         "technical_disposable_finance_verified": {
@@ -448,6 +454,19 @@
             "production_payments": 0,
             "review_closed": false,
             "evidence_file": "docs/saas/evidence/acceptance-and-restrictions-20261217.md"
+          },
+          "internal_cycle_20261218": {
+            "evidence_file": "docs/saas/evidence/checkout-and-inbox-20261218.md",
+            "qa_result": "QA_INBOX_CYCLE_OK",
+            "contracts": 4,
+            "processed": 28,
+            "wrong_token": 28,
+            "environment_mismatch": 28,
+            "duplicate_events_rejected": 28,
+            "invalid_database_operations": 32,
+            "network_to_provider": false,
+            "remaining_rows": 0,
+            "production_confirmed": false
           }
         },
         "verified_substeps": [
@@ -505,7 +524,11 @@
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941312",
         "https://github.com/GustavoFboz/dental-preview-playground/actions/runs/48090941204",
         "https://github.com/GustavoFboz/dtfipo/pull/315",
-        "https://github.com/GustavoFboz/dtfipo/actions/runs/49975560767"
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/49975560767",
+        "https://github.com/GustavoFboz/dtfipo/pull/320",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/50225654192",
+        "https://github.com/GustavoFboz/dtfipo/pull/321",
+        "https://github.com/GustavoFboz/dtfipo/actions/runs/50310942884"
       ],
       "checkpoint": {
         "legal_lgpd_internal_drafts": {
@@ -716,6 +739,21 @@
             "retained_fixtures": 0,
             "production_read_only": true,
             "evidence_file": "docs/saas/evidence/acceptance-and-restrictions-20261217.md"
+          },
+          "browser_review": {
+            "date": "2026-12-18",
+            "evidence_file": "docs/saas/evidence/checkout-and-inbox-20261218.md",
+            "source_sha": "f1af29a359c4d2325dfe750b9dfa3dc36a78dc7c",
+            "run": "https://github.com/GustavoFboz/dtfipo/actions/runs/50310942884",
+            "offers": 3,
+            "signup_documents": 3,
+            "downloads_verified": 3,
+            "new_review": 1,
+            "receipt_pairs": 3,
+            "negative_cases": 4,
+            "unexpected_requests": 0,
+            "production_enabled": false,
+            "provider_called": false
           }
         },
         "hosted_qa_transaction": {

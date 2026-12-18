@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-beta6-legal-approval-register-v1",
-  "reviewed_at": "2026-12-17",
+  "reviewed_at": "2026-12-18",
   "status": "INTERNAL_DRAFT_NOT_FOR_USERS",
   "legal_review_approved": false,
   "privacy_review_approved": false,
@@ -141,8 +141,8 @@
       "id": "L12",
       "subject": "Exibição de documentos antes do cadastro, cópia e renovação do aceite",
       "owner_role": "qa",
-      "state": "pending",
-      "evidence": null
+      "state": "verified",
+      "evidence": "docs/saas/evidence/checkout-and-inbox-20261218.md"
     },
     {
       "id": "L13",

@@ -122,7 +122,7 @@ const legalTitles=Object.freeze({
  L09:"Convites e bloqueio de novas vendas",
  L10:"Telemetria e cookies sem dados clínicos",
  L11:"Registro de aceite por versão verificado em QA",
- L12:"Telas de cadastro e reaceite dos termos",
+ L12:"Cadastro, cópia e novo aceite testados no Chrome",
  L13:"Operação de incidentes e direitos validada",
 });
 const p0Titles=Object.freeze({
@@ -171,6 +171,17 @@ function verifiedSubstep(step,id){
 }
 // Only fixed labels and trusted source links can reach the shared Web/native UI.
 // Never copy database payloads, public issue text, invoice URLs or private receipts.
+function validBrowserReview(step) {
+ const b=step.checkpoint?.independent_review?.browser_review;
+ return b?.date==="2026-12-18" && b.source_sha==="f1af29a359c4d2325dfe750b9dfa3dc36a78dc7c" &&
+   b.run==="https://github.com/GustavoFboz/dtfipo/actions/runs/50310942884" &&
+   step.evidence.includes(b.run) && step.evidence.includes("https://github.com/GustavoFboz/dtfipo/pull/321") &&
+   b.evidence_file==="docs/saas/evidence/checkout-and-inbox-20261218.md" &&
+   b.signup_documents===3 && b.downloads_verified===3 && b.new_review===1 &&
+   b.offers===3 && b.receipt_pairs===3 && b.negative_cases===4 &&
+   b.unexpected_requests===0 && b.production_enabled===false && b.provider_called===false;
+}
+
 function validQaAcceptance(r){
  const a=r?.qa_acceptance;
  return r?.receipt_guard_installed===true && a?.date==="2026-12-17" &&
@@ -200,6 +211,12 @@ function reviewedFacts(step) {
  const r=step.checkpoint?.independent_review;
  if(!r || r.evidence_file!=="docs/saas/evidence/independent-controls-20261215.md") return facts;
  if(step.id===5) {
+   const bridge=r.internal_cycle_20261218;
+   if(bridge?.qa_result==="QA_INBOX_CYCLE_OK" && bridge.contracts===4 && bridge.processed===28 &&
+      bridge.wrong_token===28 && bridge.environment_mismatch===28 && bridge.duplicate_events_rejected===28 &&
+      bridge.invalid_database_operations===32 && bridge.network_to_provider===false && bridge.remaining_rows===0 &&
+      bridge.production_confirmed===false && bridge.evidence_file==="docs/saas/evidence/checkout-and-inbox-20261218.md")
+     facts.push("Em 18/12, o receptor e o processador trataram 28 eventos simulados. O banco de QA recusou 28 repetições. Nenhuma cobrança emitida.");
    if(r.legacy_reconciled===true && r.legacy_retained===true)
      facts.push("Contrato anterior conciliado e preservado. O Lovable segue responsável pelo contrato legado.");
    if(r.commercial_registration_accepted===true && r.commercial_webhook_enabled===false &&
@@ -227,6 +244,8 @@ function reviewedFacts(step) {
      facts.push("Ensaio de um Pix manual de R$ 5,00 em QA. Uma reserva simulada passou e 11 tentativas foram recusadas. Empresa por vincular, sem emissão real.");
  }
  if(step.id===6){
+   if(validBrowserReview(step))
+     facts.push("Chrome em 18/12. Três documentos antes do cadastro, três cópias íntegras e novo aceite após mudança de versão. Ensaio com minutas e sem publicação.");
    if(validQaAcceptance(r))
      facts.push("Duas empresas fictícias em QA. Cada versão exigiu um novo aceite. Oito operações foram recusadas e a reversão foi confirmada.");
    if(r.invite_and_pause_verified===true)
@@ -341,6 +360,12 @@ export function buildMasterDashboard({plan,implementation,technical,p0,legal}){
     versions.evidence===review.qa_acceptance.evidence_file &&
     plan.steps[5].evidence.includes("https://github.com/GustavoFboz/dtfipo/pull/315"),
     "VERSIONED_RECEIPT_PROOF_REQUIRED");
+ }
+ const browser=legal.blocking_decisions.find(x=>x.id==="L12");
+ if(browser?.state==="verified"){
+   requireValid(browser.owner_role==="qa" && versions?.state==="verified" && validBrowserReview(plan.steps[5]) &&
+     browser.evidence===plan.steps[5].checkpoint.independent_review.browser_review.evidence_file,
+     "BROWSER_REVIEW_PROOF_REQUIRED");
  }
  const legalVerified=legal.blocking_decisions.filter(x=>x.state==="verified").length;
  if(plan.steps[7].status==="done" || plan.release_state==="published"){

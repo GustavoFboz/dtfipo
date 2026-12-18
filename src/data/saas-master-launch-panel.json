@@ -1,6 +1,6 @@
 {
   "schema": "dentalflow-saas-unified-master-dashboard-v2",
-  "recorded_at": "2026-12-17",
+  "recorded_at": "2026-12-18",
   "primary": {
     "percent": 62.5,
     "completed": 5,
@@ -26,7 +26,7 @@
       "total": 8
     },
     "legal": {
-      "completed": 2,
+      "completed": 3,
       "total": 13
     }
   },
@@ -121,6 +121,7 @@
       "brief": "Webhooks idempotentes, plano/valor, cobrança, renovação, cancelamento, atraso, reativação, bloqueio de acesso, worker e desligamento de novas vendas verificados sem cobrança indevida.",
       "verification": [
         "Banco de QA em 17/12. Quatro contratos simulados e 28 eventos processados. O sistema recusou 28 repetições e 32 solicitações inválidas, sem chamar o Asaas.",
+        "Em 18/12, o receptor e o processador trataram 28 eventos simulados. O banco de QA recusou 28 repetições. Nenhuma cobrança emitida.",
         "Contrato anterior conciliado e preservado. O Lovable segue responsável pelo contrato legado.",
         "Arcovya e DentalFlow ativos no Asaas, sem eventos penalizados na consulta. Falta comprovar a primeira entrega autenticada ao Arcovya.",
         "Cadastro bancário aprovado e quatro links distintos na auditoria de 15/12. A identidade do contrato foi conferida em uma consulta anterior.",
@@ -170,6 +171,7 @@
       "brief": "Documentos legais efetivos aprovados, publicados e aceitos por versão; registros protegidos, telemetria sem dados clínicos, convites restritos e interruptor para novas adesões.",
       "verification": [
         "Banco de QA em 17/12. O convite válido permitiu o cadastro. A mudança dos termos exigiu novo aceite e a pausa impediu o envio ao provedor. Os documentos eram fictícios.",
+        "Chrome em 18/12. Três documentos antes do cadastro, três cópias íntegras e novo aceite após mudança de versão. Ensaio com minutas e sem publicação.",
         "Duas empresas fictícias em QA. Cada versão exigiu um novo aceite. Oito operações foram recusadas e a reversão foi confirmada.",
         "O servidor recusou a entrada sem convite e a abertura de novos checkouts.",
         "A proteção do recibo está instalada. Nenhuma versão jurídica foi publicada."
@@ -242,8 +244,8 @@
         },
         {
           "id": "L12",
-          "title": "Telas de cadastro e reaceite dos termos",
-          "status": "pending"
+          "title": "Cadastro, cópia e novo aceite testados no Chrome",
+          "status": "done"
         },
         {
           "id": "L13",

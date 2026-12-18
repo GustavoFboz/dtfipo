@@ -1,3 +1,4 @@
+import {paymentAmountCents} from "./asaas-invoice-guards.server";
 import {
   ASAAS_BILLING_CYCLE,
   ASAAS_PROVIDER,
@@ -511,16 +512,19 @@ async function ensureSubscription(
       }
     }
 
-    if (subscription.customer !== customerId) {
+    // A POST may already have succeeded at the provider. An inconsistent reply
+    // or a mismatched search result must never trigger another creation.
+    if (!SUBSCRIPTION_ID_PATTERN.test(subscription.id) ||
+        subscription.customer !== customerId || subscription.externalReference !== externalReference ||
+        subscription.deleted || subscription.cycle !== ASAAS_BILLING_CYCLE ||
+        paymentAmountCents(subscription) !== context.monthly_price_cents ||
+        (subscription.status != null && subscription.status !== "ACTIVE") ||
+        (billingType !== "UNDEFINED" && subscription.billingType !== billingType)) {
+      await finishClaim(dependencies.store, claim, "uncertain", undefined, "ASAAS_SUBSCRIPTION_OFFER_CONFLICT")
+        .catch(() => undefined);
       throw new AsaasProvisioningError(
-        "ASAAS_SUBSCRIPTION_CUSTOMER_CONFLICT",
-        "A assinatura Asaas retornada pertence a outro cliente.",
-      );
-    }
-    if (subscription.externalReference && subscription.externalReference !== externalReference) {
-      throw new AsaasProvisioningError(
-        "ASAAS_SUBSCRIPTION_REFERENCE_CONFLICT",
-        "Referência da assinatura Asaas divergente.",
+        "ASAAS_SUBSCRIPTION_OFFER_CONFLICT",
+        "Confira cliente, referência, valor e periodicidade da assinatura antes de prosseguir.",
       );
     }
 
@@ -546,7 +550,7 @@ async function ensureSubscription(
   } catch (error) {
     if (
       error instanceof AsaasProvisioningError &&
-      error.code === "ASAAS_SUBSCRIPTION_OUTCOME_UNCERTAIN"
+      (error.code === "ASAAS_SUBSCRIPTION_OUTCOME_UNCERTAIN" || error.code === "ASAAS_SUBSCRIPTION_OFFER_CONFLICT")
     ) {
       throw error;
     }
