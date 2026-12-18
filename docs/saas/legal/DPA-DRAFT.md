@@ -1,8 +1,8 @@
-# DentalFlow — Acordo de Tratamento de Dados Pessoais (DPA)
+# Arcovya — Acordo de Tratamento de Dados Pessoais (DPA)
 
 **MINUTA INTERNA, NÃO ASSINADA, NÃO APROVADA, NÃO VIGENTE — v0.2, 10/11/2026.** Usar como anexo do contrato SaaS apenas após definição jurídica das partes, papéis, instrutores, fornecedores, responsabilidades e anexos. Não constituem instruções válidas dados falsos ou campos pendentes.
 
-**Contratante/Controlador proposto:** `[PENDENTE: nome/razão social, CPF/CNPJ quando aplicável, endereço, representante autorizado e canal de privacidade]`. **Prestadora/Operadora proposta:** **pessoa física** responsável pelo DentalFlow, `[PENDENTE: nome civil completo]`, CPF `[PENDENTE: guarda privada, não colocar no código]`, endereço profissional/de correspondência `[PENDENTE]` e contato de privacidade `[PENDENTE]`. A condição de pessoa natural não dispensa medidas técnicas, deveres legais, sigilo nem análise de transferência internacional.
+**Contratante/Controlador proposto:** `[PENDENTE: nome/razão social, CPF/CNPJ quando aplicável, endereço, representante autorizado e canal de privacidade]`. **Prestadora/Operadora proposta:** **pessoa física** responsável pelo Arcovya, `[PENDENTE: nome civil completo]`, CPF `[PENDENTE: guarda privada, não colocar no código]`, endereço profissional/de correspondência `[PENDENTE]` e contato de privacidade `[PENDENTE]`. A condição de pessoa natural não dispensa medidas técnicas, deveres legais, sigilo nem análise de transferência internacional.
 
 ## 1. Papel e interpretação
 
@@ -84,3 +84,7 @@ Cada versão deverá ser publicada **somente após aprovação jurídica e comer
 **Campos obrigatórios faltantes:** identidade civil/CPF e assinatura do Prestador PF, identificação e poderes do cliente, matriz real de funções e bases legais, suboperadores e contratos, transferência internacional, canais, retenção/saída, condições de SLA e resposta, revisão jurídica, publicação e implantação testada. **SEM APROVAÇÃO / SEM ASSINATURA.**
 
 **Referências:** [LGPD consolidada](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html), [ANPD — agentes de tratamento](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-para-definicoes-dos-agentes-de-tratamento-de-dados-pessoais-e-do-encarregado), [ANPD — transferência internacional](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados), [ANPD — incidentes](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis).
+
+## Complemento de revisão — 18/12/2026
+
+As decisões comerciais do proprietário constam de [OWNER-DECISIONS-20261218.md](OWNER-DECISIONS-20261218.md). A prestação inicial por pessoa física, a periodicidade mensal, a ausência de fidelidade mínima e o atendimento eletrônico em horário comercial de segunda a sexta foram confirmados. O canal indicado permanece sob guarda privada até validação e autorização de divulgação. As cláusulas propostas de cancelamento, reembolso, saída e aceite integram o pacote de revisão, sem substituir condições vigentes ou comprovar implementação. Permanecem todas as exigências de revisão profissional, identificação, validação técnica e autorização de publicação. Esta revisão não é versão vigente.
