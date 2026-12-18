@@ -45,3 +45,13 @@ describe("beta diagnostic privacy", () => {
     expect(publicBetaErrorCategory(new TypeError("sensitive"))).toBe("render");
   });
 });
+
+it("blocks commercial billing when the browser is on an unrelated host",async()=>{
+  try {
+    vi.stubEnv("VITE_DF_TARGET","commercial");
+    vi.stubEnv("VITE_DF_INDEPENDENT","true");
+    vi.stubEnv("VITE_DF_PUBLIC_ORIGIN","https://arcovya.com.br");
+    const {installedApi}=await import("./deployment-origin");
+    expect(()=>installedApi("/api/billing/asaas-checkout")).toThrow(/inválida/);
+  } finally {vi.unstubAllEnvs();}
+});
