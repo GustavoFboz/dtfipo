@@ -194,3 +194,28 @@ test("L11 is backed by a rollback-only QA run with no production enablement",()=
  assert.match(check,/rollback;\s*$/i);
  assert.doesNotMatch(check,/\b(insert|update|delete|alter|truncate|drop|commit|grant|revoke)\b/i);
 });
+
+test("a current privacy notice is required for the legal gate but cannot generate contract consent",()=>{
+  const dir="ops/independent/review/";
+  const patch=read(dir+"current-contracts.sql");
+  const restore=read(dir+"restore-contracts.sql");
+  const rehearsal=read(dir+"qa-offer-and-notice.sql");
+  for(const file of [patch,restore]){
+    assert.equal((file.match(/CREATE OR REPLACE FUNCTION/g)||[]).length,2);
+    assert.equal((file.match(/REVIEW_LEGAL_FUNCTION_REVISION/g)||[]).length,2);
+    assert.equal((file.match(/REVIEW_LEGAL_FUNCTION_GRANTS/g)||[]).length,2);
+    assert.doesNotMatch(file,/\b(?:grant|revoke|drop|truncate|alter)\s+/i);
+    assert.doesNotMatch(file,/\b(?:insert into|update|delete from)\s+public\.(?:beta_release_policy|saas_legal_document_versions)\b/i);
+    assert.ok(file.includes("IF v_required IS FALSE THEN RETURN true; END IF;"));
+  }
+  const [accept,check]=patch.split("CREATE OR REPLACE FUNCTION public.beta_assert_checkout_legal_accepted");
+  assert.match(accept,/document_kind IN \('saas_terms','dpa'\)/);
+  assert.match(accept,/ORDER BY latest.published_at DESC, latest.created_at DESC, latest.id DESC/);
+  assert.match(check,/v_accepted IS DISTINCT FROM 2 OR NOT EXISTS/);
+  assert.match(check,/document_kind='privacy_notice' AND status='published' AND published_at<=now\(\)/);
+  for (const label of ["QA_ONLY_EMPTY_LEGAL_REGISTER","QA_MISSING_NOTICE_ALLOWED","QA_NON_CONTRACT_OR_STALE_RECEIPT","QA_AMOUNT_MISMATCH_ALLOWED","QA_ROLLBACK_FAILED"]){
+    assert.ok(rehearsal.includes(label));
+  }
+  assert.match(rehearsal,/rollback;\s*$/i);
+  assert.doesNotMatch(rehearsal,/\b(?:commit|truncate|delete|grant|revoke|drop)\b|https?:/i);
+});
