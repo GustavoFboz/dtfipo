@@ -141,7 +141,7 @@ test("operational proof is scoped and cannot count as approval or disclose paylo
  assert.equal(dash.stages[6].status,"done");
  assert.equal(dash.primary.percent,62.5);
  assert.equal(dash.stages[6].substeps[0].id,"accepted-scope");
- assert.equal(dash.other_controls.legal.completed,2);
+ assert.equal(dash.other_controls.legal.completed,3);
  assert.equal(dash.primary.sales_authorized,false);
  assert.equal(dash.primary.approval_status,"pending");
  assert.equal(dash.next_advances[0].stage,5);
@@ -270,4 +270,22 @@ test("hosted QA receipt lists exact checksums of the manual rollback scripts",as
    assert.match(sql,/rollback;\s*$/);
    assert.doesNotMatch(sql,/\b(commit|truncate|drop)\b|net\.http/i);
  }
+});
+
+test("the Chrome result is independent of live billing and rejects incomplete evidence",()=>{
+ const dashboard=buildMasterDashboard(copy());
+ assert.equal(dashboard.stages[5].substeps.find(s=>s.id==="L12").status,"done");
+ assert.equal(dashboard.stages[5].status,"pending");
+ assert.equal(dashboard.primary.sales_authorized,false);
+ const data=copy();
+ for(const key of Object.keys(data.plan.steps[5].checkpoint.independent_review.browser_review)){
+   const broken=copy();
+   delete broken.plan.steps[5].checkpoint.independent_review.browser_review[key];
+   assert.throws(()=>buildMasterDashboard(broken),/BROWSER_REVIEW_PROOF_REQUIRED/);
+ }
+ data.legal.blocking_decisions.find(c=>c.id==="L12").evidence=null;
+ assert.throws(()=>buildMasterDashboard(data),/BROWSER_REVIEW_PROOF_REQUIRED/);
+ const example=copy();
+ example.plan.steps[4].checkpoint.independent_review.internal_cycle_20261218.production_confirmed=true;
+ assert.doesNotMatch(buildMasterDashboard(example).stages[4].verification.join(" "),/28 eventos simulados/);
 });

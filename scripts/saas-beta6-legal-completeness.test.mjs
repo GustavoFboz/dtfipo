@@ -26,8 +26,8 @@ test("legal phase6 documentation is comprehensive but does NOT silently authoriz
   assert(control.blocking_decisions.length>=12);
   const decisions=control.blocking_decisions;
   assert.equal(decisions.length,13);
-  assert.deepEqual(decisions.filter(x=>x.state==="verified").map(x=>x.id),["L09","L11"]);
-  assert(decisions.filter(x=>!["L09","L11"].includes(x.id)).every(x=>x.state==="pending"&&x.evidence===null));
+  assert.deepEqual(decisions.filter(x=>x.state==="verified").map(x=>x.id),["L09","L11","L12"]);
+  assert(decisions.filter(x=>!["L09","L11","L12"].includes(x.id)).every(x=>x.state==="pending"&&x.evidence===null));
   assert.equal(control.beta_invite_gate_server_enforced,true);
   assert.equal(control.new_sales_emergency_stop_tested,true);
   const gate=decisions.find(x=>x.id==="L09");
@@ -218,4 +218,19 @@ test("a current privacy notice is required for the legal gate but cannot generat
   }
   assert.match(rehearsal,/rollback;\s*$/i);
   assert.doesNotMatch(rehearsal,/\b(?:commit|truncate|delete|grant|revoke|drop)\b|https?:/i);
+});
+
+test("L12 requires browser evidence for all three copies and renewed review, with no publication",()=>{
+ const gate=control.blocking_decisions.find(x=>x.id==="L12");
+ assert.equal(gate.owner_role,"qa");
+ assert.equal(gate.evidence,"docs/saas/evidence/checkout-and-inbox-20261218.md");
+ const report=read(gate.evidence);
+ const b=steps.steps[5].checkpoint.independent_review.browser_review;
+ assert.ok(report.includes(b.source_sha)&&report.includes(b.run)&&report.includes("QA_INBOX_CYCLE_OK"));
+ assert.equal(b.downloads_verified,3);
+ assert.equal(b.new_review,1);
+ assert.equal(b.production_enabled,false);
+ assert.equal(b.provider_called,false);
+ assert.equal(control.publication_authorized,false);
+ assert.equal(control.customer_acceptances_issued,false);
 });

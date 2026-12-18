@@ -1,8 +1,10 @@
 # Arcovya — lançamento da Web por convite
 
-## Posição de 17/12/2026
+## Posição de 18/12/2026
 
 **5 de 8 etapas concluídas, 62,5%.** A [fonte das oito etapas](./BETA-RELEASE-8-EXECUTIONS.json) registra as etapas 1 a 4 e 7 concluídas no escopo conferido. A hospedagem continua restrita. As vendas estão pausadas. A [publicação restrita da Web e do receptor](./evidence/restricted-operations-20261217.md) está em ae058e0. O processador aponta para a mesma versão e continua desativado. O [ensaio de aceite por versão](./evidence/acceptance-and-restrictions-20261217.md) confirmou o controle técnico L11. O ciclo financeiro comercial, as aprovações e a abertura por convite seguem pendentes.
+
+Em 18/12, a [conferência no Chrome e no banco de QA](./evidence/checkout-and-inbox-20261218.md) comprovou o L12 e o processamento interno de 28 eventos simulados. São três dos 13 controles verificados na etapa 6. As duas funções de aceite foram atualizadas em homologação e produção, com as políticas preservadas. A revisão de checkout no GitHub ainda precisa de conferência na versão hospedada.
 
 As tabelas datadas abaixo documentam as fases antigas do projeto. O painel Master lê o arquivo de oito etapas e mantém as decisões de produção em separado.
 

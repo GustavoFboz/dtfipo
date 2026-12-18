@@ -15,7 +15,7 @@
 
 ## Matriz de conclusão
 
-Os códigos seguem o registro de 13 decisões. A confirmação técnica de L09 e L11 não concede aprovação jurídica, permissão de venda ou aceite de cliente.
+Os códigos seguem o registro de 13 decisões. A confirmação técnica de L09, L11 e L12 não concede aprovação jurídica, permissão de venda ou aceite de cliente.
 
 | Controle | Responsável | Situação |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Os códigos seguem o registro de 13 decisões. A confirmação técnica de L09 e
 | L09 · Convite de empresas restrito em servidor e parada de novos checkouts | Engenharia e segurança | [Controle técnico verificado em 15/12](../evidence/independent-controls-20261215.md) |
 | L10 · Auditoria de telemetria, cookies e bibliotecas sem expor dados de saúde | Privacidade e engenharia | PENDENTE |
 | L11 · Implantação e ensaio do aceite por versão/hash, não retroativo | Engenharia e jurídico | [Ensaio técnico verificado em QA em 17/12](../evidence/acceptance-and-restrictions-20261217.md) |
-| L12 · Exibição de documentos antes do cadastro, cópia e renovação do aceite | Homologação | PENDENTE |
+| L12 · Exibição de documentos antes do cadastro, cópia e renovação do aceite | Homologação | [Cadastro, cópias e novo aceite no Chrome em 18/12](../evidence/checkout-and-inbox-20261218.md) |
 | L13 · Planos de incidentes e direitos testados, fornecedores e retenção aprovados | Segurança, operação e jurídico | PENDENTE |
 
 O pagamento de teste de R$5 não define preço comercial nem autorização de venda. A simples preparação desta documentação **não equivale a aceite formal** de termos por representantes ou pacientes.
