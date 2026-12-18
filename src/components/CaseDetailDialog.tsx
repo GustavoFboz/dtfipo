@@ -1,4 +1,6 @@
 import { PrivateImage } from "@/components/PrivateImage";
+import { caseDetailQuery } from "@/lib/case-queries";
+import { CaseLoadDialog } from "./CaseLoadDialog";
 import { onAttachmentFocus } from "@/lib/attachment-focus";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -20,7 +22,7 @@ import { StageBadge } from "./StageBadge";
 import { CaseAttachments } from "./CaseAttachments";
 import { CaseComments } from "./CaseComments";
 import { fetchCaseActivity } from "@/lib/case-activity";
-import { fetchImplantSystems, fetchCases, fetchCaseById, fetchCaseResponsibility, acceptCaseRequest, fetchProfile } from "@/lib/api";
+import { fetchImplantSystems, fetchCaseById, fetchCaseResponsibility, acceptCaseRequest, fetchProfile } from "@/lib/api";
 import { downloadCaseZip, downloadCaseSectionZip } from "@/lib/download-case";
 import { printWorkOrder } from "@/lib/work-order";
 import { PrintNoteButton } from "@/components/PrintNoteButton";
@@ -313,6 +315,7 @@ function CaseHeaderActions({ caseRow, currentTab, profile }: { caseRow: CaseRow;
 
 export function CaseDetailDialog({
   caseRow: caseRowProp,
+  requestedId,
   open,
   onOpenChange,
   syncUrlHash = false,
@@ -321,21 +324,13 @@ export function CaseDetailDialog({
   caseRow: CaseRow | null;
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  requestedId?: string;
   syncUrlHash?: boolean;
   focusActivityId?: string | null;
 }) {
-  const caseId = caseRowProp?.id ?? null;
-  // Subscribe to the cases cache so workflow advances reflect immediately without prop changes.
-  const casesQ = useQuery({
-    queryKey: ["cases", "active"],
-    queryFn: () => fetchCases("active"),
-    enabled: open,
-    staleTime: 30_000,
-  });
-  const caseRow = useMemo(
-    () => (casesQ.data ?? []).find((c) => c.id === caseId) ?? caseRowProp,
-    [casesQ.data, caseId, caseRowProp],
-  );
+  const caseId = requestedId ?? caseRowProp?.id ?? null;
+  const detail = useQuery({ ...caseDetailQuery(caseId), enabled: open && !!caseId });
+  const caseRow = detail.data;
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: fetchProfile });
   const profileRole = String(profile?.role || "").toUpperCase();
   const profileSubtype = String(profile?.account_subtype || "").toUpperCase();
@@ -628,7 +623,8 @@ export function CaseDetailDialog({
     const timer = window.setInterval(() => {
       void fetchCaseById(caseId)
         .then((row) => {
-          if (!row) revoke();
+          if (!cancelled && !row) revoke();
+          else if (!cancelled && row) qc.setQueryData(caseDetailQuery(caseId).queryKey, row);
         })
         .catch((error) => {
           // A transient network failure is not proof that membership was revoked.
@@ -718,7 +714,11 @@ export function CaseDetailDialog({
     </AlertDialogPrimitive.Root>
   );
 
-  if (!caseRow) return <>{deletedAlert}{accessRevokedAlert}</>;
+  if (!caseRow) return <>
+    {deletedAlert}{accessRevokedAlert}
+    <CaseLoadDialog open={open && !!caseId && !deletedNotice && !accessRevokedNotice}
+      onOpenChange={onOpenChange} loading={detail.isPending} retry={() => void detail.refetch()} />
+  </>;
 
 
   const overdue = isOverdue(caseRow.delivery_date, caseRow.finished_at);

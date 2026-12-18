@@ -198,8 +198,9 @@ type CaseRecoveryResult = {
 export async function fetchCases(
   scope: CaseScope = "active",
   filters?: { startDate?: string; endDate?: string },
+  projection: "full" | "list" = "full",
 ): Promise<CaseRow[]> {
-  if (!isDentalFlowDesktop()) return cloudApi.fetchCases(scope, filters);
+  if (!isDentalFlowDesktop()) return cloudApi.fetchCases(scope, filters, projection);
 
   const cached = await recoverCaseMirror();
   if (cached.length > 0) {

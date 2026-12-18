@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { fetchCaseById } from "@/lib/api";
 import { NewCaseDialog } from "./NewCaseDialog";
 import { EditCaseDialog } from "./EditCaseDialog";
 import { toast } from "sonner";
@@ -41,13 +39,6 @@ export function DialogAutoReopen() {
   const [state, setState] = useState<ReopenState>(() => readInitial());
 
 
-  const editQ = useQuery({
-    queryKey: ["case_by_id", state?.type === "edit" ? state.caseId : null],
-    queryFn: () => fetchCaseById(state!.type === "edit" ? (state as { caseId: string }).caseId : ""),
-    enabled: state?.type === "edit",
-    staleTime: 30_000,
-  });
-
   if (!state) return null;
 
   const close = (o: boolean) => {
@@ -58,6 +49,5 @@ export function DialogAutoReopen() {
     return <NewCaseDialog open onOpenChange={close} />;
   }
 
-  if (!editQ.data) return null;
-  return <EditCaseDialog caseRow={editQ.data} open onOpenChange={close} />;
+  return <EditCaseDialog caseRow={null} requestedId={state.caseId} open onOpenChange={close} />;
 }

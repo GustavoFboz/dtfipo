@@ -1,9 +1,9 @@
+import { caseListQuery } from "@/lib/case-queries";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageSquare, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchCases } from "@/lib/api";
 import { fetchCaseActivity, type CaseActivity } from "@/lib/case-activity";
 import { CaseComments } from "@/components/CaseComments";
 import { Input } from "@/components/ui/input";
@@ -27,8 +27,7 @@ function MessagesInboxPage() {
   const queryClient = useQueryClient();
 
   const casesQ = useQuery({
-    queryKey: ["cases", "messages-inbox"],
-    queryFn: () => fetchCases("all"),
+    ...caseListQuery("all"),
     staleTime: 15_000,
   });
 

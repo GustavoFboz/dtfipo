@@ -1,3 +1,4 @@
+import { caseListQuery } from "@/lib/case-queries";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { fetchProfile } from "@/lib/api";
@@ -6,7 +7,6 @@ import { CadistaStockView } from "@/components/CadistaStockView";
 import { CadistaCaseCard } from "@/components/CadistaCaseCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LayoutDashboard, Package, ShieldAlert, Zap } from "lucide-react";
-import { fetchCases } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useCasesRealtime } from "@/hooks/use-cases-realtime";
@@ -24,8 +24,7 @@ function CadistaDashboard() {
   const [loading, setLoading] = useState(true);
 
   const { data: cases = [], isLoading: casesLoading } = useQuery({
-    queryKey: ["cases", "active"],
-    queryFn: () => fetchCases("active"),
+    ...caseListQuery("active"),
     enabled: !!profile,
   });
   const patientPhotoIds = Array.from(new Set(cases.map((row) => row.patient_id).filter(Boolean))) as string[];

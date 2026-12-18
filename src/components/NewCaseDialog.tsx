@@ -1,3 +1,4 @@
+import { caseMatchesList } from "@/lib/case-queries";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -767,8 +768,6 @@ export function NewCaseDialog({
         await syncCaseTypes(editCase.id, caseTypeIds);
         const optimisticRow = { ...editCase, ...(patch as unknown as CaseRow), id: editCase.id } as CaseRow;
         applyCasePatchToCache(qc, optimisticRow as any);
-        qc.setQueryData<CaseRow | null>(["case", editCase.id], (old) => (old ? { ...old, ...optimisticRow } : optimisticRow));
-
 
         // Human-readable edit history. We preserve old/new values instead of
         // overwriting the story of the case (especially delivery changes).
@@ -883,9 +882,10 @@ export function NewCaseDialog({
         const row = createdCase;
         qc.getQueriesData<CaseRow[]>({ queryKey: ["cases"] }).forEach(([key, old]) => {
           if (!Array.isArray(old)) return;
-          const statusFilter = Array.isArray(key) ? key[1] : undefined;
-          if (statusFilter === "active" && ["finalizado", "cancelado"].includes(row.status)) return;
-          if (statusFilter === "finished" && row.status !== "finalizado") return;
+          if (!caseMatchesList(key, row)) {
+            if (old.some((item) => item.id === row.id)) qc.setQueryData(key, old.filter((item) => item.id !== row.id));
+            return;
+          }
           const next = old.some((item) => item.id === row.id)
             ? old.map((item) => item.id === row.id ? { ...item, ...row } : item)
             : [row, ...old];

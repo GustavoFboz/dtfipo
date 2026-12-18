@@ -1,3 +1,4 @@
+import { caseMatchesList } from "@/lib/case-queries";
 import { useEffect } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -69,13 +70,6 @@ function compareCases(a: CaseRow, b: CaseRow) {
   return String(a.created_at ?? "").localeCompare(String(b.created_at ?? ""));
 }
 
-function caseBelongsToList(queryKey: readonly unknown[], row: CaseRow) {
-  const statusFilter = queryKey[1];
-  if (statusFilter === "all") return true;
-  if (statusFilter === "active" || statusFilter === "finished") return row.status === statusFilter;
-  return true;
-}
-
 function upsertCaseIntoCache(queryClient: QueryClient, row: CaseRow) {
   if (!row?.id) return false;
   if (isDeleted(row.id)) return false;
@@ -85,7 +79,7 @@ function upsertCaseIntoCache(queryClient: QueryClient, row: CaseRow) {
     if (!Array.isArray(old)) return;
     touched = true;
     const key = Array.isArray(queryKey) ? queryKey : [queryKey];
-    const belongs = caseBelongsToList(key, row);
+    const belongs = caseMatchesList(key, row);
     const exists = old.some((item) => item.id === row.id);
 
     if (!belongs) {
@@ -100,7 +94,7 @@ function upsertCaseIntoCache(queryClient: QueryClient, row: CaseRow) {
     queryClient.setQueryData(queryKey, next.sort(compareCases));
   });
 
-  queryClient.setQueryData<CaseRow | null>(["case", row.id], (old) => (old ? { ...old, ...row } : row));
+  queryClient.setQueriesData<CaseRow | null>({ queryKey: ["case", row.id] }, (old) => (old ? { ...old, ...row } : old));
   return touched;
 }
 
@@ -111,12 +105,22 @@ export function applyCasePatchToCache(queryClient: QueryClient, patch: CasePatch
   const visiblePatch = cachePatchFor(nextPatch);
   const merge = (row: any) => (row?.id === nextPatch.id ? { ...row, ...visiblePatch } : row);
 
-  queryClient.setQueriesData<CaseRow[]>({ queryKey: ["cases"] }, (old) => {
-    if (!Array.isArray(old)) return old;
-    return old.map((row) => merge(row));
-  });
+  const lists = queryClient.getQueriesData<CaseRow[]>({ queryKey: ["cases"] });
+  const previous = lists.flatMap(([, rows]) => rows?.find((row) => row.id === patch.id) ?? [])[0];
+  const updated = previous && { ...previous, ...visiblePatch };
+  for (const [key, rows] of lists) {
+    if (!Array.isArray(rows)) continue;
+    const existing = rows.find((row) => row.id === patch.id);
+    if (existing) {
+      const matches = caseMatchesList(key, { ...existing, ...visiblePatch });
+      queryClient.setQueryData(key, matches ? rows.map(merge) : rows.filter((row) => row.id !== patch.id));
+    } else if (previous && updated && !caseMatchesList(key, previous) && caseMatchesList(key, updated)) {
+      // Re-read just the destination list to respect its authorized scope, order and limit.
+      void queryClient.invalidateQueries({ queryKey: key, exact: true });
+    }
+  }
 
-  queryClient.setQueryData<CaseRow | null>(["case", nextPatch.id], (old) => (old ? merge(old) : old));
+  queryClient.setQueriesData<CaseRow | null>({ queryKey: ["case", nextPatch.id] }, (old) => (old ? merge(old) : old));
   queryClient.setQueryData<CaseRow[]>(["my_tasks"], (old) => {
     if (!Array.isArray(old)) return old;
     const profile = queryClient.getQueryData<{ id?: string }>(["profile"]);

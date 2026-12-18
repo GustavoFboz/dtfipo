@@ -1,5 +1,6 @@
+import { caseListQuery } from "@/lib/case-queries";
 import { useQuery } from "@tanstack/react-query";
-import { fetchCases, fetchProfile } from "@/lib/api";
+import { fetchProfile } from "@/lib/api";
 import { CasesTable } from "./CasesTable";
 import { DashboardStats } from "./DashboardStats";
 import { motion } from "framer-motion";
@@ -14,8 +15,7 @@ export function SolicitanteDashboard() {
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: fetchProfile });
 
   const { data: solicitacoes = [] } = useQuery({
-    queryKey: ["cases", "solicitacoes"],
-    queryFn: () => fetchCases("solicitacoes"),
+    ...caseListQuery("solicitacoes"),
   });
 
   const tabs = [

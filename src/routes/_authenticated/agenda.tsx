@@ -1,7 +1,8 @@
+import { caseListQuery } from "@/lib/case-queries";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchCases, fetchProfile } from "@/lib/api";
+import { fetchProfile } from "@/lib/api";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Stethoscope, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,7 @@ const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 function AgendaPage() {
   const { data: profile } = useQuery({ queryKey: ["profile"], queryFn: fetchProfile });
   const { data: cases = [], isLoading } = useQuery({
-    queryKey: ["cases_agenda"],
-    queryFn: () => fetchCases("active"),
+    ...caseListQuery("active"),
   });
 
   const [cursor, setCursor] = useState<Date>(startOfMonth(new Date()));
