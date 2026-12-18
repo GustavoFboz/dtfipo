@@ -1,0 +1,18 @@
+{
+  "status": "draft",
+  "version_label": "2026-12-17-v1",
+  "documents": [
+    {
+      "document_kind": "saas_terms",
+      "body_sha256": "bd3a2b89ea561e39500b923bf5a0c6355d381518aca6f9f0dd0668b055c9e80a"
+    },
+    {
+      "document_kind": "dpa",
+      "body_sha256": "5f9707fcb410dbb3f99a2fa5735f6094cb1616fa379aadb5b734f014cdcbc1db"
+    },
+    {
+      "document_kind": "privacy_notice",
+      "body_sha256": "0813bf7597d378fb1322b6c364a9ae39a2a5463bb1fcec6469b0bd4bd3c6808c"
+    }
+  ]
+}

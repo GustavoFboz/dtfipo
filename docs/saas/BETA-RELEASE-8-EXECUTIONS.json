@@ -5,9 +5,17 @@
   "recorded_at": "2026-12-17",
   "audited_code_sha": "4e8b8eaae82102b9b7727b3190dea80859cd5644",
   "web_revision_review": {
-    "last_documented_restricted_deployment": "76fc20cb5bb1272ad74710488d66198e1ccf4745",
+    "last_documented_restricted_deployment": "ae058e0ceab8978fa1ab2650bafb1731e8c01828",
     "tested_source_after_pr315": "54f5fc89968d258bd034e07ba1c4118d6582c95a",
-    "deployment_of_tested_source_confirmed": false
+    "deployment_of_tested_source_confirmed": true,
+    "previous_restricted_deployment": "76fc20cb5bb1272ad74710488d66198e1ccf4745",
+    "tested_source_after_pr318": "ae058e0ceab8978fa1ab2650bafb1731e8c01828",
+    "receipt_only_source": "ae058e0ceab8978fa1ab2650bafb1731e8c01828",
+    "worker_prepared_source": "ae058e0ceab8978fa1ab2650bafb1731e8c01828",
+    "worker_scheduled": false,
+    "new_worker_cycle_confirmed": false,
+    "public_sales_enabled": false,
+    "report": "docs/saas/evidence/restricted-operations-20261217.md"
   },
   "release_state": "not_published",
   "release_url": null,
