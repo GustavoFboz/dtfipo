@@ -1,18 +1,18 @@
-# DentalFlow — Aviso de Privacidade para contas, profissionais, clientes e pacientes
+# Arcovya — Aviso de Privacidade para contas, profissionais, clientes e pacientes
 
 **MINUTA INTERNA NÃO APROVADA E NÃO PUBLICADA — v0.2, 10/11/2026.** Não é aviso vigente, base legal automática nem certificação LGPD. Nome legal, canal, fornecedores, retenção e finalidade efetiva ainda dependem de confirmação e revisão jurídica. **Não cadastrar pacientes reais com fundamento exclusivo nesta minuta.**
 
 ## 1. Quem somos e como entrar em contato
 
-O serviço DentalFlow será oferecido inicialmente por **pessoa física**, com nome civil `[PENDENTE]`, CPF `[PENDENTE: sob guarda privada, exposição pública/contratual a revisar conforme obrigação legal]`, município/UF `[PENDENTE]`, endereço físico profissional/de contato `[PENDENTE]`, e-mail de atendimento `[PENDENTE]` e canal de privacidade/titulares `[PENDENTE]`. A identidade do responsável pelo tratamento não será substituída apenas pela marca “DentalFlow”. CNPJ não é condição presumida nesta versão, mas cumprimento fiscal e transparência ao consumidor continuam sujeitos à lei. Identidade e contato do encarregado, ou avaliação documentada de dispensa legal aplicável ao agente pessoa natural de pequeno porte: `[PENDENTE]`. Nenhum e-mail deve ser inventado ou publicado antes de ser controlado pela Prestadora.
+O serviço Arcovya será oferecido inicialmente por **pessoa física**, com nome civil `[PENDENTE]`, CPF `[PENDENTE: sob guarda privada, exposição pública/contratual a revisar conforme obrigação legal]`, município/UF `[PENDENTE]`, endereço físico profissional/de contato `[PENDENTE]`, e-mail de atendimento `[PENDENTE]` e canal de privacidade/titulares `[PENDENTE]`. A identidade do responsável pelo tratamento não será substituída apenas pela marca “Arcovya”. CNPJ não é condição presumida nesta versão, mas cumprimento fiscal e transparência ao consumidor continuam sujeitos à lei. Identidade e contato do encarregado, ou avaliação documentada de dispensa legal aplicável ao agente pessoa natural de pequeno porte: `[PENDENTE]`. Nenhum e-mail deve ser inventado ou publicado antes de ser controlado pela Prestadora.
 
-Ao usar o DentalFlow, a pessoa pode estar em duas situações distintas: **usuário profissional** da empresa contratante ou **paciente/demais titular** cujos dados foram incluídos por uma clínica, laboratório ou outro profissional. Esses grupos possuem relações jurídicas e canais de solicitação distintos.
+Ao usar o Arcovya, a pessoa pode estar em duas situações distintas: **usuário profissional** da empresa contratante ou **paciente/demais titular** cujos dados foram incluídos por uma clínica, laboratório ou outro profissional. Esses grupos possuem relações jurídicas e canais de solicitação distintos.
 
 ## 2. Quem determina as finalidades
 
 **Prestadora como controladora de finalidades próprias:** cadastro do usuário e da empresa, atendimento, suporte, operação e cobrança do SaaS, gestão de acesso, segurança e defesa de direitos quando for responsável por decidir esses tratamentos. Bases legais a validar por finalidade, sem aplicar a mesma base a todas.
 
-**Contratante como possível controladora de dados clínicos:** ao decidir por que pacientes, fotos, escaneamentos, casos, modelos 3D, peças, solicitações e comunicações são cadastrados e compartilhados, a clínica/laboratório poderá ser controladora. O DentalFlow normalmente executa o tratamento clínico conforme suas instruções, na condição de operador, **quando essa for a relação efetiva**. Podem existir controladores independentes ou responsabilidades compartilhadas entre clínica, laboratório e profissionais; a análise não depende só da cláusula escrita.
+**Contratante como possível controladora de dados clínicos:** ao decidir por que pacientes, fotos, escaneamentos, casos, modelos 3D, peças, solicitações e comunicações são cadastrados e compartilhados, a clínica/laboratório poderá ser controladora. O Arcovya normalmente executa o tratamento clínico conforme suas instruções, na condição de operador, **quando essa for a relação efetiva**. Podem existir controladores independentes ou responsabilidades compartilhadas entre clínica, laboratório e profissionais; a análise não depende só da cláusula escrita.
 
 **Titular paciente:** para acesso, correção ou eliminação de dados clínicos, normalmente contatar a clínica/profissional que determinou o tratamento; a Prestadora facilitará encaminhamento com verificação apropriada e não negará informação sobre suas próprias atividades de tratamento.
 
@@ -32,7 +32,7 @@ Ao usar o DentalFlow, a pessoa pode estar em duas situações distintas: **usuá
 
 ## 4. Tratamento de dados sensíveis e consentimento
 
-Dados de saúde são dados pessoais sensíveis. **O simples contrato entre DentalFlow e clínica não autoriza todos os tratamentos de dados de pacientes.** O controlador deve identificar hipótese do art. 11 para a finalidade concreta, incluindo eventuais requisitos da tutela da saúde, exercício de direitos e consentimento específico quando efetivamente exigido. Não confundir concordância contratual de representante de empresa, ciência desta Política e consentimento do paciente.
+Dados de saúde são dados pessoais sensíveis. **O simples contrato entre Arcovya e clínica não autoriza todos os tratamentos de dados de pacientes.** O controlador deve identificar hipótese do art. 11 para a finalidade concreta, incluindo eventuais requisitos da tutela da saúde, exercício de direitos e consentimento específico quando efetivamente exigido. Não confundir concordância contratual de representante de empresa, ciência desta Política e consentimento do paciente.
 
 Quando a base for consentimento, informar finalidade específica, permitir manifestação destacada e registrar revogação e consequências dentro dos limites legais. Quando não houver consentimento como base, **não coletar checkbox de consentimento genérico para legitimar tratamento de saúde**. Dados clínicos não serão vendidos, usados para publicidade direcionada, mineração secundária ou treinamento de IA sem justificativa legal própria, instrução legítima e transparência apropriada.
 
@@ -91,3 +91,7 @@ Atualizações relevantes serão versionadas e informadas conforme suas consequ�
 **Aprovação ainda faltante:** identidade, contatos, encarregado/dispensa avaliada, mapa de fornecedores e países, dados concretos do Asaas, operações sensíveis, prazos de retenção, termos aprovados e publicação técnica versionada.
 
 **Fontes:** [LGPD consolidada](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html), [ANPD — titulares](https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares), [ANPD — transferências internacionais](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados), [ANPD — incidentes](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis), [Lei 13.787/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13787.htm).
+
+## Complemento de revisão — 18/12/2026
+
+As decisões comerciais do proprietário constam de [OWNER-DECISIONS-20261218.md](OWNER-DECISIONS-20261218.md). A prestação inicial por pessoa física, a periodicidade mensal, a ausência de fidelidade mínima e o atendimento eletrônico em horário comercial de segunda a sexta foram confirmados. O canal indicado permanece sob guarda privada até validação e autorização de divulgação. As cláusulas propostas de cancelamento, reembolso, saída e aceite integram o pacote de revisão, sem substituir condições vigentes ou comprovar implementação. Permanecem todas as exigências de revisão profissional, identificação, validação técnica e autorização de publicação. Esta revisão não é versão vigente.
