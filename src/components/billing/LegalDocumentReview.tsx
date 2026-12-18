@@ -20,9 +20,9 @@ function DocumentCopy({doc}:{doc:ApprovedLegalDocument}) {
   </div>;
 }
 
-export function LegalDocumentReview({documents,selected,onSelect}:{documents:ApprovedLegalDocument[];selected?:readonly string[];onSelect?:(key:string,checked:boolean)=>void}){
+export function LegalDocumentReview({documents,selected,onSelect,disabled=false,title="Documentos vigentes"}:{disabled?:boolean;title?:string;documents:ApprovedLegalDocument[];selected?:readonly string[];onSelect?:(key:string,checked:boolean)=>void}){
   return <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10">
-    <p className="text-sm font-medium">Documentos vigentes</p>
+    <p className="text-sm font-medium">{title}</p>
     {documents.length===0?<p className="text-xs">Nenhum documento publicado está disponível.</p>:documents.map(doc=>{
       const key=legalDocumentSelectionKey(doc);
       return <div key={key} className="space-y-2 text-xs">
@@ -30,8 +30,9 @@ export function LegalDocumentReview({documents,selected,onSelect}:{documents:App
           <div className="mt-3 max-h-72 overflow-auto select-text whitespace-pre-wrap break-words">{doc.body_markdown}</div>
           <DocumentCopy doc={doc}/>
         </details>
+        {doc.document_kind==="privacy_notice" && <p>Este aviso explica o uso dos dados. A leitura não registra um aceite.</p>}
         {onSelect&&doc.document_kind!=="privacy_notice"?<label className="flex items-start gap-2">
-          <input type="checkbox" checked={selected?.includes(key)??false} onChange={e=>onSelect(key,e.target.checked)}/>
+          <input type="checkbox" disabled={disabled} checked={selected?.includes(key)??false} onChange={e=>onSelect(key,e.target.checked)}/>
           Li e aceito esta versão de {names[doc.document_kind]} em nome da empresa.
         </label>:null}
       </div>;

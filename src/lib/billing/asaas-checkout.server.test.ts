@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  assertSameCheckoutOffer,
   executeAsaasCheckoutRequest,
   selectInitialSubscriptionPayment,
 } from "./asaas-checkout.server";
@@ -167,4 +168,17 @@ describe("Asaas checkout transport boundary", () => {
       status: 403,
     });
   });
+});
+
+describe("oferta conferida antes da criação no Asaas", () => {
+  const base = {subscription_id:"s", clinic_id:"c", plan_code:"company_growth",
+    currency:"BRL", provider_environment:"sandbox" as const};
+  const checkout = {...base, amount_cents:44900};
+  const resolved = {...base, monthly_price_cents:44900};
+  it("permite o mesmo contrato", () => expect(() => assertSameCheckoutOffer(checkout,resolved)).not.toThrow());
+  it.each([{clinic_id:"d"},{subscription_id:"outra"},{plan_code:"company_advanced"},
+    {monthly_price_cents:44901},{currency:"USD"},{provider_environment:"production" as const}])
+    ("interrompe a divergência %#", delta => {
+      expect(() => assertSameCheckoutOffer(checkout,{...resolved,...delta})).toThrow(/alterado/);
+    });
 });
